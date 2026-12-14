@@ -1,0 +1,104 @@
+name: PostgreSQL integration and restore
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "false"
+      EDEN_POSTGRES_CHECKS: "1"
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: eden_bootstrap
+          POSTGRES_PASSWORD: disposable-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - "127.0.0.1:55432:5432"
+        options: >-
+          --cpus=2 --memory=1g --shm-size=128m
+          --health-cmd "pg_isready -U eden_bootstrap -d postgres"
+          --health-interval 3s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - name: Install API and test dependencies
+        run: python -m pip install -r apps/api/requirements-dev.txt
+      - name: Generate ephemeral application keys
+        run: |
+          python - <<'PY'
+          import os
+          import secrets
+          from cryptography.fernet import Fernet
+
+          password = secrets.token_hex(32)
+          values = {
+              "EDEN_APP_PASSWORD": password,
+              "DATABASE_URL": f"postgresql://eden_ci:{password}@127.0.0.1:55432/eden_ci",
+              "DJANGO_SECRET_KEY": secrets.token_hex(48),
+              "JOURNAL_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+          }
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              for name, value in values.items():
+                  print(f"::add-mask::{value}")
+                  print(f"{name}={value}", file=env)
+          PY
+      - name: Provision a disposable database and test role
+        env:
+          PG_SERVICE: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i -e EDEN_APP_PASSWORD "$PG_SERVICE" psql -X -U eden_bootstrap -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          \getenv role_pass EDEN_APP_PASSWORD
+          CREATE ROLE eden_ci LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD :'role_pass';
+          ALTER ROLE eden_ci SET lock_timeout = '10s';
+          ALTER ROLE eden_ci SET statement_timeout = '60s';
+          CREATE DATABASE eden_ci OWNER eden_ci;
+          \connect eden_ci
+          CREATE EXTENSION vector;
+          SQL
+      - name: Migrate, seed and run the Django suite on PostgreSQL
+        working-directory: apps/api
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+          python -m pytest --ds=config.settings -q --tb=short
+      - name: Back up, restore to an empty database and compare logical contents
+        env:
+          PG_SERVICE: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch="$(mktemp -d "$RUNNER_TEMP/eden-postgres.XXXXXX")"
+          docker exec "$PG_SERVICE" psql -X -U eden_bootstrap -d postgres -v ON_ERROR_STOP=1 -c 'ALTER ROLE eden_ci NOCREATEDB'
+          python scripts/verify_postgres_restore.py prepare > "$scratch/expected"
+          docker exec "$PG_SERVICE" pg_dump -U eden_ci -d eden_ci --format=custom > "$scratch/eden.dump"
+          sha256sum "$scratch/eden.dump" > "$scratch/eden.sha256"
+          sha256sum --check "$scratch/eden.sha256"
+          docker exec "$PG_SERVICE" createdb -U eden_bootstrap -O eden_ci -T template0 eden_restore
+          docker exec -i "$PG_SERVICE" pg_restore -U eden_bootstrap -d eden_restore --single-transaction --exit-on-error < "$scratch/eden.dump"
+          export DATABASE_URL="${DATABASE_URL%/*}/eden_restore"
+          python apps/api/manage.py migrate --check
+          python scripts/verify_postgres_restore.py verify > "$scratch/restored"
+          diff -u "$scratch/expected" "$scratch/restored"
+          cat "$scratch/restored"

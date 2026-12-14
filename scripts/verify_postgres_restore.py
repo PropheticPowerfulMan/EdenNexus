@@ -1,0 +1,151 @@
+"""Build a logical manifest for the disposable PostgreSQL restore drill only."""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import django
+from django.conf import settings
+from django.db import connection, transaction
+from psycopg import sql
+
+
+def require(ok, message):
+    if not ok:
+        raise SystemExit(message)
+
+
+def check_target(mode):
+    expected = {"prepare": "eden_ci", "verify": "eden_restore"}[mode]
+    db = connection.settings_dict
+    require(
+        settings.DEVELOPMENT
+        and connection.vendor == "postgresql"
+        and db["HOST"] == "127.0.0.1"
+        and str(db["PORT"]) == "55432"
+        and db["NAME"] == expected
+        and db["USER"] == "eden_ci"
+        and settings.JOURNAL_ENCRYPTION_KEY,
+        "Expected disposable PostgreSQL configuration and an ephemeral journal key",
+    )
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT current_database(), current_user, rolsuper, rolbypassrls, rolcreatedb "
+            "FROM pg_roles WHERE rolname = current_user"
+        )
+        require(
+            cursor.fetchone() == (expected, "eden_ci", False, False, False),
+            "Unexpected database or role privileges",
+        )
+
+
+def fixtures(mode):
+    from academy.models import Course, Enrollment
+    from accounts.models import User
+    from discipleship.models import PrivateJournal
+    from institutions.models import Institution, Membership
+
+    course = Course.objects.get(slug="learning-how-to-learn", status=Course.Status.PUBLISHED)
+    require(course.lessons.count() == 3, "Incomplete demonstration course")
+    marker = "Synthetic restore check"
+    if mode == "prepare":
+        with transaction.atomic():
+            student = User.objects.create_user(
+                username="restore", email="restore@example.test", display_name="Restore student"
+            )
+            school = Institution.objects.create(name="CI school", slug="ci-school")
+            Membership.objects.create(institution=school, user=student, role="student")
+            Enrollment.objects.create(user=student, course=course)
+            PrivateJournal.objects.create(owner=student, title=marker, body=marker)
+
+    student = User.objects.get(username="restore")
+    Membership.objects.get(user=student, institution__slug="ci-school", active=True, role="student")
+    Enrollment.objects.get(user=student, course=course)
+    journal = PrivateJournal.objects.get(owner=student)
+    require(journal.title == journal.body == marker, "Journal decryption failed")
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT title, body FROM discipleship_privatejournal WHERE id = %s", [journal.pk]
+        )
+        require(all(marker not in value for value in cursor.fetchone()), "Plaintext in journal")
+
+
+def manifest(cursor):
+    digest = hashlib.sha256()
+
+    def record(value):
+        digest.update(json.dumps(value, separators=(",", ":")).encode() + b"\n")
+
+    cursor.execute(
+        "SELECT extversion, '[0,0]'::vector <-> '[3,4]'::vector "
+        "FROM pg_extension WHERE extname = 'vector'"
+    )
+    vector = cursor.fetchone()
+    require(vector and vector[1] == 5, "pgvector distance check failed")
+    record(vector)
+    cursor.execute(
+        "SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns "
+        "WHERE table_schema = 'public' ORDER BY table_name, ordinal_position"
+    )
+    record(cursor.fetchall())
+    cursor.execute(
+        "SELECT conrelid::regclass::text, conname, pg_get_constraintdef(oid), convalidated, contype "
+        "FROM pg_constraint WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2"
+    )
+    constraints = cursor.fetchall()
+    require(any(row[4] == "f" for row in constraints), "Missing foreign keys")
+    require(all(row[3] for row in constraints), "Unvalidated constraint")
+    record(constraints)
+    cursor.execute(
+        "SELECT i.relname, pg_get_indexdef(i.oid), x.indisvalid "
+        "FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid "
+        "WHERE i.relnamespace = 'public'::regnamespace ORDER BY i.relname"
+    )
+    indexes = cursor.fetchall()
+    require(indexes and all(row[2] for row in indexes), "Invalid or missing indexes")
+    record(indexes)
+
+    cursor.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1")
+    tables = cursor.fetchall()
+    rows = 0
+    for (name,) in tables:
+        cursor.execute(
+            sql.SQL("SELECT to_jsonb(t)::text FROM public.{} AS t").format(sql.Identifier(name))
+        )
+        values = sorted(row[0] for row in cursor.fetchall())
+        rows += len(values)
+        record((name, values))
+
+    cursor.execute("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public' ORDER BY 1")
+    sequences = cursor.fetchall()
+    for (name,) in sequences:
+        cursor.execute(
+            sql.SQL("SELECT last_value, is_called FROM public.{}").format(sql.Identifier(name))
+        )
+        record((name, cursor.fetchone()))
+
+    return {
+        "pgvector": vector[0], "tables": len(tables), "rows": rows, "sequences": len(sequences),
+        "constraints": len(constraints), "indexes": len(indexes), "sha256": digest.hexdigest(),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("prepare", "verify"))
+    mode = parser.parse_args().mode
+    require(os.environ.get("EDEN_POSTGRES_CHECKS") == "1", "PostgreSQL drill is disabled")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+    django.setup()
+    check_target(mode)
+    fixtures(mode)
+    with connection.cursor() as cursor:
+        print(json.dumps(manifest(cursor), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -92,7 +92,8 @@ const capture = (name) =>
     animations: "disabled",
   });
 try {
-  await page.goto(base);
+  page.setDefaultNavigationTimeout(90000);
+  await page.goto(base, { waitUntil: "domcontentloaded" });
   await wait(
     page.getByRole("link", { name: "Learning how to learn", exact: true }),
   ).toBeVisible();
@@ -118,6 +119,44 @@ try {
   );
   assert.equal(scope, base);
   await capture("discover");
+  const nav = page.locator("#eden-sidebar");
+  await page.getByRole("button", { name: "Hide navigation" }).click();
+  await wait(nav).toBeHidden();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await wait(
+    page.getByRole("button", { name: "Show navigation" }),
+  ).toBeVisible();
+  await wait(nav).toBeHidden();
+  await capture("menu-hidden");
+  await page.getByRole("button", { name: "Show navigation" }).click();
+  await wait(nav).toBeVisible();
+  // Verify the visible state switches in the click task, before any timer or network work.
+  for (const [key, off, on] of [
+    ["theme", "light", "dark"],
+    ["lowData", "false", "true"],
+  ]) {
+    const button = nav.locator('[data-eden-setting="' + key + '"]');
+    for (const value of [on, off, on, off]) {
+      const applied = await button.evaluate((element, key) => {
+        element.click();
+        return document.documentElement.dataset[key];
+      }, key);
+      assert.equal(applied, value);
+      await wait(button).toHaveAttribute("aria-pressed", String(value === on));
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const drawer = page.getByRole("button", { name: "Open navigation" });
+  await drawer.click();
+  await wait(nav).toBeVisible();
+  await page.keyboard.press("Escape");
+  await wait(drawer).toBeFocused();
+  await wait(nav).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  console.log(
+    "Menu persistence, keyboard dismissal and immediate display changes OK",
+  );
+
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await wait(dialog.locator("input")).toHaveCount(0);

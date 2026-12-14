@@ -1,4 +1,5 @@
 "use client";
+import { useLowData } from "./display-controls";
 import { publicPath } from "@/lib/base-path";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkCheck, Headphones, Download, Trash2 } from "lucide-react";
@@ -43,12 +44,11 @@ async function copy(src: string, write?: Saved | null) {
 export function Player({
   locale,
   tr,
-  lowData,
 }: {
   locale: Locale;
   tr: (en: string, fr: string) => string;
-  lowData: boolean;
 }) {
+  const lowData = useLowData();
   const [index, select] = useState(0),
     [speed, setSpeed] = useState(1);
   const [saved, setSaved] = useState<string[]>([]),

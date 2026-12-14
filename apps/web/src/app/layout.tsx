@@ -1,3 +1,4 @@
+import { displayBootstrap } from "@/lib/display-bootstrap";
 import { publicPath } from "@/lib/base-path";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -24,6 +25,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: displayBootstrap }} />
+      </head>
       <body>{children}</body>
     </html>
   );

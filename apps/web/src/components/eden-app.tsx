@@ -1,11 +1,12 @@
 "use client";
+import { DesktopMenuToggle, DisplayControls } from "./display-controls";
 import { InstallApp, useInstallPrompt } from "./install-app";
 import { publicPath, isPages } from "@/lib/base-path";
 import { QRCodeSVG } from "qrcode.react";
 import { Headphones, School, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -37,8 +38,6 @@ import {
   LogOut,
   Menu,
   X,
-  Moon,
-  Sun,
   WifiOff,
   Download,
   ShieldCheck,
@@ -179,8 +178,6 @@ function Workspace() {
     router = useRouter(),
     qc = useQueryClient();
   const [locale, setLocale] = useState<Locale>("en"),
-    [dark, setDark] = useState(false),
-    [lowData, setLowData] = useState(false),
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
     [authOpen, setAuthOpen] = useState(false),
@@ -195,11 +192,38 @@ function Workspace() {
     retry: false,
   });
   const user = me.data;
+  const mobileOpener = useRef<HTMLButtonElement>(null);
+  const mobileCloser = useRef<HTMLButtonElement>(null);
+  function closeMenu() {
+    setMobile(false);
+    mobileOpener.current?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!mobile) return;
+    mobileCloser.current?.focus({ preventScroll: true });
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+      }
+    }
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const collapseDrawer = () => {
+      if (desktop.matches) setMobile(false);
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", collapseDrawer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener("change", collapseDrawer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobile]);
   useEffect(() => {
     try {
       if (localStorage.getItem("eden-locale") === "fr") setLocale("fr");
-      setDark(localStorage.getItem("eden-theme") === "dark");
-      setLowData(localStorage.getItem("eden-low-data") === "true");
     } catch {
       // Browsers may block storage. Keep the in-memory preferences.
     }
@@ -218,15 +242,12 @@ function Workspace() {
   useEffect(() => {
     if (!preferencesReady) return;
     document.documentElement.lang = locale;
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
     try {
       localStorage.setItem("eden-locale", locale);
-      localStorage.setItem("eden-theme", dark ? "dark" : "light");
-      localStorage.setItem("eden-low-data", String(lowData));
     } catch {
       // Preferences still apply for this page.
     }
-  }, [locale, dark, lowData, preferencesReady]);
+  }, [locale, preferencesReady]);
   useEffect(() => {
     setMobile(false);
     setNotice("");
@@ -321,18 +342,42 @@ function Workspace() {
               ? tr("Our vision", "Notre vision")
               : nav.find((n) => n.href === pathname)?.label || "Eden";
   return (
-    <div className={lowData ? "workspace low-data" : "workspace"}>
+    <div className="workspace">
       <a href="#main-content" className="skip-link">
         {tr("Skip to content", "Aller au contenu")}
       </a>
       {mobile && (
         <button
           className="sidebar-scrim"
-          onClick={() => setMobile(false)}
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={closeMenu}
           aria-label={tr("Close navigation", "Fermer la navigation")}
         />
       )}
-      <aside className={mobile ? "sidebar is-open" : "sidebar"}>
+      <aside
+        id="eden-sidebar"
+        className={mobile ? "sidebar is-open" : "sidebar"}
+        onClick={(event) => {
+          if (
+            mobile &&
+            event.target instanceof Element &&
+            event.target.closest("a")
+          )
+            closeMenu();
+        }}
+      >
+        {mobile && (
+          <button
+            type="button"
+            ref={mobileCloser}
+            className="drawer-close"
+            onClick={closeMenu}
+            aria-label={tr("Close navigation", "Fermer la navigation")}
+          >
+            <X size={19} />
+          </button>
+        )}
         <Link href="/" className="brand" aria-label="EDEN NEXUS">
           <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
           <span>
@@ -411,35 +456,17 @@ function Workspace() {
               <ArrowUpRight size={15} />
             </Link>
           </div>
-          <div className="sidebar-controls">
-            <button
-              onClick={() => setDark(!dark)}
-              aria-label={
-                dark
-                  ? tr("Use light mode", "Activer le mode clair")
-                  : tr("Use dark mode", "Activer le mode sombre")
-              }
-            >
-              {dark ? <Sun size={17} /> : <Moon size={17} />}
-              <span>
-                {dark
-                  ? tr("Light mode", "Mode clair")
-                  : tr("Dark mode", "Mode sombre")}
-              </span>
-            </button>
-            <button aria-pressed={lowData} onClick={() => setLowData(!lowData)}>
-              <Leaf size={16} />
-              <span>{tr("Low data", "Économie")}</span>
-              {lowData && <Check size={13} />}
-            </button>
-          </div>
+          <DisplayControls locale={locale} />
           <div className="sidebar-signature">KNOWLEDGE · FAITH · HERITAGE</div>
         </div>
       </aside>
       <div className="main-shell">
         <header className="topbar">
           <div className="topbar-title">
+            <DesktopMenuToggle locale={locale} />
             <button
+              ref={mobileOpener}
+              aria-controls="eden-sidebar"
               className="mobile-menu"
               onClick={() => setMobile(!mobile)}
               aria-expanded={mobile}
@@ -567,7 +594,7 @@ function Workspace() {
             />
           )}
           {pathname === "/listen" && preferencesReady && (
-            <Player {...{ locale, tr, lowData }} />
+            <Player {...{ locale, tr }} />
           )}
           {pathname === "/campus" && (
             <CampusPage

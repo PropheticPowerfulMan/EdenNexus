@@ -1,0 +1,205 @@
+{
+  "measuredAt": "2026-12-14T18:19:29.356Z",
+  "origin": "http://127.0.0.1:3000",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "chromium": "158.0.8127.108",
+  "method": "Fresh desktop browser context. Alternating trusted clicks. DOM timing runs from click capture to MutationObserver. Frame timing ends at the first requestAnimationFrame callback after the change.",
+  "limits": "Local, unthrottled, service worker blocked. Excludes pointer dispatch delay, actual display presentation, CSS transition completion and data transfer savings.",
+  "summary": {
+    "theme": {
+      "verified": 12,
+      "domMs": {
+        "median": 12.2,
+        "max": 64
+      },
+      "frameMs": {
+        "median": 38.4,
+        "max": 130.6
+      }
+    },
+    "lowData": {
+      "verified": 12,
+      "domMs": {
+        "median": 14.15,
+        "max": 22.7
+      },
+      "frameMs": {
+        "median": 33.95,
+        "max": 74.4
+      }
+    }
+  },
+  "samples": [
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 64,
+      "frameMs": 130.6
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 22.7,
+      "frameMs": 74.4
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 21.5,
+      "frameMs": 70.5
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 15.3,
+      "frameMs": 33.1
+    },
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 20.5,
+      "frameMs": 45.7
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 19.9,
+      "frameMs": 50.3
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 19,
+      "frameMs": 45.8
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 16.8,
+      "frameMs": 33.3
+    },
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 12.3,
+      "frameMs": 39.1
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 14.4,
+      "frameMs": 34.6
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 11.2,
+      "frameMs": 37.7
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 9,
+      "frameMs": 29.6
+    },
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 9.9,
+      "frameMs": 30
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 12.7,
+      "frameMs": 39.7
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 11,
+      "frameMs": 36.1
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 10.7,
+      "frameMs": 29.8
+    },
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 10.9,
+      "frameMs": 37.3
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 16.7,
+      "frameMs": 36.8
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 10,
+      "frameMs": 33.7
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 9.3,
+      "frameMs": 28.2
+    },
+    {
+      "control": "theme",
+      "from": "light",
+      "to": "dark",
+      "domMs": 12.1,
+      "frameMs": 34.8
+    },
+    {
+      "control": "lowData",
+      "from": "false",
+      "to": "true",
+      "domMs": 13.9,
+      "frameMs": 36.8
+    },
+    {
+      "control": "theme",
+      "from": "dark",
+      "to": "light",
+      "domMs": 12.5,
+      "frameMs": 40
+    },
+    {
+      "control": "lowData",
+      "from": "true",
+      "to": "false",
+      "domMs": 9.5,
+      "frameMs": 25.2
+    }
+  ]
+}

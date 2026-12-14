@@ -9,7 +9,7 @@ from pathlib import Path
 
 import django
 from django.conf import settings
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from psycopg import sql
 
 
@@ -42,6 +42,44 @@ def check_target(mode):
         )
 
 
+def check_answers(student, course):
+    from studio.models import Question, Submission
+
+    # Use explicit keys so this rollback-only probe cannot advance sequences.
+    with transaction.atomic():
+        submission = Submission.objects.create(pk=-1, owner=student, course=course)
+        question = Question.objects.create(pk=-1, submission=submission, position=1, answer="A")
+        question.answer = "B"
+        question.save(update_fields=["answer"])
+        try:
+            with transaction.atomic():
+                question.answer = "C"
+                question.save(update_fields=["answer"])
+        except IntegrityError as error:
+            require(
+                error.__cause__.sqlstate == "23514"
+                and error.__cause__.diag.constraint_name == "studio_valid_answer",
+                "Unexpected constraint failure during answer check",
+            )
+        else:
+            raise SystemExit("Invalid answer accepted")
+        transaction.set_rollback(True)
+
+
+def canonical_constraint(row):
+    table, name, definition, validated, kind = row
+    if (table, name, kind) != ("studio_question", "studio_valid_answer", "c"):
+        return row
+    # PostgreSQL 17 can move the text cast from the array to each element
+    # when parsing the DDL emitted by pg_dump. Recognize only these two forms.
+    forms = (
+        "CHECK (((answer)::text = ANY ((ARRAY['A'::character varying, 'B'::character varying])::text[])))",
+        "CHECK (((answer)::text = ANY (ARRAY[('A'::character varying)::text, ('B'::character varying)::text])))",
+    )
+    require(definition in forms, "Unrecognized studio_valid_answer definition")
+    return table, name, forms[0], validated, kind
+
+
 def fixtures(mode):
     from academy.models import Course, Enrollment
     from accounts.models import User
@@ -62,6 +100,7 @@ def fixtures(mode):
             PrivateJournal.objects.create(owner=student, title=marker, body=marker)
 
     student = User.objects.get(username="restore")
+    check_answers(student, course)
     Membership.objects.get(user=student, institution__slug="ci-school", active=True, role="student")
     Enrollment.objects.get(user=student, course=course)
     journal = PrivateJournal.objects.get(owner=student)
@@ -103,7 +142,7 @@ def manifest(cursor):
     require(any(row[4] == "f" for row in constraints), "Missing foreign keys")
     require(all(row[3] for row in constraints), "Unvalidated constraint")
     for constraint in sorted(constraints):
-        record("constraint", constraint)
+        record("constraint", canonical_constraint(constraint))
     cursor.execute(
         "SELECT i.relname, pg_get_indexdef(i.oid), x.indisvalid "
         "FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid "

@@ -83,29 +83,29 @@ export function DisplayControls({ locale }: { locale: Locale }) {
 }
 
 export function DesktopMenuToggle({ locale }: { locale: Locale }) {
-  const hidden = useSyncExternalStore(
+  const compact = useSyncExternalStore(
     subscribe,
-    () => document.documentElement.dataset.sidebar === "hidden",
+    () => document.documentElement.dataset.sidebar === "compact",
     initial,
   );
-  const label = hidden
+  const label = compact
     ? locale === "fr"
-      ? "Afficher la navigation"
-      : "Show navigation"
+      ? "Développer la navigation"
+      : "Expand navigation"
     : locale === "fr"
-      ? "Masquer la navigation"
-      : "Hide navigation";
+      ? "Réduire la navigation"
+      : "Collapse navigation";
   return (
     <button
       type="button"
       className="desktop-menu"
-      aria-expanded={!hidden}
+      aria-expanded={!compact}
       aria-controls="eden-sidebar"
       aria-label={label}
       title={label}
       data-eden-setting="sidebar"
     >
-      {hidden ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+      {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
     </button>
   );
 }

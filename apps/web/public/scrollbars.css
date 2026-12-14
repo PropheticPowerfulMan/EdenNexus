@@ -1,0 +1,68 @@
+/* Prefer platform scrollbars on high contrast systems. Phones keep overlay scrolling. */
+@media (forced-colors: none) {
+  :root {
+    --scroll-track: #f5f1e8;
+    --scroll-grip: #39705b;
+    --scroll-hover: #123d30;
+    --scroll-active: #0b1915;
+  }
+
+  :root[data-theme="dark"],
+  .sidebar {
+    --scroll-track: #102c23;
+    --scroll-grip: #c9a45c;
+    --scroll-hover: #e4c586;
+    --scroll-active: #f5e2b2;
+  }
+}
+
+@media (forced-colors: none) and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --scroll-track: #102c23;
+    --scroll-grip: #c9a45c;
+    --scroll-hover: #e4c586;
+    --scroll-active: #f5e2b2;
+  }
+}
+
+@media (forced-colors: none) and (pointer: fine) {
+  :root,
+  .sidebar {
+    scrollbar-color: var(--scroll-grip) var(--scroll-track);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    :root,
+    .sidebar {
+      scrollbar-color: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    .sidebar::-webkit-scrollbar {
+      width: 11px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background-color: var(--scroll-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      min-height: 42px;
+      min-width: 42px;
+      background-color: var(--scroll-grip);
+      border: 3px solid transparent;
+      background-clip: padding-box;
+      border-radius: 18px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      border-width: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scroll-hover);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--scroll-active);
+    }
+  }
+}

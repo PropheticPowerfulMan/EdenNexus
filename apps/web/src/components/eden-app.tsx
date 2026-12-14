@@ -406,6 +406,8 @@ function Workspace() {
           {nav.map((n) => (
             <Link
               key={n.href}
+              title={n.label}
+              aria-label={n.label}
               href={n.href}
               aria-current={pathname === n.href ? "page" : undefined}
               className={pathname === n.href ? "nav-link active" : "nav-link"}
@@ -423,6 +425,8 @@ function Workspace() {
           {!isPages && (
             <Link
               href="/journal"
+              title={tr("Private journal", "Journal privé")}
+              aria-label={tr("Private journal", "Journal privé")}
               className={
                 pathname === "/journal" ? "nav-link active" : "nav-link"
               }
@@ -435,6 +439,8 @@ function Workspace() {
           )}
           <Link
             href="/about"
+            title={tr("Our vision", "Notre vision")}
+            aria-label={tr("Our vision", "Notre vision")}
             className={pathname === "/about" ? "nav-link active" : "nav-link"}
             aria-current={pathname === "/about" ? "page" : undefined}
           >
@@ -696,11 +702,13 @@ function Workspace() {
           </span>
         </footer>
       </div>
-      <AuthDialog
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        {...{ tr, locale }}
-      />
+      {authOpen && (
+        <AuthDialog
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          {...{ tr, locale }}
+        />
+      )}
     </div>
   );
 }
@@ -1200,10 +1208,12 @@ function AuthDialog({
     resolver: zodResolver(schema),
     defaultValues: { display_name: "", email: "", password: "" },
   });
-  useEffect(() => {
-    setError("");
+  function changeMode() {
+    // Reset before the new fields appear so fast input cannot be cleared later.
     reset();
-  }, [open, create, reset]);
+    setError("");
+    setCreate(!create);
+  }
   async function submit(data: Fields) {
     setError("");
     if (create && !data.display_name.trim()) {
@@ -1302,7 +1312,7 @@ function AuthDialog({
             {create
               ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
               : tr("New to Eden Nexus?", "Nouveau sur Eden Nexus ?")}{" "}
-            <button onClick={() => setCreate(!create)}>
+            <button type="button" onClick={changeMode}>
               {create
                 ? tr("Sign in", "Se connecter")
                 : tr("Create account", "Créer un compte")}

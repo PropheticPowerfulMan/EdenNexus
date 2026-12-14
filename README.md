@@ -9,7 +9,7 @@ An education, discipleship and African heritage ecosystem built as a Next.js/Dja
 
 [Open EDEN NEXUS](https://propheticpowerfulman.github.io/EdenNexus/) · [Read online](https://propheticpowerfulman.github.io/EdenNexus/manual/) · [English PDF](apps/web/public/manual/eden-nexus-en.pdf) · [Manuel en français](apps/web/public/manual/eden-nexus-fr.pdf)
 
-Use the install control in the sign-in dialog or the manual page. The reader has 18 pages per edition, chapter selection, language switching, text mode, keyboard navigation and zoom. GitHub Pages delivers the anonymous catalogue, audio and guides. The connected application needs Django for accounts, private data and progress. See [deployment and verification](docs/operations/github-pages.md).
+Use the panel icon to retract the sidebar or reopen it. See [navigation, theme and data-saving controls](docs/testing/display-controls.md). Use the install control in the sign-in dialog or the manual page. The reader has 18 pages per edition, chapter selection, language switching, text mode, keyboard navigation and zoom. GitHub Pages delivers the anonymous catalogue, audio and guides. The connected application needs Django for accounts, private data and progress. See [deployment and verification](docs/operations/github-pages.md).
 
 ## Current milestone
 

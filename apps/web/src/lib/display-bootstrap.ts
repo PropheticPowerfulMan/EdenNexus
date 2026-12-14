@@ -5,11 +5,11 @@ export const displayBootstrap = `(() => {
   const options = {
     theme: ["eden-theme", "light", "dark"],
     lowData: ["eden-low-data", "false", "true"],
-    sidebar: ["eden-sidebar", "visible", "hidden"]
+    sidebar: ["eden-sidebar", "visible", "compact"]
   };
   for (const [key, [storage, off, on]] of Object.entries(options)) {
     let value = off;
-    try { if (localStorage.getItem(storage) === on) value = on; } catch {}
+    try { const saved = localStorage.getItem(storage); if (saved === on || (key === "sidebar" && saved === "hidden")) value = on; } catch {}
     root.dataset[key] = value;
   }
   document.addEventListener("click", event => {

@@ -319,27 +319,44 @@ test('desktop navigation preference survives reload and stays independent of the
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-controls', 'eden-sidebar');
     await expect(toggle).toHaveAttribute('aria-expanded', String(expanded));
-    if (expanded) await expect(sidebar).toBeInViewport();
-    else await expect(sidebar).not.toBeInViewport();
+    await expect(sidebar).toBeInViewport();
+    const width = () => sidebar.evaluate((element) => element.getBoundingClientRect().width);
+    if (expanded) await expect.poll(width).toBeGreaterThan(76);
+    else await expect.poll(width).toBe(76);
   }
 
   const desktop = { width: 1440, height: 1000 };
   await page.setViewportSize(desktop);
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
-  await expectDesktopToggle('Hide navigation', true);
-  await button('Hide navigation').click();
-  await expectDesktopToggle('Show navigation', false);
+  await expectDesktopToggle('Collapse navigation', true);
+  const library = sidebar.getByRole('link', { name: 'Digital library', exact: true });
+  await expect(library).toBeVisible();
+  await button('Collapse navigation').click();
+  await expectDesktopToggle('Expand navigation', false);
   await page.reload();
-  await expectDesktopToggle('Show navigation', false);
+  await expectDesktopToggle('Expand navigation', false);
+  await expect(library).toBeInViewport();
+  await library.hover();
+  await expect(library).toHaveAttribute('title', 'Digital library');
+  await page.mouse.move(600, 200);
+  await library.focus();
+  await expect(library).toBeFocused();
+  await expect(library).toHaveAccessibleName('Digital library');
+  await expect(library).toHaveAttribute('title', 'Digital library');
+  await library.click();
+  await expect(page).toHaveURL(/\/library\/?$/);
+  await expect(library).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'A purposeful lesson plan' })).toBeVisible();
+  await expectDesktopToggle('Expand navigation', false);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = button('Open navigation');
   await expect(mobile).toHaveAttribute('aria-expanded', 'false');
   await mobile.press('Enter');
   await expect(mobile).toHaveAttribute('aria-expanded', 'true');
-  const library = sidebar.getByRole('link', { name: /Digital library/ });
   await expect(library).toBeInViewport();
+  await expect.poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(76);
   await library.focus();
   await expect(library).toBeFocused();
   await page.keyboard.press('Escape');
@@ -348,11 +365,15 @@ test('desktop navigation preference survives reload and stays independent of the
   await expect(sidebar).not.toBeInViewport();
 
   await page.setViewportSize(desktop);
-  await expectDesktopToggle('Show navigation', false);
+  await expectDesktopToggle('Expand navigation', false);
   await button('Switch to French').click();
-  await expectDesktopToggle('Afficher la navigation', false);
-  await button('Afficher la navigation').click();
-  await expectDesktopToggle('Masquer la navigation', true);
+  await expectDesktopToggle('Développer la navigation', false);
+  await expect(sidebar.getByRole('link', { name: 'Bibliothèque', exact: true })).toHaveAttribute(
+    'title',
+    'Bibliothèque',
+  );
+  await button('Développer la navigation').click();
+  await expectDesktopToggle('Réduire la navigation', true);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(button('Ouvrir la navigation')).toHaveAttribute('aria-expanded', 'false');
   await expect(sidebar).not.toBeInViewport();

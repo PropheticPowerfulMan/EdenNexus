@@ -118,17 +118,35 @@ try {
     ]),
   );
   assert.equal(scope, base);
+  async function checkThumb(selector, expected) {
+    const colour = await page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        if (!matchMedia("(pointer: fine) and (forced-colors: none)").matches)
+          return "system";
+        return getComputedStyle(el, "::-webkit-scrollbar-thumb")
+          .backgroundColor;
+      });
+    if (colour !== "system") assert.equal(colour, expected);
+  }
+  await checkThumb("html", "rgb(57, 112, 91)");
+  await checkThumb("#eden-sidebar", "rgb(201, 164, 92)");
   await capture("discover");
   const nav = page.locator("#eden-sidebar");
-  await page.getByRole("button", { name: "Hide navigation" }).click();
-  await wait(nav).toBeHidden();
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  await wait(nav).toHaveCSS("width", "76px");
   await page.reload({ waitUntil: "domcontentloaded" });
   await wait(
-    page.getByRole("button", { name: "Show navigation" }),
+    page.getByRole("button", { name: "Expand navigation" }),
   ).toBeVisible();
-  await wait(nav).toBeHidden();
-  await capture("menu-hidden");
-  await page.getByRole("button", { name: "Show navigation" }).click();
+  await wait(nav).toBeVisible();
+  await wait(nav).toHaveCSS("width", "76px");
+  const compactLink = nav.getByRole("link", { name: "Digital library" });
+  await compactLink.hover();
+  await wait(compactLink).toHaveAttribute("title", "Digital library");
+  await capture("menu-compact");
+  await page.getByRole("button", { name: "Expand navigation" }).click();
   await wait(nav).toBeVisible();
   // Verify the visible state switches in the click task, before any timer or network work.
   for (const [key, off, on] of [
@@ -142,6 +160,11 @@ try {
         return document.documentElement.dataset[key];
       }, key);
       assert.equal(applied, value);
+      if (key === "theme")
+        await checkThumb(
+          "html",
+          value === "dark" ? "rgb(201, 164, 92)" : "rgb(57, 112, 91)",
+        );
       await wait(button).toHaveAttribute("aria-pressed", String(value === on));
     }
   }
@@ -162,6 +185,7 @@ try {
   await wait(dialog.locator("input")).toHaveCount(0);
   const install = dialog.getByRole("button", { name: "Install EDEN NEXUS" });
   await wait(install).toBeVisible();
+  await checkThumb(".dialog-content", "rgb(57, 112, 91)");
   await capture("access");
   await dialog.getByRole("link", { name: "User manual" }).click();
   await wait(
@@ -186,6 +210,10 @@ try {
   }
   await page.getByRole("button", { name: /Read online.*English/ }).click();
   const reader = page.getByRole("region", { name: "Online reader" });
+  await checkThumb(
+    'section[tabindex="-1"] div[tabindex="0"]',
+    "rgb(57, 112, 91)",
+  );
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
     prefix + "manual/en/1.webp",

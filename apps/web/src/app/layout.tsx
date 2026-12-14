@@ -27,6 +27,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: displayBootstrap }} />
+        <link rel="stylesheet" href={publicPath("/scrollbars.css")} />
       </head>
       <body>{children}</body>
     </html>

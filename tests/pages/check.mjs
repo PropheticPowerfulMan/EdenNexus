@@ -64,7 +64,10 @@ const path =
       "C:/Program Files/Google/Chrome/Application/chrome.exe",
       "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     ].find(existsSync));
-const browser = await chromium.launch(path ? { executablePath: path } : {});
+const browser = await chromium.launch({
+  executablePath: path || undefined,
+  ignoreDefaultArgs: ["--hide-scrollbars"],
+});
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   reducedMotion: "reduce",
@@ -131,12 +134,17 @@ try {
       .locator(selector)
       .first()
       .evaluate((el) => {
-        if (!matchMedia("(pointer: fine) and (forced-colors: none)").matches)
-          return null;
+        if (!matchMedia("(forced-colors: none)").matches) return null;
         const style = getComputedStyle(el);
         return {
           grip: style.getPropertyValue("--scroll-grip").trim(),
           hover: style.getPropertyValue("--scroll-hover").trim(),
+          width: getComputedStyle(el, "::-webkit-scrollbar").width,
+          height: getComputedStyle(el, "::-webkit-scrollbar").height,
+          corner: getComputedStyle(el, "::-webkit-scrollbar-corner")
+            .backgroundColor,
+          track: getComputedStyle(el, "::-webkit-scrollbar-track")
+            .backgroundColor,
           thumb: getComputedStyle(el, "::-webkit-scrollbar-thumb")
             .backgroundColor,
         };
@@ -145,6 +153,9 @@ try {
     // Chromium may report the hovered pseudo-element after a pointer action,
     // even for a different scroller. Verify both tokens and the rendered state.
     const light = expected === "rgb(57, 112, 91)";
+    assert.equal(palette.width, selector === "#eden-sidebar" ? "10px" : "12px");
+    assert.equal(palette.height, palette.width);
+    assert.equal(palette.track, palette.corner);
     assert.equal(palette.grip, light ? "#39705b" : "#c9a45c");
     assert.equal(palette.hover, light ? "#123d30" : "#e4c586");
     const hover = light ? "rgb(18, 61, 48)" : "rgb(228, 197, 134)";
@@ -231,6 +242,15 @@ try {
     );
     console.log("Downloaded", file, downloaded.length, hash(downloaded));
   }
+  // Hold page two on the network, including any adjacent-page prefetch.
+  let releaseImage;
+  const delayed = new Promise((resolve) => {
+    releaseImage = resolve;
+  });
+  await page.route("**/manual/en/2.webp", async (route) => {
+    await delayed;
+    await route.continue();
+  });
   await page.getByRole("button", { name: /Read online.*English/ }).click();
   const reader = page.getByRole("region", { name: "Online reader" });
   await checkThumb(
@@ -241,7 +261,33 @@ try {
     "src",
     prefix + "manual/en/1.webp",
   );
-  await reader.getByRole("button", { name: "Next page" }).click();
+  const viewport = reader.locator('[data-scroll="paper"]');
+  const measure = () =>
+    viewport.evaluate((el) => [
+      el.clientHeight,
+      el.getBoundingClientRect().top,
+      window.scrollY,
+      el.querySelector("img")?.naturalWidth,
+    ]);
+  const initial = await measure();
+  assert.ok(initial[0] > 200 && initial[3] > 0);
+  try {
+    await reader.getByRole("button", { name: "Next page" }).click();
+    await wait(viewport).toHaveAttribute("aria-busy", "true");
+    await wait(reader.locator("img")).toHaveAttribute(
+      "src",
+      prefix + "manual/en/1.webp",
+    );
+    assert.deepEqual(await measure(), initial);
+  } finally {
+    releaseImage();
+  }
+  await wait(reader.locator("img")).toHaveAttribute(
+    "src",
+    prefix + "manual/en/2.webp",
+  );
+  assert.deepEqual(await measure(), initial);
+  console.log("Reader stable during delayed transition", initial);
   await reader.getByLabel("Choose a page").selectOption("4");
   await reader.getByLabel("Manual language").selectOption("fr");
   await wait(reader.locator("img")).toHaveAttribute(
@@ -253,6 +299,40 @@ try {
   await wait(reader.getByRole("button", { name: "Reset zoom" })).toHaveText(
     "125%",
   );
+  const pane = reader.locator('[data-scroll="paper"]');
+  await pane.evaluate((el) =>
+    el.scrollTo({ left: 80, top: 128, behavior: "instant" }),
+  );
+  const before = await pane.evaluate((el) => [
+    el.scrollLeft,
+    el.scrollTop,
+    el.clientHeight,
+  ]);
+  assert.equal(before[0], 80);
+  assert.equal(before[1], 128);
+  await capture("manual-scroll-light");
+  const toggle = nav.locator('[data-eden-setting="theme"]');
+  await toggle.evaluate((button) => button.click());
+  await checkThumb('[data-scroll="paper"]', "rgb(201, 164, 92)");
+  await capture("manual-scroll-dark");
+  await toggle.evaluate((button) => button.click());
+  await checkThumb('[data-scroll="paper"]', "rgb(57, 112, 91)");
+  await pane.focus();
+  await page.keyboard.press("ArrowRight");
+  await wait(reader.locator("img")).toHaveAttribute(
+    "src",
+    prefix + "manual/fr/5.webp",
+  );
+  assert.deepEqual(
+    await pane.evaluate((el) => [el.scrollLeft, el.scrollTop, el.clientHeight]),
+    [0, 0, before[2]],
+  );
+  await page.keyboard.press("ArrowLeft");
+  await wait(reader.locator("img")).toHaveAttribute(
+    "src",
+    prefix + "manual/fr/4.webp",
+  );
+  console.log("Reader height, keyboard and scrolling on both axes OK");
   await reader.getByRole("button", { name: "Text", exact: true }).click();
   await wait(reader.getByRole("heading")).toContainText("Installer");
   await page.getByRole("button", { name: "Switch to French" }).click();
@@ -287,13 +367,16 @@ try {
   );
   // Simulate one changed manifest only in this browser. Load all other
   // resources, including the registered worker and the refreshed page, normally.
-  const changed = version.version === "a".repeat(64) ? "b".repeat(64) : "a".repeat(64);
+  const changed =
+    version.version === "a".repeat(64) ? "b".repeat(64) : "a".repeat(64);
   const manifestPath = (url) => url.pathname === prefix + "app-version.json";
   await page.route(manifestPath, (route) =>
     route.fulfill({ json: { ...version, version: changed } }),
   );
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  const mandatory = page.getByRole("dialog", { name: "Mise à jour obligatoire" });
+  const mandatory = page.getByRole("dialog", {
+    name: "Mise à jour obligatoire",
+  });
   await wait(mandatory).toBeVisible();
   await page.keyboard.press("Escape");
   await wait(mandatory).toBeVisible();
@@ -301,7 +384,9 @@ try {
   await page.unroute(manifestPath);
   await Promise.all([
     page.waitForEvent("domcontentloaded"),
-    mandatory.getByRole("button", { name: "Mettre à jour", exact: true }).click(),
+    mandatory
+      .getByRole("button", { name: "Mettre à jour", exact: true })
+      .click(),
   ]);
   await wait(page.locator("audio")).toHaveAttribute("src", /-fr\.wav$/);
   await wait(page).toHaveURL(base + "listen/");

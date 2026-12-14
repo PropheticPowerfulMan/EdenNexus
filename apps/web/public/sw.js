@@ -1,12 +1,12 @@
 // This worker serves public files only. Explicit audio downloads live in IndexedDB.
 const scope = new URL(self.registration.scope);
 const cachePrefix = "eden-public:" + scope.pathname + ":";
-const cacheName = cachePrefix + "v5";
+const cacheName = cachePrefix + "v6";
 const offline = new URL("offline.html", scope).href;
 const shell = [
   "offline.html",
   "offline.js",
-  "scrollbars.css",
+  "scrollbars.css?v=6",
   "icon.svg",
   "icon-192.png",
   "icon-512.png",

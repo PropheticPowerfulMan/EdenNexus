@@ -7,17 +7,22 @@
     <title>Offline library · EDEN NEXUS</title>
     <link rel="icon" href="./icon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./scrollbars.css" />
+    <link rel="stylesheet" href="./scrollbars.css?v=6" />
     <style>
       :root {
-        color-scheme: light dark;
         --background: #f5f1e8;
         --paper: #fff;
         --text: #123d30;
         --line: #d9d6ca;
       }
+      :root[data-theme="dark"] {
+        --background: #0b1915;
+        --paper: #142e25;
+        --text: #f5f1e8;
+        --line: #355345;
+      }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme]) {
           --background: #0b1915;
           --paper: #142e25;
           --text: #f5f1e8;

@@ -1,3 +1,10 @@
+try {
+  const theme = localStorage.getItem("eden-theme");
+  if (theme === "light" || theme === "dark")
+    document.documentElement.dataset.theme = theme;
+} catch {
+  // Follow the system colour scheme when local preferences are unavailable.
+}
 // Resolve against this script so the same public files work at both deployment paths.
 const directory = new URL("./listen/", document.currentScript.src).pathname;
 const library = document.querySelector("main");

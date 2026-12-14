@@ -16,6 +16,7 @@ import {
 import { publicPath } from "@/lib/base-path";
 import type { Locale } from "@/lib/api";
 import { InstallApp } from "./install-app";
+import { ManualPaper } from "./manual-paper";
 import styles from "./manual.module.css";
 
 type Edition = { bytes: number; pages: { title: string; text: string }[] };
@@ -30,7 +31,6 @@ export function ManualPage({ locale }: { locale: Locale }) {
   const [page, move] = useState(1);
   const [zoom, scale] = useState(100);
   const [textMode, showText] = useState(false);
-  const [failed, markFailed] = useState("");
   const reader = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const guide = useQuery({
@@ -45,14 +45,13 @@ export function ManualPage({ locale }: { locale: Locale }) {
     },
   });
   const pages = language && guide.data?.[language].pages;
-  const current = pages?.[page - 1];
-  const image = publicPath("/manual/" + language + "/" + page + ".webp");
+  const open = Boolean(language);
   useEffect(() => {
-    if (language) {
+    if (open) {
       reader.current?.scrollIntoView({ block: "start", behavior: "instant" });
       reader.current?.focus({ preventScroll: true });
     }
-  }, [language]);
+  }, [open]);
   const close = () => {
     choose(null);
     opener.current?.focus();
@@ -152,7 +151,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
           </button>
         </p>
       )}
-      {language && pages && current && (
+      {language && guide.data && pages && (
         <section
           ref={reader}
           tabIndex={-1}
@@ -160,9 +159,20 @@ export function ManualPage({ locale }: { locale: Locale }) {
           aria-label={tr("Online reader", "Lecteur en ligne")}
           onKeyDown={(e) => {
             if (e.key === "Escape") close();
-            if (e.target instanceof HTMLSelectElement) return;
-            if (e.key === "ArrowRight" && page < pages.length) move(page + 1);
-            if (e.key === "ArrowLeft" && page > 1) move(page - 1);
+            if (
+              e.target instanceof HTMLSelectElement ||
+              e.ctrlKey ||
+              e.altKey ||
+              e.metaKey
+            )
+              return;
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              const step = e.key === "ArrowRight" ? 1 : -1;
+              move((number) =>
+                Math.max(1, Math.min(pages.length, number + step)),
+              );
+            }
           }}
         >
           <div className={styles.tools}>
@@ -249,31 +259,10 @@ export function ManualPage({ locale }: { locale: Locale }) {
               <X size={19} />
             </button>
           </div>
-          <div
-            className={styles.paper}
-            key={image}
-            lang={language}
-            tabIndex={0}
-          >
-            {textMode || failed === image ? (
-              <article style={{ fontSize: zoom + "%" }}>
-                <h2>{current.title}</h2>
-                {current.text.split("\n\n").map((s, i) => (
-                  <p key={i}>{s}</p>
-                ))}
-              </article>
-            ) : (
-              <>
-                <img
-                  src={image}
-                  style={{ width: zoom + "%" }}
-                  alt={current.title + " · " + page + " / " + pages.length}
-                  onError={() => markFailed(image)}
-                />
-                <span className="sr-only">{current.text}</span>
-              </>
-            )}
-          </div>
+          <ManualPaper
+            guide={guide.data}
+            {...{ locale, language, page, zoom, textMode }}
+          />
         </section>
       )}
       <aside className={styles.install}>

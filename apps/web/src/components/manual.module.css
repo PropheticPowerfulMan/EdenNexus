@@ -91,6 +91,9 @@
 .tools span {
   font-size: 12px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 6.5ch;
+  text-align: center;
 }
 .tools > div {
   gap: 4px;
@@ -98,13 +101,64 @@
 .tools :is(a, button) {
   min-width: 40px;
 }
+.frame {
+  position: relative;
+  border-radius: 0 0 15px 15px;
+  overflow: hidden;
+}
 .paper {
   overflow: auto;
-  max-height: 73dvh;
-  background: #60786c24;
+  height: 73vh;
+  height: min(73svh, max(260px, 100svh - 204px));
+  background: var(--scroll-track, var(--soft));
   padding: clamp(4px, 2vw, 28px);
   overscroll-behavior: contain;
-  border-radius: 0 0 16px 16px;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.paper:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.canvas {
+  margin-inline: auto;
+}
+.canvas img {
+  width: 100%;
+  height: auto;
+}
+.loading {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--gold);
+  background: #123d30;
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  animation: reveal 1ms 280ms backwards;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fallback {
+  font: 14px/1.6 var(--sans);
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.fallback button {
+  text-decoration: underline;
+  padding: 5px 10px;
 }
 .paper img,
 .paper article {
@@ -184,6 +238,7 @@
   }
   .paper {
     padding: 2px;
+    height: min(68svh, max(260px, 100svh - 286px));
   }
   .tools button,
   .tools a {

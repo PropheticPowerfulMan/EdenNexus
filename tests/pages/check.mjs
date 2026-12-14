@@ -273,9 +273,19 @@ try {
     "src",
     /EdenNexus\/listen\/.*-fr\.wav$/,
   );
+  // Disable the HTTP cache and simulate a failed network fetch in the worker too.
+  // Chromium can otherwise serve the manual while the page reports being offline.
+  const coldURL = base + "manual/index.html?offline-check=" + Date.now();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await context.route(coldURL, (route) =>
+    route.request().serviceWorker()
+      ? route.abort("internetdisconnected")
+      : route.continue(),
+  );
   await context.setOffline(true);
-  // Request a fresh URL so a warm CDN browser cache cannot bypass the offline fallback.
-  await page.goto(base + "manual/?offline-check=" + Date.now());
+  const response = await page.goto(coldURL);
+  assert.equal(response?.fromServiceWorker(), true);
+  assert.equal(page.url(), base + "offline.html");
   await wait(
     page.getByRole("heading", { name: /Offline library/ }),
   ).toBeVisible();

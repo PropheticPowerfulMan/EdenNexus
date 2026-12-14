@@ -1,0 +1,67 @@
+.space {
+  max-width: 1050px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.space section {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.space h2 {
+  font: 32px/1.2 var(--serif);
+  margin: 22px 0;
+}
+.space h3 {
+  font: 26px/1.25 var(--serif);
+  margin: 8px 0;
+}
+.space label {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.space input,
+.space textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 16px;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.row,
+.stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 18px 0;
+}
+.row span {
+  margin-right: auto;
+}
+.space summary {
+  cursor: pointer;
+  padding: 18px 0;
+}
+.stats strong {
+  font: 35px/1.2 var(--serif);
+  display: block;
+}
+.stats p {
+  flex: 1;
+  min-width: 100px;
+}
+.space section p {
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+.space form {
+  max-width: 700px;
+}

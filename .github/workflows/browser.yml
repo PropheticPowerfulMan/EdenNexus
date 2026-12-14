@@ -1,0 +1,64 @@
+name: Browser acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_INTERNAL_URL: http://127.0.0.1:8000
+      E2E_BASE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: python -m pip install -r apps/api/requirements.txt
+      - run: python apps/api/manage.py migrate --noinput
+      - run: python apps/api/manage.py seed_demo
+      - run: npm ci
+      - run: npx tsc -p tests/e2e/tsconfig.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Exercise the standalone web build with the local API
+        shell: bash
+        run: |
+          set -euo pipefail
+          standalone=apps/web/.next/standalone/apps/web
+          cp -R apps/web/public "$standalone/public"
+          cp -R apps/web/.next/static "$standalone/.next/static"
+          python apps/api/manage.py runserver 127.0.0.1:8000 --noreload > api-e2e.log 2>&1 &
+          api_pid=$!
+          HOSTNAME=127.0.0.1 PORT=3000 node "$standalone/server.js" > web-e2e.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$API_INTERNAL_URL/api/v1/health/"
+          curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$E2E_BASE_URL/" -o /dev/null
+          curl --fail "$E2E_BASE_URL/api/v1/courses/" -o /dev/null
+          npm run test:e2e
+      - name: Attach browser captures from disposable test accounts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-captures
+          path: |
+            docs/screenshots/*.png
+            docs/screenshots/capture-log.jsonl
+          retention-days: 7

@@ -1,0 +1,134 @@
+export type Locale = "en" | "fr";
+export type User = {
+  id: string;
+  email: string;
+  display_name: string;
+  locale: Locale;
+};
+export type Lesson = {
+  id: string;
+  title: string;
+  title_fr: string;
+  body: string;
+  body_fr: string;
+  position: number;
+};
+export type Course = {
+  id: string;
+  slug: string;
+  title: string;
+  title_fr: string;
+  summary: string;
+  summary_fr: string;
+  category: string;
+  level: string;
+  duration_minutes: number;
+  instructor_name: string;
+  image_key: string;
+  lessons: Lesson[];
+  enrolled: boolean;
+  completed_lesson_ids: string[];
+  progress: number;
+  certificate_id: string | null;
+};
+export type Resource = {
+  id: string;
+  title: string;
+  title_fr: string;
+  description?: string;
+  description_fr?: string;
+  summary?: string;
+  summary_fr?: string;
+  kind?: string;
+  license?: string;
+  url?: string;
+  body?: string;
+  body_fr?: string;
+};
+export type HeritageArticle = {
+  id: string;
+  slug?: string;
+  title: string;
+  title_fr: string;
+  summary?: string;
+  summary_fr?: string;
+  body: string;
+  body_fr: string;
+  year: number;
+  source_title: string;
+  source_url: string;
+  classification?: string;
+  evidence_type?: string;
+  sources?: { title: string; url: string; citation?: string }[];
+};
+export type Page<T> = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+};
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export async function api<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  let csrf = "";
+  if (options.method && !["GET", "HEAD", "OPTIONS"].includes(options.method)) {
+    const res = await fetch("/api/v1/auth/csrf/", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok)
+      throw new ApiError(
+        res.status,
+        "Unable to establish a secure session / Session sécurisée indisponible",
+      );
+    csrf = (await res.json()).csrfToken;
+  }
+  const res = await fetch("/api/v1" + path, {
+    ...options,
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(csrf ? { "X-CSRFToken": csrf } : {}),
+      ...options.headers,
+    },
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(
+      res.status,
+      String(
+        data.detail ||
+          Object.values(data).flat().join(" ") ||
+          "Request failed / La demande a échoué",
+      ),
+    );
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+export function localize(
+  item: { title: string; title_fr?: string },
+  locale: Locale,
+) {
+  return locale === "fr" && item.title_fr ? item.title_fr : item.title;
+}
+export function courseTone(course: Pick<Course, "category" | "image_key">) {
+  const key = (course.image_key + " " + course.category).toLowerCase();
+  return /heritage|history|kongo|africa/.test(key)
+    ? "heritage"
+    : /faith|discip|bible|scripture|leadership/.test(key)
+      ? "faith"
+      : /teach|pedagog|education/.test(key)
+        ? "teaching"
+        : "research";
+}

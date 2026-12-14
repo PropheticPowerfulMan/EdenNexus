@@ -1,0 +1,136 @@
+.studio,
+.quiz {
+  max-width: 1040px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.card,
+.quiz {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.card h2,
+.quiz h2 {
+  font: 400 clamp(1.45rem, 3vw, 2rem)/1.18 var(--serif);
+  margin: 6px 0 14px;
+}
+
+.card h3 {
+  margin: 18px 0 8px;
+  font: 400 1.4rem/1.25 var(--serif);
+}
+
+.card details {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+
+.card summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 15px 0;
+}
+
+.card details p {
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.studio button,
+.quiz button {
+  font-size: 13px;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.studio button[aria-pressed="true"] {
+  border-color: #c9a45c;
+  background: var(--soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+}
+
+.card label:not(.choice) {
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.card input:not([type="checkbox"]),
+.card select,
+.card textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid #7b897d;
+  border-radius: 6px;
+  font-size: 16px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.card fieldset,
+.group {
+  min-width: 0;
+}
+
+.group {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin: 20px 0;
+}
+
+.group legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: #123d30;
+  flex-shrink: 0;
+}
+
+.note {
+  border-inline-start: 2px solid #c9a45c;
+  margin: 16px 0;
+  padding-inline-start: 14px;
+}
+
+.card > a {
+  display: inline-block;
+  text-decoration: underline;
+  margin-top: 14px;
+}

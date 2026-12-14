@@ -1,0 +1,454 @@
+import { test, expect, type Page } from '@playwright/test';
+import fs from 'node:fs/promises';
+import { randomBytes, createHash } from 'node:crypto';
+import path from 'node:path';
+
+const captures = path.resolve('docs/screenshots');
+const password = randomBytes(20).toString('hex') + 'Aa!';
+
+async function capture(page: Page, name: string) {
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].filter((image) => image.loading !== 'lazy').map((image) => image.decode()),
+    );
+  });
+  await fs.mkdir(captures, { recursive: true });
+  const bytes = await page.screenshot({
+    path: path.join(captures, `${name}.png`),
+    fullPage: false,
+    animations: 'disabled',
+  });
+  const log = path.join(captures, 'capture-log.jsonl');
+  const records = (
+    await fs.readFile(log, 'utf-8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return '';
+    })
+  )
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as { file: string; [key: string]: unknown });
+  const updated = records.filter((row) => row.file !== name + '.png');
+  updated.push({
+    file: name + '.png',
+    url: page.url(),
+    capturedAt: new Date().toISOString(),
+    viewport: page.viewportSize(),
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    kind: 'actual-running-application',
+  });
+  await fs.writeFile(log, updated.map((row) => JSON.stringify(row)).join('\n') + '\n');
+}
+
+async function register(page: Page, screenshot = true) {
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  if (screenshot) await capture(page, 'account-dialog');
+  await page.getByLabel('Full name', { exact: true }).fill('Demonstration Learner');
+  const email = `learner-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`;
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create account', exact: true }).last().click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  return email;
+}
+
+async function signIn(page: Page, email: string) {
+  await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+}
+
+test('English learner journey: register, enroll, complete, and verify a certificate', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('navigation').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await capture(page, 'home-desktop');
+  const email = await register(page);
+  const response = await page.request.get('/api/v1/courses/');
+  expect(response.ok()).toBeTruthy();
+  const payload = await response.json();
+  const courses = Array.isArray(payload) ? payload : payload.results;
+  expect(courses.length).toBeGreaterThan(0);
+  const slug = 'learning-how-to-learn';
+  expect(courses.some((c: { slug: string }) => c.slug === slug)).toBeTruthy();
+  await page.getByRole('link', { name: 'Learning how to learn', exact: true }).click();
+  await expect(page).toHaveURL(/\/courses\/learning-how-to-learn\/?$/);
+  await expect(page.getByRole('button', { name: 'Enroll for free', exact: true })).toBeVisible();
+  await capture(page, 'course-overview');
+  await page.getByRole('button', { name: 'Enroll for free', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Mark lesson complete', exact: true })).toBeVisible();
+  await capture(page, 'learning-lesson');
+  const detail = await (await page.request.get(`/api/v1/courses/${slug}/`)).json();
+  for (const lesson of detail.lessons) {
+    const lessonButton = page.getByRole('button', {
+      name: new RegExp(lesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+    });
+    await lessonButton.first().click();
+    const complete = page.getByRole('button', { name: 'Mark lesson complete', exact: true });
+    await expect(complete).toBeEnabled();
+    await complete.click();
+    await expect(page.getByRole('button', { name: 'Lesson completed', exact: true })).toBeVisible();
+  }
+  const finished = await (await page.request.get(`/api/v1/courses/${slug}/`)).json();
+  expect(finished.progress).toBe(100);
+  expect(finished.certificate_id).toBeTruthy();
+  await capture(page, 'learning-complete');
+  await page.getByRole('link', { name: 'View certificate', exact: true }).click();
+  await expect(page.getByText(/verified/i).first()).toBeVisible();
+  await capture(page, 'certificate');
+  const verification = await (
+    await page.request.get(`/api/v1/certificates/${finished.certificate_id}/`)
+  ).json();
+  expect(JSON.stringify(verification)).not.toContain('@example.test');
+  await page.goto('/journal');
+  await page.getByLabel('Title', { exact: true }).fill('A small step with purpose');
+  await page
+    .getByLabel('Your reflection', { exact: true })
+    .fill('Demonstration reflection: today I practiced careful reading and thoughtful questions.');
+  await page.getByRole('button', { name: 'Save private entry', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'A small step with purpose', exact: true }),
+  ).toBeVisible();
+  await capture(page, 'private-journal');
+  await page
+    .getByRole('button', { name: 'Delete entry: A small step with purpose', exact: true })
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep entry', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'A small step with purpose', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true }).first()).toBeVisible();
+  expect((await page.request.get('/api/v1/auth/me/')).status()).toBe(403);
+  await signIn(page, email);
+  await page.goto('/learn');
+  await expect(page.getByRole('link', { name: 'View certificate', exact: true })).toBeVisible();
+  await capture(page, 'my-learning');
+});
+
+test('a learner can read a bilingual teaching resource and save a rating', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await register(page, false);
+  await page.goto('/teachers');
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  const resource = page.getByRole('article').filter({ hasText: 'A purposeful lesson plan' });
+  await resource.getByRole('button', { name: 'Read material' }).click();
+  await expect(resource).toContainText('Learning goal');
+  await resource.getByText('Read in French', { exact: true }).click();
+  await expect(resource.getByText(/Objectif : que pourra/)).toBeVisible();
+  await resource.getByText('Read in French', { exact: true }).click();
+  await resource.getByRole('combobox', { name: 'Your rating' }).selectOption('5');
+  await resource.getByRole('button', { name: 'Save rating' }).click();
+  await expect(page.getByText('Rating saved.', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await resource.getByRole('button', { name: 'Read material' }).click();
+  await expect(resource.getByRole('combobox', { name: 'Your rating' })).toHaveValue('5');
+  await capture(page, 'teachers');
+});
+
+test('local retrieval returns an approved source and clearly handles a missing result', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await register(page, false);
+  await page.goto('/assistants');
+  await page.getByRole('button', { name: 'Student tutor', exact: true }).click();
+  await page.getByLabel('Keywords').fill('Active recall');
+  await page.getByRole('button', { name: 'Find passages' }).click();
+  const citation = page.getByRole('article').filter({ hasText: 'Practice active recall' }).first();
+  await expect(citation).toBeVisible();
+  await expect(citation.getByRole('link', { name: 'Open course' })).toHaveAttribute(
+    'href',
+    '/courses/learning-how-to-learn',
+  );
+  await capture(page, 'source-search');
+  await page.getByLabel('Keywords').fill('unlistedkeywordedennexus');
+  await page.getByRole('button', { name: 'Find passages' }).click();
+  await expect(page.getByText(/No matching passage/)).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await page.goto('/campus');
+  await expect(page.getByText(/haven’t joined an institution/)).toBeVisible();
+  await capture(page, 'campus-invitation');
+  await page.getByLabel('Invitation code').fill('invalid-demonstration-invite');
+  await page.getByRole('button', { name: 'Join campus' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(/invitation/);
+  await expect(page.getByRole('heading', { name: 'Discussion board' })).toHaveCount(0);
+});
+
+test('a local simulated Mobile Money checkout verifies the coupon and account history', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await register(page, false);
+  const state = await page.request.get('/api/v1/billing/');
+  expect(state.ok()).toBeTruthy();
+  const history = await state.json();
+  expect(history.sandbox).toBe(true);
+  expect(history.current_plan).toBe('free');
+  await page.goto('/billing');
+  await page.getByRole('radio', { name: /Student Premium/ }).check();
+  await page.getByRole('radio', { name: /Mobile Money/ }).check();
+  await page.getByRole('checkbox', { name: /Apply test coupon/ }).check();
+  await page.getByRole('button', { name: 'Prepare simulation' }).click();
+  await expect(page.getByRole('article')).toContainText('EDEN-DEMO');
+  await page.getByRole('button', { name: 'Simulate success' }).click();
+  await expect(page.getByRole('heading', { name: 'Simulated success' })).toBeVisible();
+  await capture(page, 'sandbox');
+  const after = await (await page.request.get('/api/v1/billing/')).json();
+  expect(after.current_plan).toBe('student');
+  expect(after.results).toHaveLength(1);
+  expect(after.results[0]).toMatchObject({
+    state: 'paid',
+    payment_method: 'mobile_money',
+    coupon: 'EDEN-DEMO',
+  });
+  const price = history.plans.find((p: { code: string }) => p.code === 'student').amount_minor;
+  expect(after.results[0].amount_minor).toBe(Math.round(price * 0.8));
+});
+
+test('public library and heritage routes render real catalog data', async ({ page }) => {
+  await page.goto('/library');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'A purposeful lesson plan', exact: true }),
+  ).toBeVisible();
+  await capture(page, 'library');
+  await page
+    .getByRole('article')
+    .filter({ hasText: 'A purposeful lesson plan' })
+    .getByRole('button', { name: /Read resource/i })
+    .click();
+  await expect(page.getByRole('dialog')).toContainText('Learning goal');
+  await expect(page.getByRole('dialog')).toContainText('CC BY 4.0');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.goto('/heritage');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Kingdom of Kongo/ })).toBeVisible();
+  await page.getByRole('button', { name: '1400', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Mbanza Kongo, a royal capital' })).toBeVisible();
+  await capture(page, 'heritage');
+  await page
+    .getByRole('article')
+    .filter({ hasText: 'Kingdom of Kongo' })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(page.getByRole('dialog')).toContainText('no verified citation yet');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Read with source' }).click();
+  const reading = page.getByRole('dialog');
+  await expect(reading).toContainText('Editorial review pending');
+  await expect(reading.getByRole('link', { name: /UNESCO World Heritage Centre/ })).toHaveAttribute(
+    'href',
+    'https://whc.unesco.org/en/list/1511/',
+  );
+  await capture(page, 'heritage-reading');
+});
+
+test('French interface is selectable and persists after navigation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch to French', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByRole('button', { name: /Switch to English|Passer en anglais/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Apprendre à apprendre', exact: true })).toBeVisible();
+  await capture(page, 'home-french');
+  await page.getByRole('button', { name: 'Activer le mode sombre', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await capture(page, 'home-dark');
+  await page.getByRole('button', { name: /\u00c9conomie/ }).click();
+  await page.goto('/listen');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: /\u00c9conomie/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('audio')).toHaveAttribute('preload', 'none');
+  await expect(page.locator('audio')).toHaveAttribute('src', /-fr\.wav$/);
+});
+
+test('mobile navigation and keyboard entry remain usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await capture(page, 'home-mobile');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(horizontalOverflow).toBeFalsy();
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await page.keyboard.press('Tab');
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('link', { name: /Digital library/ }).click();
+  await expect(page.getByRole('heading', { name: 'A purposeful lesson plan' })).toBeVisible();
+});
+
+test('PWA manifest and service-worker privacy boundary', async ({ page, request }) => {
+  await page.goto('/');
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(manifestHref).toBeTruthy();
+  const manifestResponse = await request.get(manifestHref!);
+  expect(manifestResponse.ok()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+  expect(manifest.name).toContain('EDEN');
+  expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
+    expect.arrayContaining(['192x192', '512x512']),
+  );
+  for (const icon of manifest.icons) {
+    const response = await request.get(icon.src);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()['content-type']).toContain('image/');
+  }
+  const worker = await request.get('/sw.js');
+  expect(worker.ok()).toBeTruthy();
+  const privateResponse = await request.get('/api/v1/auth/me/');
+  expect(privateResponse.headers()['cache-control']).toContain('no-store');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate(async () => {
+    await fetch('/api/v1/courses/');
+  });
+  const cachedApiUrls = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const requests = (
+      await Promise.all(names.map(async (name) => (await caches.open(name)).keys()))
+    ).flat();
+    return requests.map((r) => r.url).filter((url) => new URL(url).pathname.startsWith('/api/'));
+  });
+  expect(cachedApiUrls).toEqual([]);
+  await page.context().setOffline(true);
+  try {
+    await page.goto('/journal');
+    await expect(page.getByRole('heading', { name: /offline/i })).toBeVisible();
+    await expect(page.locator('[lang=fr]')).toContainText('hors ligne');
+  } finally {
+    await page.context().setOffline(false);
+  }
+});
+
+async function checkPlayback(page: Page) {
+  const recording = page.locator('audio');
+  // Keep CI playback independent of the Windows audio device. Decoding and
+  // actual media-clock progress are still required for both sources.
+  await recording.evaluate(async (audio: HTMLAudioElement) => {
+    audio.muted = true;
+    await audio.play();
+  });
+  await expect.poll(() => recording.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0.1);
+  await expect(recording).toHaveJSProperty('error', null);
+  await recording.evaluate((audio: HTMLAudioElement) => audio.pause());
+}
+
+test('public audio plays online and its saved copy plays and can be deleted offline', async ({
+  page,
+}) => {
+  await page.goto('/listen');
+  await expect(page.getByRole('heading', { name: 'Transcript' })).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.getByLabel('Speed').selectOption('1.5');
+  const recording = page.locator('audio');
+  await checkPlayback(page);
+  await expect(recording).toHaveJSProperty('playbackRate', 1.5);
+  await page.getByRole('button', { name: 'Save for offline listening' }).click();
+  await expect(page.getByRole('button', { name: 'Remove offline copy' })).toBeVisible();
+  await capture(page, 'audio-lesson');
+  await page.context().setOffline(true);
+  try {
+    await page.getByRole('link', { name: 'Open saved audio' }).click();
+    await expect(page.getByRole('heading', { name: 'Remembering what you learn' })).toBeVisible();
+    await expect(page.getByRole('article')).toContainText('Close the book for a moment');
+    await expect(recording).toHaveAttribute('src', /^blob:/);
+    await checkPlayback(page);
+    await capture(page, 'offline-audio');
+    await page.getByRole('button', { name: /Remove copy/ }).click();
+    await expect(recording).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: /Offline library/ })).toBeVisible();
+    await expect(recording).toHaveCount(0);
+  } finally {
+    await page.context().setOffline(false);
+  }
+});
+
+test('a failed catalog request can be retried and a keyboard user can leave registration', async ({
+  page,
+}) => {
+  const unavailable = '**/api/v1/courses/**';
+  await page.route(unavailable, (route) =>
+    route.fulfill({ status: 503, json: { detail: 'Temporarily unavailable' } }),
+  );
+  await page.goto('/');
+  const feedback = page.getByRole('main').getByRole('alert');
+  await expect(feedback).toBeVisible();
+  await page.unroute(unavailable);
+  await feedback.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  const signIn = page.getByRole('button', { name: 'Sign in', exact: true }).first();
+  await signIn.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await dialog.getByLabel('Email').fill('demo@example.test');
+  await dialog.getByLabel('Password').fill('short');
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('alert')).toContainText('12 characters');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+});
+
+test('a learner can revoke another session and keep the current one', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  const email = await register(page, false);
+  const other = await browser.newContext({ baseURL });
+  try {
+    const device = await other.newPage();
+    await device.goto('/');
+    await expect(device.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+    await signIn(device, email);
+    await expect(device.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    expect((await device.request.get('/api/v1/auth/me/')).status()).toBe(200);
+    await page.goto('/sessions');
+    await expect(page.getByRole('heading', { name: /Active sessions \(2\)/ })).toBeVisible();
+    await capture(page, 'devices');
+    await page.getByRole('button', { name: 'End session', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirm sign-out' }).click();
+    await expect(page.getByText('Sign-out confirmed.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Active sessions \(1\)/ })).toBeVisible();
+    expect((await device.request.get('/api/v1/auth/me/')).status()).toBe(403);
+    expect((await page.request.get('/api/v1/auth/me/')).status()).toBe(200);
+  } finally {
+    await other.close();
+  }
+});

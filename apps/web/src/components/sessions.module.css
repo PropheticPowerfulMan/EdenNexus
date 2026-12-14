@@ -1,0 +1,70 @@
+.sessions {
+  max-width: 900px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.toolbar,
+.session,
+.actions,
+.info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.actions,
+.toolbar,
+.session {
+  flex-wrap: wrap;
+}
+
+.toolbar {
+  justify-content: space-between;
+}
+
+.toolbar h2 {
+  font: 400 1.75rem/1.15 var(--serif);
+}
+
+.session {
+  padding: clamp(15px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.session > div {
+  flex: 1 1 250px;
+}
+
+.session h3 {
+  font: 400 1.4rem/1.25 var(--serif);
+  margin-bottom: 8px;
+}
+
+.session strong {
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #123d30;
+  color: #fff;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.info {
+  align-items: flex-start;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.sessions button,
+.actions button {
+  white-space: normal;
+  font-size: 13px;
+  min-height: 44px;
+}

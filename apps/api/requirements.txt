@@ -1,0 +1,12 @@
+Django>=5.2.20,<5.3
+djangorestframework>=3.18.3,<3.19
+drf-spectacular>=0.30,<0.31
+channels>=4.3,<5
+daphne>=4.2,<5
+celery[redis]>=5.5,<6
+psycopg[binary]>=3.2,<4
+dj-database-url>=3,<4
+argon2-cffi>=25,<26
+cryptography>=50.0.2,<51
+autobahn>=26.11.2,<27
+pyOpenSSL>=26.5.1,<27

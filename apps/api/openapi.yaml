@@ -1,0 +1,2177 @@
+openapi: 3.0.3
+info:
+  title: EDEN NEXUS API
+  version: 0.1.0
+  description: Versioned learning and resource API. Development vertical slice.
+paths:
+  /api/docs/:
+    get:
+      operationId: docs_retrieve
+      tags:
+      - docs
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assistants/:
+    get:
+      operationId: v1_assistants_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: v1_assistants_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/csrf/:
+    get:
+      operationId: v1_auth_csrf_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: v1_auth_me_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registration'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/billing/:
+    get:
+      operationId: v1_billing_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: v1_billing_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCheckout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewCheckout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewCheckout'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutOutput'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutOutput'
+          description: ''
+  /api/v1/billing/{id}/simulate/:
+    post:
+      operationId: v1_billing_simulate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Simulation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Simulation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Simulation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutOutput'
+          description: ''
+  /api/v1/billing/webhook/:
+    post:
+      operationId: v1_billing_webhook_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/campus/:
+    get:
+      operationId: campus_memberships
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/campus/{id}/:
+    get:
+      operationId: v1_campus_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: v1_campus_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/campus/{id}/invitations/:
+    post:
+      operationId: v1_campus_invitations_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/campus/{id}/members/{member_id}/:
+    post:
+      operationId: v1_campus_members_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/campus/{id}/posts/{item}/:
+    post:
+      operationId: v1_campus_posts_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActionForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActionForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/campus/join/:
+    post:
+      operationId: v1_campus_join_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JoinForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JoinForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/certificates/{certificate_id}/:
+    get:
+      operationId: v1_certificates_retrieve
+      parameters:
+      - in: path
+        name: certificate_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/courses/:
+    get:
+      operationId: v1_courses_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCourseList'
+          description: ''
+  /api/v1/courses/{slug}/:
+    get:
+      operationId: v1_courses_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+  /api/v1/courses/{slug}/enroll/:
+    post:
+      operationId: v1_courses_enroll_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+  /api/v1/courses/{slug}/lessons/{lesson_id}/complete/:
+    post:
+      operationId: v1_courses_lessons_complete_create
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: v1_health_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/heritage/:
+    get:
+      operationId: v1_heritage_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoricalArticleList'
+          description: ''
+  /api/v1/journals/:
+    get:
+      operationId: v1_journals_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJournalList'
+          description: ''
+    post:
+      operationId: v1_journals_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Journal'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+  /api/v1/journals/{id}/:
+    get:
+      operationId: v1_journals_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    put:
+      operationId: v1_journals_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Journal'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    patch:
+      operationId: v1_journals_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    delete:
+      operationId: v1_journals_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/learning/:
+    get:
+      operationId: v1_learning_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/resources/:
+    get:
+      operationId: v1_resources_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResourceList'
+          description: ''
+  /api/v1/sessions/:
+    get:
+      operationId: v1_sessions_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/sessions/{id}/revoke/:
+    post:
+      operationId: v1_sessions_revoke_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/sessions/others/:
+    post:
+      operationId: v1_sessions_others_create
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/studio/:
+    get:
+      operationId: v1_studio_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - mine
+          - pending
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: course_draft
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Draft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Draft'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/studio/{id}/:
+    post:
+      operationId: v1_studio_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+    put:
+      operationId: v1_studio_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Draft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Draft'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/studio/practice/{slug}/:
+    get:
+      operationId: v1_studio_practice_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: v1_studio_practice_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answers'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Answers'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Answers'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teachers/:
+    get:
+      operationId: v1_teachers_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - mine
+          - pending
+          - published
+          - reports
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: v1_teachers_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionOutput'
+          description: ''
+  /api/v1/teachers/{id}/rate/:
+    post:
+      operationId: v1_teachers_rate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RatingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RatingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teachers/{id}/report/:
+    post:
+      operationId: v1_teachers_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teachers/{id}/resolve/:
+    post:
+      operationId: v1_teachers_resolve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teachers/{id}/review/:
+    post:
+      operationId: v1_teachers_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teachers/{id}/submit/:
+    post:
+      operationId: v1_teachers_submit_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    ActionForm:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionFormActionEnum'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - action
+    ActionFormActionEnum:
+      enum:
+      - publish
+      - hide
+      - mute
+      - report
+      - withdraw
+      type: string
+      description: |-
+        * `publish` - publish
+        * `hide` - hide
+        * `mute` - mute
+        * `report` - report
+        * `withdraw` - withdraw
+    AnswerChoice:
+      enum:
+      - A
+      - B
+      type: string
+      description: |-
+        * `A` - A
+        * `B` - B
+    Answers:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerChoice'
+          maxItems: 5
+          minItems: 1
+      required:
+      - answers
+    AuthoredQuestion:
+      type: object
+      properties:
+        prompt:
+          type: string
+          maxLength: 500
+        prompt_fr:
+          type: string
+          maxLength: 500
+        first:
+          type: string
+          maxLength: 180
+        first_fr:
+          type: string
+          maxLength: 180
+        second:
+          type: string
+          maxLength: 180
+        second_fr:
+          type: string
+          maxLength: 180
+        answer:
+          $ref: '#/components/schemas/AnswerChoice'
+      required:
+      - answer
+      - first
+      - first_fr
+      - prompt
+      - prompt_fr
+      - second
+      - second_fr
+    BlankEnum:
+      enum:
+      - ''
+    CategoryEnum:
+      enum:
+      - academy
+      - discipleship
+      - heritage
+      type: string
+      description: |-
+        * `academy` - Academy
+        * `discipleship` - Discipleship
+        * `heritage` - African heritage
+    CheckoutOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan:
+          type: string
+          maxLength: 32
+        amount_minor:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        currency:
+          type: string
+          maxLength: 3
+        payment_method:
+          type: string
+          maxLength: 24
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        coupon:
+          type: string
+          maxLength: 32
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        settled_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - amount_minor
+      - created_at
+      - currency
+      - id
+      - payment_method
+      - plan
+    CouponEnum:
+      enum:
+      - EDEN-DEMO
+      type: string
+      description: '* `EDEN-DEMO` - EDEN-DEMO'
+    Course:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        summary:
+          type: string
+        summary_fr:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        level:
+          type: string
+          maxLength: 30
+        duration_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        instructor_name:
+          type: string
+          maxLength: 100
+        image_key:
+          type: string
+          maxLength: 40
+        lessons:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        enrolled:
+          type: boolean
+          readOnly: true
+        completed_lesson_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        progress:
+          type: integer
+          readOnly: true
+        certificate_id:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - category
+      - certificate_id
+      - completed_lesson_ids
+      - enrolled
+      - id
+      - instructor_name
+      - lessons
+      - progress
+      - slug
+      - summary
+      - summary_fr
+      - title
+      - title_fr
+    Decision:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/DecisionActionEnum'
+        feedback:
+          type: string
+          default: ''
+          maxLength: 600
+      required:
+      - action
+    DecisionActionEnum:
+      enum:
+      - submit
+      - publish
+      - return
+      - archive
+      type: string
+      description: |-
+        * `submit` - submit
+        * `publish` - publish
+        * `return` - return
+        * `archive` - archive
+    Draft:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DraftStatusEnum'
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        summary:
+          type: string
+          maxLength: 1200
+        summary_fr:
+          type: string
+          maxLength: 1200
+        duration_minutes:
+          type: integer
+          maximum: 7200
+          minimum: 1
+        instructor_name:
+          type: string
+          maxLength: 100
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonData'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthoredQuestion'
+          writeOnly: true
+        distribution_confirmed:
+          type: boolean
+          writeOnly: true
+      required:
+      - category
+      - distribution_confirmed
+      - duration_minutes
+      - id
+      - instructor_name
+      - lessons
+      - slug
+      - status
+      - summary
+      - summary_fr
+      - title
+      - title_fr
+    DraftInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 500
+        description_fr:
+          type: string
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 30000
+        body_fr:
+          type: string
+          maxLength: 30000
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        author:
+          type: string
+          maxLength: 100
+        license:
+          $ref: '#/components/schemas/LicenseEnum'
+        based_on:
+          type: string
+          format: uuid
+        rights_confirmed:
+          type: boolean
+      required:
+      - author
+      - body
+      - body_fr
+      - description
+      - description_fr
+      - kind
+      - license
+      - rights_confirmed
+      - title
+      - title_fr
+    DraftStatusEnum:
+      enum:
+      - draft
+      - review
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `review` - Review
+        * `published` - Published
+        * `archived` - Archived
+    EvidenceTypeEnum:
+      enum:
+      - verified-fact
+      - interpretation
+      - oral-tradition
+      - demonstration
+      type: string
+      description: |-
+        * `verified-fact` - Verified fact
+        * `interpretation` - Scholarly interpretation
+        * `oral-tradition` - Oral tradition
+        * `demonstration` - Demonstration content
+    HistoricalArticle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        summary:
+          type: string
+        summary_fr:
+          type: string
+        body:
+          type: string
+        body_fr:
+          type: string
+        evidence_type:
+          $ref: '#/components/schemas/EvidenceTypeEnum'
+        source_title:
+          type: string
+          maxLength: 200
+        source_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        period:
+          type: string
+          maxLength: 80
+        year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+      required:
+      - body
+      - body_fr
+      - evidence_type
+      - id
+      - period
+      - slug
+      - summary
+      - summary_fr
+      - title
+      - title_fr
+      - year
+    JoinForm:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 100
+      required:
+      - code
+    Journal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          maxLength: 20000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - title
+      - updated_at
+    KindEnum:
+      enum:
+      - lesson-plan
+      - reading
+      - worksheet
+      type: string
+      description: |-
+        * `lesson-plan` - Lesson plan
+        * `reading` - Reading
+        * `worksheet` - Worksheet
+    LessonData:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          maxLength: 12000
+        body_fr:
+          type: string
+          maxLength: 12000
+      required:
+      - body
+      - body_fr
+      - title
+      - title_fr
+    LicenseEnum:
+      enum:
+      - CC BY 4.0
+      - CC BY-SA 4.0
+      - CC0 1.0
+      type: string
+      description: |-
+        * `CC BY 4.0` - By
+        * `CC BY-SA 4.0` - Share Alike
+        * `CC0 1.0` - Zero
+    LocaleEnum:
+      enum:
+      - en
+      - fr
+      type: string
+      description: |-
+        * `en` - en
+        * `fr` - fr
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - email
+      - password
+    ModeEnum:
+      enum:
+      - teacher
+      - tutor
+      - historian
+      - bible
+      - research
+      - translator
+      - creator
+      - career
+      type: string
+      description: |-
+        * `teacher` - teacher
+        * `tutor` - tutor
+        * `historian` - historian
+        * `bible` - bible
+        * `research` - research
+        * `translator` - translator
+        * `creator` - creator
+        * `career` - career
+    NewCheckout:
+      type: object
+      properties:
+        plan:
+          $ref: '#/components/schemas/PlanEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        idempotency_key:
+          type: string
+          format: uuid
+        coupon:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/CouponEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - idempotency_key
+      - payment_method
+      - plan
+    OutcomeEnum:
+      enum:
+      - paid
+      - failed
+      type: string
+      description: |-
+        * `paid` - paid
+        * `failed` - failed
+    PaginatedCourseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+    PaginatedHistoricalArticleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricalArticle'
+    PaginatedJournalList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Journal'
+    PaginatedResourceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+    PatchedJournal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          maxLength: 20000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PaymentMethodEnum:
+      enum:
+      - card
+      - mobile_money
+      type: string
+      description: |-
+        * `card` - card
+        * `mobile_money` - mobile_money
+    PlanEnum:
+      enum:
+      - student
+      - teacher
+      - educator
+      - institution
+      - enterprise
+      - sponsorship
+      - donation
+      type: string
+      description: |-
+        * `student` - student
+        * `teacher` - teacher
+        * `educator` - educator
+        * `institution` - institution
+        * `enterprise` - enterprise
+        * `sponsorship` - sponsorship
+        * `donation` - donation
+    PostForm:
+      type: object
+      properties:
+        question:
+          type: string
+          maxLength: 240
+        body:
+          type: string
+          maxLength: 3000
+      required:
+      - body
+      - question
+    RatingInput:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 5
+          minimum: 1
+      required:
+      - score
+    Registration:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 80
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+          minLength: 12
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: en
+      required:
+      - display_name
+      - email
+      - password
+    ReportInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    ResolutionInput:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/ResolutionInputDecisionEnum'
+      required:
+      - decision
+    ResolutionInputDecisionEnum:
+      enum:
+      - remove
+      - dismiss
+      type: string
+      description: |-
+        * `remove` - remove
+        * `dismiss` - dismiss
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        description_fr:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        body:
+          type: string
+        body_fr:
+          type: string
+        license:
+          type: string
+          maxLength: 100
+        author:
+          type: string
+          maxLength: 100
+      required:
+      - author
+      - body
+      - body_fr
+      - description
+      - description_fr
+      - id
+      - kind
+      - license
+      - title
+      - title_fr
+    ReviewInput:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/ReviewInputDecisionEnum'
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - decision
+      - note
+    ReviewInputDecisionEnum:
+      enum:
+      - approve
+      - reject
+      type: string
+      description: |-
+        * `approve` - approve
+        * `reject` - reject
+    RevisionOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 500
+        description_fr:
+          type: string
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 30000
+        body_fr:
+          type: string
+          maxLength: 30000
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        author:
+          type: string
+          maxLength: 100
+        license:
+          $ref: '#/components/schemas/LicenseEnum'
+        number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/RevisionOutputStatusEnum'
+        review_note:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        latest:
+          type: boolean
+          readOnly: true
+      required:
+      - author
+      - body
+      - body_fr
+      - created_at
+      - description
+      - description_fr
+      - id
+      - kind
+      - latest
+      - license
+      - number
+      - title
+      - title_fr
+    RevisionOutputStatusEnum:
+      enum:
+      - draft
+      - pending
+      - approved
+      - rejected
+      - replaced
+      - withdrawn
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `replaced` - Replaced
+        * `withdrawn` - Withdrawn
+    RoleEnum:
+      enum:
+      - student
+      - teacher
+      - suspend
+      type: string
+      description: |-
+        * `student` - student
+        * `teacher` - teacher
+        * `suspend` - suspend
+    RoleForm:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - role
+    SearchInput:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+        query:
+          type: string
+          maxLength: 300
+          minLength: 3
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+      required:
+      - locale
+      - mode
+      - query
+    Simulation:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+    StateEnum:
+      enum:
+      - open
+      - paid
+      - failed
+      type: string
+      description: |-
+        * `open` - Open
+        * `paid` - Paid
+        * `failed` - Failed
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 80
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          readOnly: true
+        private_profile:
+          type: boolean
+      required:
+      - display_name
+      - email
+      - id
+      - locale
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

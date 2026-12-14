@@ -1,0 +1,23 @@
+{
+  "name": "eden-nexus",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @eden/web",
+    "build": "npm run build --workspace @eden/web",
+    "start": "npm run start --workspace @eden/web",
+    "typecheck": "npm run typecheck --workspace @eden/web",
+    "test": "npm run test --workspace @eden/web",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

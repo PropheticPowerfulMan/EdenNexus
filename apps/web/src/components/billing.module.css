@@ -1,0 +1,112 @@
+.billing {
+  max-width: 980px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.billing h2 {
+  font: 400 clamp(1.45rem, 3vw, 2rem)/1.2 var(--serif);
+  margin: 12px 0;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border-radius: 10px;
+  padding: 16px;
+  background: #f5f1e8;
+  color: #68432b;
+  margin-bottom: 20px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 30px);
+  margin-bottom: 32px;
+  background: var(--surface);
+}
+
+.billing fieldset {
+  min-width: 0;
+  margin: 16px 0;
+}
+
+.plans,
+.entry {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.billing label,
+.current,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.current,
+.actions {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.billing label {
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.billing input {
+  accent-color: #123d30;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.plans label {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.plans label:has(input:checked) {
+  border-color: #c9a45c;
+  background: var(--soft);
+}
+
+.billing small {
+  display: block;
+  font-size: 13px;
+}
+
+.entry {
+  width: 100%;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  text-align: left;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.entry:hover {
+  background: var(--soft);
+}
+
+.billing button {
+  min-height: 42px;
+  white-space: normal;
+  font-size: 13px;
+}
+
+@media (max-width: 660px) {
+  .entry {
+    grid-template-columns: 1fr 1fr;
+  }
+}

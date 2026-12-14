@@ -1,0 +1,62 @@
+# Local verification report
+
+14 December 2026 · Windows · Node.js 24.14.1 · Python 3.11.9 · SQLite
+
+This evidence applies to the local development build and fictional data. The [backend verification log](../../apps/api/VALIDATION.md) records the command lines, intermediate failures and package upgrades. The [acceptance matrix](acceptance-matrix.md) separates browser checks from the outstanding release requirements.
+
+## Application checks
+
+| Check | Outcome and scope |
+| --- | --- |
+| Dependency installation | The original downloads were incomplete. A clean npm lockfile was generated from the workspace manifests. A fresh staging directory installed 125 packages using npm ci. The verified dependencies were used in the workspace. The Django environment passed pip check. |
+| Server validation | System checks and migration drift checks passed. Strict OpenAPI generation passed. The [generated schema](../../apps/api/openapi.yaml) is available for review. The development API returned six courses and six heritage entries. |
+| Pytest | 57 passed in 52.36 s. Covers access boundaries, owner-only journals, login and CSRF, session revocation, course publication, enrollment and progress, quiz grading, certificates, institution groups, moderation, teacher resources, assistant approval and billing. One invalid checkout validation path failed in an earlier run and was fixed. |
+| Frontend units | npm test passed four Vitest tests covering localization, subject grouping, CSRF failure and token refresh for a private request. |
+| TypeScript | npm run typecheck passed. Browser tests were type-checked separately. |
+| Build and proxy | The first webpack production build succeeded. A readiness probe found a Django trailing-slash redirect loop in the Next proxy. Added the trailing slash to the rewrite destination. A rebuild first encountered a locked standalone folder on Windows. Stopping the preview unlocked it. The subsequent build passed and the standalone preview returned 200 for the homepage, health, course catalogue and CSRF bootstrap. The API responses carried the private and no-store directives. |
+| SQLite restore drill | python scripts/verify_sqlite_restore.py passed on the seeded database. It completed an in-memory backup and restore, compared logical data, checked foreign keys and ran the integrity check. No PostgreSQL recovery time or data loss objective has been measured. |
+| Local tooling | PowerShell parsed the infrastructure scripts. Compose and all three workflow YAML files parsed using PyYAML in the API virtual environment. The base interpreter lacked PyYAML. Docker was unavailable, so the stack was not started. |
+| Browser and visual checks | All 11 Playwright workflows passed in the final run using the standalone build. See the investigation below, the [21 browser captures](../screenshots/) and the [capture log](../screenshots/capture-log.jsonl). |
+
+## Browser investigation
+
+Playwright used one worker, headless Chrome 158, a compiled Next.js application and the Django development server on this computer. Tests used synthetic accounts and the local SQLite database. The development server was restarted between the second and third runs to begin with fresh in-process throttle counters. Rate settings stayed unchanged.
+
+1. Nine of eleven tests passed on the first full run. The campus invitation check matched both the error and the framework's empty route announcement. The mobile test focused the skip link, then tried to click a menu underneath it. Scoped the error assertion to the main region and tested keyboard navigation from the skip link through Tab and Enter. No forced clicks were used.
+2. Ten of eleven passed on the second run. Both adjusted checks passed. A recording returned HTTP 206 and showed a duration, but its playback clock did not advance within 20 seconds. The same journey had passed on the previous run. The test now mutes device output and still requires playback time to advance with no media error for both HTTP and offline blob sources. The exact cause of the intermittent stall is unconfirmed. Hardware output quality and final-device compatibility require separate listening checks.
+
+3. The final run of all 11 workflows passed in 4.7 minutes. It exercised the application through the same origin, including the revocation of a second session on the same account, learner actions, ratings, citations, sandbox billing, invalid invitations, French preferences, keyboard recovery from errors and explicit offline audio. The browser test TypeScript check passed. Successful clock movement in a muted browser does not rule out a device-specific fault.
+
+## Visual documents
+
+The [presentation](../../output/pdf/eden-nexus-project-presentation.pdf) contains 12 pages. The separate [illustrated manual](../../output/pdf/eden-nexus-illustrated-user-manual.pdf) contains 16 pages. The generator verifies the source image digests against the browser capture log. All 28 pages rendered with Poppler. Visual review covered the covers, diagrams, text, captions, screenshots, watermark, page numbers and footers. See the [generated verification record](../../output/pdf/verification.json) for image and bookmark counts and document digests.
+
+## Local performance observations
+
+The [browser samples](local-performance.json) came from six fresh Chrome 158 contexts on this Windows computer. Three runs per viewport used the standalone Next.js build and Django development server on loopback. No CPU or network throttling was applied. Service workers were blocked. Other verification processes were running on the same host.
+
+| Median | 1440 × 1000 | 390 × 844 |
+| --- | ---: | ---: |
+| First contentful paint | 816 ms | 724 ms |
+| Largest contentful paint | 868 ms | 816 ms |
+| Layout shift score | 0.0065 | 0.0426 |
+| Course link visible | 2,249.5 ms | 2,254.1 ms |
+| Catalogue request | 47.7 ms | 46.7 ms |
+
+The narrow viewport used a desktop browser. Rendering the large hero preceded course discovery by more than a second in these samples. Future checks should measure interaction readiness and catalogue loading on slower physical devices. These measurements do not establish field Core Web Vitals.
+
+The [local HTTP smoke test](local-load.md) made 16 requests with two workers to four public HTML routes. All returned HTTP 200 with the expected application content. Median local latency was 26.82 ms. This small check excludes scripts, media and the API and does not measure concurrent learner capacity.
+
+## Security checks
+
+- npm audit --package-lock-only returned no known advisories in 239 dependencies. The underlying index is time-dependent.
+- pip-audit --local initially reported vulnerable dependencies. After upgrades to five packages and compatible supporting packages, the local scan returned no known advisories.
+- Bandit found no medium or high severity findings in 3,503 lines. It flagged 242 test assertions and one fixed development key as low severity. The production settings reject this development key. The development environment is unsuitable for real sensitive information.
+- Django deployment settings passed a strict check with ephemeral credentials, explicit HTTPS origins, PostgreSQL and Redis settings and HSTS preload enabled. The default intentionally leaves preload disabled, which raises W021. The check did not connect to production infrastructure.
+- The institution certificate endpoint was tightened during review so inactive or unrelated members cannot access private-course metadata. Regression coverage passed. Session revocation depends on the index created at login. A migration of existing sessions needs a forced sign-in cutover.
+
+## Outstanding gates
+
+A passing local build cannot establish production readiness. Open gates include live PostgreSQL tenant enforcement, concurrency and restore exercises, managed keys, storage and upload scanning, authentication recovery and MFA, safeguarding, human historical review, external provider qualification, load and resilience testing, full accessibility review, physical-device PWA tests, and deployment and rollback rehearsals. Semgrep, Gitleaks, Trivy, ZAP and external penetration testing have no completed results here. GitHub workflows have not been observed running remotely.
+
+See the [security assessment](../security/assessment.md), [restore guide](../operations/backup-recovery.md), and [browser reproduction guide](../../tests/e2e/README.md).

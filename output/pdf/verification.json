@@ -1,0 +1,20 @@
+[
+  {
+    "file": "output/pdf/eden-nexus-project-presentation.pdf",
+    "pages": 12,
+    "bytes": 1160027,
+    "rendered_pages": 12,
+    "bookmarks": 12,
+    "screenshot_count": 3,
+    "sha256": "b7cd631d5fc509a9b3852c96b5c662425cbf7ab1298e11bd991bbb7b747e785e"
+  },
+  {
+    "file": "output/pdf/eden-nexus-illustrated-user-manual.pdf",
+    "pages": 16,
+    "bytes": 2951882,
+    "rendered_pages": 16,
+    "bookmarks": 16,
+    "screenshot_count": 15,
+    "sha256": "af5ea875b9a1436d6935c192dd07d41d4a71fa63bb7e0c78d761cb42028622ec"
+  }
+]

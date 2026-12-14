@@ -1,0 +1,39 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from rest_framework import serializers
+
+
+class RegistrationSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    display_name = serializers.CharField(max_length=80, trim_whitespace=True)
+    password = serializers.CharField(write_only=True, min_length=12, max_length=128, trim_whitespace=False)
+    locale = serializers.ChoiceField(choices=["en", "fr"], default="en")
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if get_user_model().objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with these details cannot be created.")
+        return value
+
+    def validate(self, attrs):
+        user = get_user_model()(email=attrs["email"], display_name=attrs["display_name"])
+        try:
+            validate_password(attrs["password"], user=user)
+        except ValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages}) from exc
+        return attrs
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+
+
+class UserSerializer(serializers.ModelSerializer):
+    locale = serializers.ChoiceField(choices=["en", "fr"], read_only=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = ["id", "email", "display_name", "locale", "private_profile"]
+

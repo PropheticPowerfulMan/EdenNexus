@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "recall",
+    "en": [
+      "Remembering what you learn",
+      "Close the book for a moment. Can you explain the main idea in your own words? This short exercise is called retrieval practice. Try it with something you studied yesterday.",
+      "Now open the book and compare. Mark one detail that you remembered accurately and one that needs another look. Turn the gap into a specific question, and return to it tomorrow."
+    ],
+    "fr": [
+      "Retenir ce que l’on apprend",
+      "Fermez votre livre un instant. Pouvez-vous expliquer l’idée principale avec vos propres mots ? Ce petit exercice est une pratique de rappel. Essayez avec un sujet étudié hier.",
+      "Ouvrez maintenant le livre et comparez. Relevez un détail exact et un point à revoir. Transformez cette lacune en une question précise, puis revenez-y demain."
+    ]
+  },
+  {
+    "slug": "listening",
+    "en": [
+      "Listening with care",
+      "Before recording an oral history, ask whose story this is. Talk about the purpose of the conversation. Explain who may hear the recording and how it will be kept. Give the speaker time to decide.",
+      "When the speaker agrees, begin with an open question. What do you remember about that place? Listen for details, mark what remains uncertain, and invite the speaker to check the account before sharing it."
+    ],
+    "fr": [
+      "Écouter avec attention",
+      "Avant de recueillir un récit oral, demandez-vous à qui appartient cette histoire. Discutez du but de l’entretien. Expliquez qui pourra écouter l’enregistrement et où il sera conservé. Laissez le temps de décider.",
+      "Avec son accord, commencez par une question ouverte. Que retenez-vous de ce lieu ? Écoutez les détails, relevez les incertitudes et invitez la personne à relire le récit avant sa diffusion."
+    ]
+  },
+  {
+    "slug": "service",
+    "en": [
+      "Faith in everyday service",
+      "Read the story of the good Samaritan in the tenth chapter of Luke. Notice which characters see the traveler and which actions the storyteller describes. What surprises you about the response of the Samaritan?",
+      "Choose one way you could serve someone this week. Begin by listening to what that person actually needs. Ask for permission, offer only what you can do, and respect their answer."
+    ],
+    "fr": [
+      "La foi au service du prochain",
+      "Lisez la parabole du bon Samaritain au chapitre dix de l’Évangile selon Luc. Notez les personnages qui voient le voyageur et les gestes décrits par le récit. Que trouvez-vous surprenant dans la réponse du Samaritain ?",
+      "Choisissez une manière de rendre service cette semaine. Écoutez d’abord les besoins exprimés par la personne. Demandez son accord, proposez uniquement ce que vous pouvez faire et respectez sa réponse."
+    ]
+  }
+]

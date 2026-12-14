@@ -1,0 +1,32 @@
+name: Dependency and Python security checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  python-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - run: python -m pip install -r apps/api/requirements-dev.txt
+      - name: Python medium and high severity source checks
+        run: python -m bandit -r apps/api -x apps/api/.venv,apps/api/tests -ll
+      - name: Python dependency vulnerability audit
+        run: python -m pip_audit -r apps/api/requirements.txt
+  javascript-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high

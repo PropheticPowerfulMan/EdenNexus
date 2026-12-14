@@ -1,0 +1,11 @@
+# Institution groups
+
+A Django operator creates an Institution and links an existing user with an active admin Membership. Use two independent administrators when both will contribute. The user opens /campus, selects the institution, and creates a student invitation. Pass the one-time code to the intended recipient privately. It grants access to the institution’s private materials. The code is a bearer credential. Only its SHA-256 digest is stored. Redemption expires after 24 hours and verifies that the original administrator still has access. Sign in and paste the code at /campus.
+
+An administrator can promote a student to a local teacher, demote that teacher, or suspend access. This role is scoped to the institution. It does not grant the global Teachers Hub publisher permission. Membership restoration and assigning administrators require an operator. Totals count current active members and published institutional courses. The first 100 active members and latest 50 visible contributions are shown. Pagination and bulk administration remain open.
+
+All discussions require explicit review by a different administrator. No author identity or direct messaging appears on the board. A report hides the post pending review. Administrators see report text. Members can hide an author's posts in their feed. A moderator still sees contributions in the review queue. Removing a post hides it without deleting the database row. Report retention and appeals require operational policy. This preview is intended for fictional adult accounts. It does not establish age, validate the person redeeming an invitation, or implement minor safeguarding operations.
+
+## Guide en français
+
+Un opérateur crée l’établissement et attribue le rôle administrateur à un compte existant. Ouvrez /campus, sélectionnez l’établissement et créez une invitation pour un étudiant. Transmettez le code en privé. Le code reste valable 24 heures et ne sert qu’une fois. L’étudiant se connecte et saisit le code sur la même page. Les administrateurs peuvent attribuer le rôle local enseignant ou suspendre l’accès. Un autre administrateur doit approuver chaque contribution. Un signalement masque le texte pendant la révision. Les groupes de démonstration utilisent uniquement des comptes adultes fictifs.

@@ -1,0 +1,40 @@
+from django.contrib import admin
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView
+from accounts.session_views import SessionListView, RevokeView, RevokeOthersView
+from accounts.views import CSRFView, RegisterView, LoginView, LogoutView, MeView
+from core.views import (HealthView, CourseListView, CourseDetailView, EnrollView, CompleteLessonView,
+                        LearningView, CertificateView, ResourceListView, HeritageListView,
+                        JournalListView, JournalDetailView, APIGuideView)
+
+urlpatterns = [
+    path("api/v1/sessions/", SessionListView.as_view()),
+    path("api/v1/sessions/others/", RevokeOthersView.as_view()),
+    path("api/v1/sessions/<uuid:pk>/revoke/", RevokeView.as_view()),
+    path("api/v1/studio/", include("studio.urls")),
+    path("api/v1/billing/", include("billing.urls")),
+    path("api/v1/campus/", include("campus.urls")),
+    path("api/v1/assistants/", include("assistants.urls")),
+    path("api/v1/teachers/", include("teachers.urls")),
+    path("admin/", admin.site.urls),
+    path("api/v1/health/", HealthView.as_view()),
+    path("api/v1/auth/csrf/", CSRFView.as_view()),
+    path("api/v1/auth/register/", RegisterView.as_view()),
+    path("api/v1/auth/login/", LoginView.as_view()),
+    path("api/v1/auth/logout/", LogoutView.as_view()),
+    path("api/v1/auth/me/", MeView.as_view()),
+    path("api/v1/courses/", CourseListView.as_view()),
+    path("api/v1/courses/<slug:slug>/", CourseDetailView.as_view()),
+    path("api/v1/courses/<slug:slug>/enroll/", EnrollView.as_view()),
+    path("api/v1/courses/<slug:slug>/lessons/<uuid:lesson_id>/complete/", CompleteLessonView.as_view()),
+    path("api/v1/learning/", LearningView.as_view()),
+    path("api/v1/certificates/<uuid:certificate_id>/", CertificateView.as_view()),
+    path("api/v1/resources/", ResourceListView.as_view()),
+    path("api/v1/heritage/", HeritageListView.as_view()),
+    path("api/v1/journals/", JournalListView.as_view()),
+    path("api/v1/journals/<uuid:pk>/", JournalDetailView.as_view()),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", APIGuideView.as_view()),
+]
+
+

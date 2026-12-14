@@ -1,0 +1,119 @@
+{
+  "measuredAt": "2026-12-14T14:35:27.366Z",
+  "baseURL": "http://127.0.0.1:3000/",
+  "build": "Next.js standalone production build, Django development server",
+  "platform": "win32",
+  "arch": "x64",
+  "chrome": "158.0.8127.108",
+  "node": "v24.14.1",
+  "method": "Three sequential fresh isolated Chromium contexts per viewport. Local HTTP, no network or CPU throttling, service worker blocked. Local process caches may warm. Narrow viewport uses desktop Chromium.",
+  "limits": "Synthetic development measurements. Observation ends one second after fonts, images and the first course link are ready. No user interaction or field metrics. Course visibility includes Playwright overhead. Transfer size includes browser-reported navigation and resource transfer sizes only.",
+  "medians": [
+    {
+      "width": 1440,
+      "responseStartMs": 37.100000001490116,
+      "firstContentfulPaintMs": 816,
+      "largestContentfulPaintMs": 868,
+      "courseVisibleMs": 2249.5,
+      "catalogRequestMs": 47.69999999925494,
+      "layoutShiftScore": 0.0065,
+      "transferredBytes": 455908
+    },
+    {
+      "width": 390,
+      "responseStartMs": 36.90000000037253,
+      "firstContentfulPaintMs": 724,
+      "largestContentfulPaintMs": 816,
+      "courseVisibleMs": 2254.1,
+      "catalogRequestMs": 46.70000000111759,
+      "layoutShiftScore": 0.0426,
+      "transferredBytes": 452553
+    }
+  ],
+  "samples": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "run": 1,
+      "courseVisibleMs": 2454.5,
+      "responseStartMs": 28.800000000745058,
+      "firstContentfulPaintMs": 1168,
+      "largestContentfulPaintMs": 1168,
+      "layoutShiftScore": 0.0065,
+      "catalogRequestMs": 67,
+      "transferredBytes": 455904
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "run": 2,
+      "courseVisibleMs": 2249.5,
+      "responseStartMs": 37.100000001490116,
+      "firstContentfulPaintMs": 816,
+      "largestContentfulPaintMs": 868,
+      "layoutShiftScore": 0.0065,
+      "catalogRequestMs": 47.69999999925494,
+      "transferredBytes": 455911
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "run": 3,
+      "courseVisibleMs": 1932.1,
+      "responseStartMs": 38,
+      "firstContentfulPaintMs": 752,
+      "largestContentfulPaintMs": 752,
+      "layoutShiftScore": 0.0065,
+      "catalogRequestMs": 44.30000000074506,
+      "transferredBytes": 455908
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 1,
+      "courseVisibleMs": 2044.2,
+      "responseStartMs": 36.90000000037253,
+      "firstContentfulPaintMs": 644,
+      "largestContentfulPaintMs": 712,
+      "layoutShiftScore": 0.0426,
+      "catalogRequestMs": 44.29999999888241,
+      "transferredBytes": 452551
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 2,
+      "courseVisibleMs": 2254.1,
+      "responseStartMs": 84,
+      "firstContentfulPaintMs": 724,
+      "largestContentfulPaintMs": 816,
+      "layoutShiftScore": 0.0426,
+      "catalogRequestMs": 46.70000000111759,
+      "transferredBytes": 452553
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 3,
+      "courseVisibleMs": 2662.5,
+      "responseStartMs": 23.800000000745058,
+      "firstContentfulPaintMs": 1112,
+      "largestContentfulPaintMs": 1112,
+      "layoutShiftScore": 0.0421,
+      "catalogRequestMs": 62.19999999925494,
+      "transferredBytes": 452555
+    }
+  ]
+}

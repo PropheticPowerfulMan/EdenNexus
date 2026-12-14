@@ -8,6 +8,14 @@ This evidence applies to the local development build and fictional data. The [ba
 
 The [PostgreSQL integration and restore job](postgres.md) now passes on a disposable runner after correcting a strict schema comparison for an equivalent CHECK expression. Earlier local results below refer to the first development release. See [GitHub Pages](../operations/github-pages.md) for the public export and its separate smoke test.
 
+## Published prototype
+
+[GitHub Pages deployment](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49350691500) published this [public edition](https://propheticpowerfulman.github.io/EdenNexus/). A fresh headless Chromium session ran node tests/pages/check.mjs --published on the actual HTTPS site. It loaded the signed-out catalogue, checked manifest and worker scope, checked the absence of credential fields, opened the reader, switched between languages, changed page and zoom, opened text mode, verified the 390-pixel layout, opened a nested course and checked the French audio URL. No private API calls were observed. Both downloads matched the committed PDF bytes and SHA-256 digests. No actual operating-system installation was attempted.
+
+The first static build failed because the certificate route had no public parameters. Its sole exported page now explains verification, with no certificate data. The first local browser check detected missing Next.js route prefetch payloads. The build now supplies matching static filenames. A live offline check initially reopened the previously loaded manual from the HTTP cache. A fresh, uncached URL then correctly displayed the offline library. The test now explicitly checks this case.
+
+The first connected browser workflow had an intermittent registration timeout. A repeat passed. After the catalogue export was introduced, the separate standalone browser job reported missing assets even though the published static build passed. CI now starts with the same launcher as local development and checks both the manifest and a PDF before executing the connected browser suite. See [browser workflow history](https://github.com/PropheticPowerfulMan/EdenNexus/actions/workflows/browser.yml) for each exact revision.
+
 ## Application checks
 
 | Check | Outcome and scope |

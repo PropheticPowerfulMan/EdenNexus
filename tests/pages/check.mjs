@@ -100,7 +100,8 @@ try {
   await page.goto(base+"listen/");
   await wait(page.locator("audio")).toHaveAttribute("src",/EdenNexus\/listen\/.*-fr\.wav$/);
   await context.setOffline(true);
-  await page.goto(base+"manual/");
+  // Request a fresh URL so a warm CDN browser cache cannot bypass the offline fallback.
+  await page.goto(base+"manual/?offline-check="+Date.now());
   await wait(page.getByRole("heading",{name:/Offline library/})).toBeVisible();
   assert.deepEqual(faults,[]);
   console.log("PASS · bilingual reader, public course, installation scope, audio paths, offline fallback, no private API requests");

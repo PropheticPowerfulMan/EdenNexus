@@ -42,17 +42,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          standalone=apps/web/.next/standalone/apps/web
-          cp -R apps/web/public "$standalone/public"
-          cp -R apps/web/.next/static "$standalone/.next/static"
           python apps/api/manage.py runserver 127.0.0.1:8000 --noreload > api-e2e.log 2>&1 &
           api_pid=$!
-          HOSTNAME=127.0.0.1 PORT=3000 node "$standalone/server.js" > web-e2e.log 2>&1 &
+          PORT=3000 node apps/web/start.mjs > web-e2e.log 2>&1 &
           web_pid=$!
           trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
           curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$API_INTERNAL_URL/api/v1/health/"
           curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$E2E_BASE_URL/" -o /dev/null
           curl --fail "$E2E_BASE_URL/api/v1/courses/" -o /dev/null
+          curl --fail "$E2E_BASE_URL/manifest.webmanifest" -o /dev/null
+          curl --fail "$E2E_BASE_URL/manual/eden-nexus-fr.pdf" -o /dev/null
           if ! npm run test:e2e; then
             # Failure traces and raw server logs can contain cookies or form data.
             # Print only status codes for this fixed set of authentication routes.

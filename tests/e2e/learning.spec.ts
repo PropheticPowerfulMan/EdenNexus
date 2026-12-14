@@ -424,7 +424,8 @@ test('PWA manifest and service-worker privacy boundary', async ({ page, request 
   try {
     await page.goto('/journal');
     await expect(page.getByRole('heading', { name: /offline/i })).toBeVisible();
-    await expect(page.locator('[lang=fr]')).toContainText('hors ligne');
+    await expect(page.getByRole('heading', { name: /Bibliothèque hors ligne/ })).toBeVisible();
+    await expect(page.locator('p[lang=fr]')).toContainText('Reconnectez-vous');
   } finally {
     await page.context().setOffline(false);
   }

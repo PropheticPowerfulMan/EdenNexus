@@ -119,16 +119,27 @@ try {
   );
   assert.equal(scope, base);
   async function checkThumb(selector, expected) {
-    const colour = await page
+    const palette = await page
       .locator(selector)
       .first()
       .evaluate((el) => {
         if (!matchMedia("(pointer: fine) and (forced-colors: none)").matches)
-          return "system";
-        return getComputedStyle(el, "::-webkit-scrollbar-thumb")
-          .backgroundColor;
+          return null;
+        const style = getComputedStyle(el);
+        return {
+          grip: style.getPropertyValue("--scroll-grip").trim(),
+          hover: style.getPropertyValue("--scroll-hover").trim(),
+          thumb: getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor,
+        };
       });
-    if (colour !== "system") assert.equal(colour, expected);
+    if (!palette) return;
+    // Chromium may report the hovered pseudo-element after a pointer action,
+    // even for a different scroller. Verify both tokens and the rendered state.
+    const light = expected === "rgb(57, 112, 91)";
+    assert.equal(palette.grip, light ? "#39705b" : "#c9a45c");
+    assert.equal(palette.hover, light ? "#123d30" : "#e4c586");
+    const hover = light ? "rgb(18, 61, 48)" : "rgb(228, 197, 134)";
+    assert.ok([expected, hover].includes(palette.thumb), JSON.stringify(palette));
   }
   await checkThumb("html", "rgb(57, 112, 91)");
   await checkThumb("#eden-sidebar", "rgb(201, 164, 92)");

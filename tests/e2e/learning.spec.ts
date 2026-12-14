@@ -291,6 +291,11 @@ test('French interface is selectable and persists after navigation', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await capture(page, 'home-dark');
   await page.getByRole('button', { name: /\u00c9conomie/ }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('eden-low-data'))).toBe('true');
+  const audioRequests: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('.wav')) audioRequests.push(request.url());
+  });
   await page.goto('/listen');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -298,7 +303,9 @@ test('French interface is selectable and persists after navigation', async ({ pa
     'aria-pressed',
     'true',
   );
+  await expect(page.locator('audio')).toHaveCount(1);
   await expect(page.locator('audio')).toHaveAttribute('preload', 'none');
+  expect(audioRequests).toEqual([]);
   await expect(page.locator('audio')).toHaveAttribute('src', /-fr\.wav$/);
 });
 

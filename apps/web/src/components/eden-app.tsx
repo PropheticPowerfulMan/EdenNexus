@@ -181,6 +181,7 @@ function Workspace() {
   const [locale, setLocale] = useState<Locale>("en"),
     [dark, setDark] = useState(false),
     [lowData, setLowData] = useState(false),
+    [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
     [authOpen, setAuthOpen] = useState(false),
     [search, setSearch] = useState(""),
@@ -195,9 +196,14 @@ function Workspace() {
   });
   const user = me.data;
   useEffect(() => {
-    if (localStorage.getItem("eden-locale") === "fr") setLocale("fr");
-    setDark(localStorage.getItem("eden-theme") === "dark");
-    setLowData(localStorage.getItem("eden-low-data") === "true");
+    try {
+      if (localStorage.getItem("eden-locale") === "fr") setLocale("fr");
+      setDark(localStorage.getItem("eden-theme") === "dark");
+      setLowData(localStorage.getItem("eden-low-data") === "true");
+    } catch {
+      // Browsers may block storage. Keep the in-memory preferences.
+    }
+    setPreferencesReady(true);
     setOffline(!navigator.onLine);
     const on = () => setOffline(!navigator.onLine);
     window.addEventListener("online", on);
@@ -210,12 +216,17 @@ function Workspace() {
     };
   }, []);
   useEffect(() => {
+    if (!preferencesReady) return;
     document.documentElement.lang = locale;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-    localStorage.setItem("eden-locale", locale);
-    localStorage.setItem("eden-theme", dark ? "dark" : "light");
-    localStorage.setItem("eden-low-data", String(lowData));
-  }, [locale, dark, lowData]);
+    try {
+      localStorage.setItem("eden-locale", locale);
+      localStorage.setItem("eden-theme", dark ? "dark" : "light");
+      localStorage.setItem("eden-low-data", String(lowData));
+    } catch {
+      // Preferences still apply for this page.
+    }
+  }, [locale, dark, lowData, preferencesReady]);
   useEffect(() => {
     setMobile(false);
     setNotice("");
@@ -555,7 +566,9 @@ function Workspace() {
               onAuth={() => setAuthOpen(true)}
             />
           )}
-          {pathname === "/listen" && <Player {...{ locale, tr, lowData }} />}
+          {pathname === "/listen" && preferencesReady && (
+            <Player {...{ locale, tr, lowData }} />
+          )}
           {pathname === "/campus" && (
             <CampusPage
               key={user?.id || "guest"}
@@ -617,7 +630,23 @@ function Workspace() {
           {pathname === "/about" && (
             <AboutPage tr={tr} onAuth={() => setAuthOpen(true)} />
           )}
-          {certificatePath && isPages && <section className="page-title"><h1>{tr("Certificate verification","Vérification du certificat")}</h1><p>{tr("The public prototype issues no certificates. Read the manual to learn how verification works on a connected campus.","Le prototype public ne délivre aucun certificat. Le manuel explique la vérification sur un campus connecté.")}</p><Link href="/manual" className="button button-outline"><BookOpen size={16}/>{tr("User manual","Manuel d’utilisation")}</Link></section>}
+          {certificatePath && isPages && (
+            <section className="page-title">
+              <h1>
+                {tr("Certificate verification", "Vérification du certificat")}
+              </h1>
+              <p>
+                {tr(
+                  "The public prototype issues no certificates. Read the manual to learn how verification works on a connected campus.",
+                  "Le prototype public ne délivre aucun certificat. Le manuel explique la vérification sur un campus connecté.",
+                )}
+              </p>
+              <Link href="/manual" className="button button-outline">
+                <BookOpen size={16} />
+                {tr("User manual", "Manuel d’utilisation")}
+              </Link>
+            </section>
+          )}
           {certificatePath && !isPages && (
             <CertificatePage id={pathname.split("/")[2]} {...{ locale, tr }} />
           )}

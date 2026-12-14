@@ -76,8 +76,11 @@ def fixtures(mode):
 def manifest(cursor):
     digest = hashlib.sha256()
 
-    def record(value):
-        digest.update(json.dumps(value, separators=(",", ":")).encode() + b"\n")
+    def record(group, value):
+        # Keep the evidence readable on failure. Never print database rows.
+        line = json.dumps((group, value), separators=(",", ":"))
+        digest.update(line.encode() + b"\n")
+        print(line)
 
     cursor.execute(
         "SELECT extversion, '[0,0]'::vector <-> '[3,4]'::vector "
@@ -85,12 +88,13 @@ def manifest(cursor):
     )
     vector = cursor.fetchone()
     require(vector and vector[1] == 5, "pgvector distance check failed")
-    record(vector)
+    record("vector", vector)
     cursor.execute(
         "SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns "
         "WHERE table_schema = 'public' ORDER BY table_name, ordinal_position"
     )
-    record(cursor.fetchall())
+    for column in cursor.fetchall():
+        record("column", column)
     cursor.execute(
         "SELECT conrelid::regclass::text, conname, pg_get_constraintdef(oid), convalidated, contype "
         "FROM pg_constraint WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2"
@@ -98,7 +102,8 @@ def manifest(cursor):
     constraints = cursor.fetchall()
     require(any(row[4] == "f" for row in constraints), "Missing foreign keys")
     require(all(row[3] for row in constraints), "Unvalidated constraint")
-    record(constraints)
+    for constraint in sorted(constraints):
+        record("constraint", constraint)
     cursor.execute(
         "SELECT i.relname, pg_get_indexdef(i.oid), x.indisvalid "
         "FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid "
@@ -106,7 +111,8 @@ def manifest(cursor):
     )
     indexes = cursor.fetchall()
     require(indexes and all(row[2] for row in indexes), "Invalid or missing indexes")
-    record(indexes)
+    for index in sorted(indexes):
+        record("index", index)
 
     cursor.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1")
     tables = cursor.fetchall()
@@ -117,7 +123,8 @@ def manifest(cursor):
         )
         values = sorted(row[0] for row in cursor.fetchall())
         rows += len(values)
-        record((name, values))
+        raw = json.dumps(values, separators=(",", ":")).encode()
+        record("table", (name, len(values), hashlib.sha256(raw).hexdigest()))
 
     cursor.execute("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public' ORDER BY 1")
     sequences = cursor.fetchall()
@@ -125,7 +132,7 @@ def manifest(cursor):
         cursor.execute(
             sql.SQL("SELECT last_value, is_called FROM public.{}").format(sql.Identifier(name))
         )
-        record((name, cursor.fetchone()))
+        record("sequence", (name, cursor.fetchone()))
 
     return {
         "pgvector": vector[0], "tables": len(tables), "rows": rows, "sequences": len(sequences),

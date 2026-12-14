@@ -101,4 +101,4 @@ jobs:
           python apps/api/manage.py migrate --check
           python scripts/verify_postgres_restore.py verify > "$scratch/restored"
           diff -u "$scratch/expected" "$scratch/restored"
-          cat "$scratch/restored"
+          tail -n 1 "$scratch/restored"

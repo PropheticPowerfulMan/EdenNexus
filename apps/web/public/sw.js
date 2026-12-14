@@ -1,51 +1,72 @@
-const CACHE = "eden-public-v2";
-const SHELL = [
-  "/offline.html",
-  "/offline.js",
-  "/icon.svg",
-  "/icon-192.png",
-  "/icon-512.png",
-];
+// This worker serves public files only. Explicit audio downloads live in IndexedDB.
+const scope = new URL(self.registration.scope);
+const cachePrefix = "eden-public:" + scope.pathname + ":";
+const cacheName = cachePrefix + "v3";
+const offline = new URL("offline.html", scope).href;
+const shell = [
+  "offline.html",
+  "offline.js",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
+  "manifest.webmanifest",
+].map((file) => new URL(file, scope).href);
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const cache = await caches.open(cacheName);
+      await cache.addAll(
+        shell.map(
+          (url) =>
+            new Request(url, {
+              credentials: "omit",
+              redirect: "error",
+              cache: "reload",
+            }),
+        ),
+      );
+      await self.skipWaiting();
+    })(),
   );
 });
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k.startsWith("eden-public-") && k !== CACHE)
-            .map((k) => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
+    (async () => {
+      for (const key of await caches.keys()) {
+        const legacy =
+          scope.pathname === "/" && /^eden-public-v[12]$/.test(key);
+        if (legacy || (key.startsWith(cachePrefix) && key !== cacheName))
+          await caches.delete(key);
+      }
+      await self.clients.claim();
+    })(),
   );
 });
+
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
+  const request = event.request;
+  const url = new URL(request.url);
   if (
-    event.request.method !== "GET" ||
-    url.origin !== self.location.origin ||
-    url.pathname.startsWith("/api/")
+    request.method !== "GET" ||
+    url.origin !== scope.origin ||
+    !url.pathname.startsWith(scope.pathname) ||
+    /^api(?:\/|$)/.test(url.pathname.slice(scope.pathname.length))
   )
     return;
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match("/offline.html")),
-    );
-    return;
-  }
-  if (SHELL.includes(url.pathname))
+
+  if (shell.includes(url.href)) {
     event.respondWith(
       caches
-        .match(event.request)
-        .then((cached) => cached || fetch(event.request)),
+        .match(url.href, { cacheName })
+        .then((cached) => cached || fetch(request)),
     );
+  } else if (request.mode === "navigate") {
+    // Redirect on network failure so relative URLs work even from nested routes.
+    // Never persist page HTML, authenticated responses or failed requests.
+    event.respondWith(
+      fetch(request).catch(() => Response.redirect(offline, 302)),
+    );
+  }
 });

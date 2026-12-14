@@ -4,6 +4,10 @@
 
 This evidence applies to the local development build and fictional data. The [backend verification log](../../apps/api/VALIDATION.md) records the command lines, intermediate failures and package upgrades. The [acceptance matrix](acceptance-matrix.md) separates browser checks from the outstanding release requirements.
 
+## Subsequent GitHub checks
+
+The [PostgreSQL integration and restore job](postgres.md) now passes on a disposable runner after correcting a strict schema comparison for an equivalent CHECK expression. Earlier local results below refer to the first development release. See [GitHub Pages](../operations/github-pages.md) for the public export and its separate smoke test.
+
 ## Application checks
 
 | Check | Outcome and scope |

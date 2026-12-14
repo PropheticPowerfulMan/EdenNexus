@@ -1,0 +1,114 @@
+// Verify the exported Next application at the same repository path used by Pages.
+import { createServer } from "node:http";
+import { existsSync } from "node:fs";
+import { readFile, stat, mkdir } from "node:fs/promises";
+import { extname, join, resolve, sep } from "node:path";
+import { createHash } from "node:crypto";
+import { chromium, expect } from "@playwright/test";
+import assert from "node:assert/strict";
+
+const root = resolve("apps/web/out");
+const prefix = "/EdenNexus/";
+const remote = process.argv.includes("--published");
+const types = {".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".txt":"text/plain",".svg":"image/svg+xml",".webp":"image/webp",".json":"application/json",".webmanifest":"application/manifest+json",".woff2":"font/woff2",".png":"image/png",".pdf":"application/pdf",".wav":"audio/wav"};
+const server = createServer(async (req,res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+    if (!pathname.startsWith(prefix)) throw Error();
+    let file = resolve(root, pathname.slice(prefix.length));
+    if (file!==root && !file.startsWith(root+sep)) throw Error();
+    if ((await stat(file)).isDirectory()) {
+      if (!pathname.endsWith("/")) {res.writeHead(301,{location:pathname+"/"});res.end();return}
+      file=join(file,"index.html");
+    }
+    const bytes=await readFile(file);
+    res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");
+    res.end(bytes);
+  } catch {res.writeHead(404);res.end()}
+});
+if (!remote) await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+const base=(remote?"https://propheticpowerfulman.github.io":"http://127.0.0.1:"+server.address().port)+prefix;
+const path=process.env.EDEN_CHROMIUM_PATH || (!process.env.CI && ["C:/Program Files/Google/Chrome/Application/chrome.exe","C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync));
+const browser=await chromium.launch(path?{executablePath:path}:{});
+const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:"reduce"});
+const page=await context.newPage();
+const faults=[];
+page.on("response",r=>{if(r.status()>=400)faults.push([r.status(),r.url()])});
+page.on("request",r=>{
+  const u=new URL(r.url());
+  if(u.protocol.startsWith("http") && (u.pathname.includes("/api/") || !r.url().startsWith(base))) faults.push(["unexpected",u.pathname])
+});
+page.on("pageerror",e=>faults.push(["browser",e.message]));
+const wait = expect.configure({timeout:30000});
+const hash = bytes => createHash("sha256").update(bytes).digest("hex");
+await mkdir("tmp/pages",{recursive:true});
+const capture=name=>page.screenshot({path:"tmp/pages/"+name+".png",animations:"disabled"});
+try {
+  await page.goto(base);
+  await wait(page.getByRole("link",{name:"Learning how to learn",exact:true})).toBeVisible();
+  console.log("Catalogue OK",base);
+  const manifest=await page.locator('link[rel=manifest]').evaluate(el=>el.href);
+  assert.equal(manifest,base+"manifest.webmanifest");
+  const data=await (await context.request.get(manifest)).json();
+  for(const key of ["scope","start_url"])assert.equal(new URL(data[key],manifest).href,base);
+  const scope=await page.evaluate(async()=>Promise.race([navigator.serviceWorker.ready.then(r=>r.scope),new Promise(r=>setTimeout(()=>r("timeout"),20000))]));
+  assert.equal(scope,base);
+  await capture("discover");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  const dialog=page.getByRole("dialog");
+  await wait(dialog.locator("input")).toHaveCount(0);
+  const install=dialog.getByRole("button",{name:"Install EDEN NEXUS"});
+  await wait(install).toBeVisible();
+  await capture("access");
+  await dialog.getByRole("link",{name:"User manual"}).click();
+  await wait(page.getByRole("heading",{level:1,name:"User manual"})).toBeVisible();
+  await wait(page.getByRole("button",{name:/Read online/}).first()).toBeEnabled();
+  await capture("manual");
+  for(const lang of ["en","fr"]){
+    const file="eden-nexus-"+lang+".pdf";
+    const link=page.locator('a[download][href$="'+file+'"]').first();
+    const pending=page.waitForEvent('download',{timeout:60000});
+    await link.click();
+    const item=await pending;
+    const downloaded=await readFile(await item.path());
+    assert.equal(hash(downloaded),hash(await readFile("apps/web/public/manual/"+file)));
+    console.log("Downloaded",file,downloaded.length,hash(downloaded));
+  }
+  await page.getByRole("button",{name:/Read online.*English/}).click();
+  const reader=page.getByRole("region",{name:"Online reader"});
+  await wait(reader.locator("img")).toHaveAttribute("src",prefix+"manual/en/1.webp");
+  await reader.getByRole("button",{name:"Next page"}).click();
+  await reader.getByLabel("Choose a page").selectOption("4");
+  await reader.getByLabel("Manual language").selectOption("fr");
+  await wait(reader.locator("img")).toHaveAttribute("src",prefix+"manual/fr/4.webp");
+  await reader.locator("img").evaluate(el=>el.decode());
+  await reader.getByRole("button",{name:"Zoom in"}).click();
+  await wait(reader.getByRole("button",{name:"Reset zoom"})).toHaveText("125%");
+  await reader.getByRole("button",{name:"Text",exact:true}).click();
+  await wait(reader.getByRole("heading")).toContainText("Installer");
+  await page.getByRole("button",{name:"Switch to French"}).click();
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"manual/");
+  await wait(page.getByRole("heading",{level:1,name:"Manuel d’utilisation"})).toBeVisible();
+  await wait(page.getByRole("button",{name:/Lire en ligne.*Français/})).toBeEnabled();
+  await capture("manual-fr-mobile");
+  await page.getByRole("button",{name:/Lire en ligne.*Français/}).click();
+  await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute("src",prefix+"manual/fr/1.webp");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.goto(base+"courses/learning-how-to-learn/");
+  await wait(page.getByRole("heading",{name:"Apprendre à apprendre",exact:true})).toBeVisible();
+  await page.goto(base+"listen/");
+  await wait(page.locator("audio")).toHaveAttribute("src",/EdenNexus\/listen\/.*-fr\.wav$/);
+  await context.setOffline(true);
+  await page.goto(base+"manual/");
+  await wait(page.getByRole("heading",{name:/Offline library/})).toBeVisible();
+  assert.deepEqual(faults,[]);
+  console.log("PASS · bilingual reader, public course, installation scope, audio paths, offline fallback, no private API requests");
+} catch(err) {
+  await capture("failure").catch(()=>{});
+  console.error(faults.slice(0,10));
+  throw err;
+} finally {
+  await browser.close();
+  if (!remote) server.close();
+}

@@ -1,69 +1,113 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><meta name="theme-color" content="#123D30" /><title>
-    Offline · EDEN NEXUS</title
-  ><style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #f5f1e8;
-      color: #123d30;
-      font: 16px/1.8 system-ui;
-      padding: 24px;
-      box-sizing: border-box;
-    }
-    main {
-      max-width: 520px;
-      width: 100%;
-    }
-    audio {
-      width: 100%;
-    }
-    article {
-      margin: 18px 0;
-      padding: 20px;
-      background: white;
-      border-radius: 14px;
-    }
-    button {
-      padding: 12px 16px;
-      border: 0;
-      background: #123d30;
-      color: white;
-      border-radius: 8px;
-    }
-    h1 {
-      font: 42px Georgia;
-    }
-    a {
-      color: inherit;
-    }
-    small {
-      color: #526444;
-    }
-    img {
-      width: 70px;
-      height: 70px;
-    }
-  </style>
-  <main>
-    <img src="/icon.svg" alt="EDEN NEXUS" />
-    <h1>Offline library · Bibliothèque hors ligne</h1>
-    <p>
-      Reconnect to continue your courses. This offline page stores no personal
-      information.
-    </p>
-    <p lang="fr">
-      Vous êtes hors ligne. Reconnectez-vous pour poursuivre vos cours. Cette
-      page hors ligne ne conserve aucune information personnelle.
-    </p>
-    <p><a href="/">Try again / Réessayer →</a></p>
-    <small>EDEN NEXUS · Knowledge with purpose</small>
-  </main>
-  <script src="/offline.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123D30" />
+    <title>Offline library · EDEN NEXUS</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f5f1e8;
+        --paper: #fff;
+        --text: #123d30;
+        --line: #d9d6ca;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0b1915;
+          --paper: #142e25;
+          --text: #f5f1e8;
+          --line: #355345;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font:
+          1rem/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: clamp(1.25rem, 5vw, 4rem);
+        overflow-wrap: anywhere;
+      }
+      header {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+      img {
+        border-radius: 0.75rem;
+      }
+      h1,
+      h2 {
+        font:
+          500 clamp(2rem, 5vw, 3rem)/1.1 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin-top: 0;
+      }
+      audio {
+        width: 100%;
+      }
+      article {
+        padding: clamp(1rem, 4vw, 2rem);
+        margin-top: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--paper);
+      }
+      article p {
+        white-space: pre-line;
+      }
+      a,
+      button {
+        display: inline-block;
+        padding: 0.8rem 1rem;
+        border: 1px solid #c9a45c;
+        border-radius: 0.5rem;
+        background: #123d30;
+        color: #fff;
+        text-decoration: none;
+        font:
+          600 0.875rem/1.4 system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./icon.svg" alt="" width="52" height="52" /> EDEN NEXUS
+      </header>
+      <h1>Offline library · Bibliothèque hors ligne</h1>
+      <p>
+        Listen to public lessons saved in this browser. Reconnect for courses
+        and account features.
+      </p>
+      <p lang="fr">
+        Écoutez les leçons publiques enregistrées dans ce navigateur.
+        Reconnectez-vous pour accéder aux cours et à votre compte.
+      </p>
+      <a href="./">Try again / Réessayer →</a>
+      <p id="status" role="status"></p>
+    </main>
+    <script src="./offline.js"></script>
+  </body>
 </html>

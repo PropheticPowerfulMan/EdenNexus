@@ -1,3 +1,4 @@
+import { publicPath } from "@/lib/base-path";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -7,8 +8,8 @@ export const metadata: Metadata = {
   },
   description:
     "Educate the Mind. Transform the Soul. Restore the Identity. An education, discipleship and African heritage learning network.",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon-192.png" },
+  manifest: publicPath("/manifest.webmanifest"),
+  icons: { icon: publicPath("/icon.svg"), apple: publicPath("/icon-192.png") },
   applicationName: "EDEN NEXUS",
 };
 export const viewport: Viewport = {

@@ -1,0 +1,747 @@
+{
+  "/courses/": {
+    "count": 6,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "category": "academy",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 45,
+        "enrolled": false,
+        "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
+        "image_key": "learning",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "Learning begins with a useful question. Choose a topic that matters to you and write one question you want to answer. List what you already know and separate it from what you assume. This makes your study goal concrete.\n\nPractice: write a question about a subject you are studying, then explain why the answer would be useful. Save the question in your own notes. This demonstration lesson offers a learning activity, not a graded academic qualification.",
+            "body_fr": "L'apprentissage commence par une question utile. Choisissez un sujet qui vous concerne et écrivez une question à laquelle vous souhaitez répondre. Distinguez ce que vous savez de ce que vous supposez. Votre objectif devient ainsi concret.\n\nExercice : formulez une question sur un sujet que vous étudiez, puis expliquez l'utilité de la réponse. Gardez cette question dans vos notes personnelles. Cette leçon de démonstration propose une activité, pas un diplôme académique.",
+            "id": "43e63d0f-ca7c-59fa-92ad-510424b5636a",
+            "position": 1,
+            "title": "Start with a question",
+            "title_fr": "Commencer par une question"
+          },
+          {
+            "body": "Read a short passage, close it, and explain its main idea in your own words. Compare your explanation with the original and identify what you missed. Retrieval practice can reveal gaps that rereading alone may hide.\n\nPractice: choose three ideas from your notes and turn each into a question. Try answering without looking. Return to difficult questions after a break. Adjust the approach to your accessibility needs and learning context.",
+            "body_fr": "Lisez un court passage, fermez-le et expliquez son idée principale avec vos propres mots. Comparez votre explication à l'original et repérez les éléments manquants. Le rappel peut révéler des lacunes que la relecture laisse passer.\n\nExercice : transformez trois idées de vos notes en questions. Répondez sans regarder. Revenez aux questions difficiles après une pause. Adaptez cette méthode à vos besoins d'accessibilité et à votre contexte.",
+            "id": "13659186-7418-5a84-a263-7538789d39d5",
+            "position": 2,
+            "title": "Practice active recall",
+            "title_fr": "Pratiquer le rappel actif"
+          },
+          {
+            "body": "A useful study plan is realistic and revisable. Identify one idea you can explain, one that needs work, and one action for your next session. Progress is a record of participation, not a measure of your worth.\n\nPractice: schedule a short review and decide what evidence would show that you understand the topic. You can now mark this demonstration course complete. The completion certificate records participation only.",
+            "body_fr": "Un plan d'étude utile est réaliste et adaptable. Identifiez une idée que vous savez expliquer, une autre à approfondir et une action pour votre prochaine séance. Les progrès reflètent votre participation, pas votre valeur.\n\nExercice : prévoyez une courte révision et décidez comment vérifier votre compréhension. Vous pouvez maintenant terminer ce parcours de démonstration. Le certificat atteste uniquement de la participation.",
+            "id": "6af69808-3a14-5606-9c05-0d7d34c1cc66",
+            "position": 3,
+            "title": "Reflect and plan",
+            "title_fr": "Réfléchir et planifier"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "learning-how-to-learn",
+        "summary": "Build a thoughtful study practice through active recall, focused attention and reflection.",
+        "summary_fr": "Développez une méthode d'étude réfléchie grâce au rappel actif, à l'attention et à la réflexion.",
+        "title": "Learning how to learn",
+        "title_fr": "Apprendre à apprendre"
+      },
+      {
+        "category": "academy",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 35,
+        "enrolled": false,
+        "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
+        "image_key": "teaching",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "Describe what a learner should be able to do after your lesson. Prefer observable actions such as explain, compare or create. Match the scope to the time available.\n\nPractice: replace 'understand the topic' with a specific action and a simple way for the learner to demonstrate it.",
+            "body_fr": "Décrivez ce que l'apprenant pourra faire après votre cours. Préférez des actions observables comme expliquer, comparer ou créer. Adaptez l'objectif au temps disponible.\n\nExercice : remplacez « comprendre le sujet » par une action précise et une manière simple de la démontrer.",
+            "id": "0e63cd6c-3d1d-5ac1-b77b-9af12284f708",
+            "position": 1,
+            "title": "Define the learning goal",
+            "title_fr": "Définir l'objectif d'apprentissage"
+          },
+          {
+            "body": "Offer information in readable text and an alternative format where possible. Explain unfamiliar vocabulary, provide adequate contrast and avoid making speed the only path to success.\n\nPractice: identify one barrier in a lesson you teach and describe a reasonable adjustment.",
+            "body_fr": "Proposez des informations dans un texte lisible et, si possible, dans un autre format. Expliquez le vocabulaire inconnu, assurez un contraste suffisant et ne faites pas de la rapidité la seule voie vers la réussite.\n\nExercice : repérez un obstacle dans un cours et proposez une adaptation raisonnable.",
+            "id": "33fdeb58-83af-54e7-a158-0229638b3d72",
+            "position": 2,
+            "title": "Make participation accessible",
+            "title_fr": "Rendre la participation accessible"
+          },
+          {
+            "body": "Feedback should identify a strength, explain a specific gap and suggest a next step. Invite the learner to respond. Avoid comments that label a person's fixed ability.\n\nPractice: write two sentences of feedback on a fictional assignment using evidence from the work.",
+            "body_fr": "Un retour utile souligne un point fort, explique une difficulté précise et propose une prochaine étape. Invitez l'apprenant à réagir. Évitez les jugements sur ses capacités supposées immuables.\n\nExercice : rédigez deux phrases de retour sur un devoir fictif en vous appuyant sur le travail.",
+            "id": "126ef7f9-3081-5ab3-9b27-9484093ace7b",
+            "position": 3,
+            "title": "Give actionable feedback",
+            "title_fr": "Donner un retour constructif"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "the-art-of-teaching",
+        "summary": "Design clear learning goals, inclusive activities and meaningful feedback.",
+        "summary_fr": "Concevez des objectifs clairs, des activités inclusives et des retours constructifs.",
+        "title": "The art of purposeful teaching",
+        "title_fr": "L'art d'enseigner avec intention"
+      },
+      {
+        "category": "discipleship",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 40,
+        "enrolled": false,
+        "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
+        "image_key": "faith",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "Christian discipleship includes learning, prayer, community and service. Christians express these practices in different traditions. This course introduces reflective activities without claiming to assess anyone's relationship with God.\n\nReflection: what do humility, curiosity and care for others look like in your learning?",
+            "body_fr": "La formation chrétienne comprend l'apprentissage, la prière, la communauté et le service. Les traditions chrétiennes expriment ces pratiques de diverses manières. Ce cours propose des réflexions sans prétendre mesurer la relation de quiconque avec Dieu.\n\nRéflexion : comment l'humilité, la curiosité et le souci d'autrui se manifestent-ils dans vos études ?",
+            "id": "74c3d7df-ae64-5085-bb49-552e4ff05604",
+            "position": 1,
+            "title": "A posture of learning",
+            "title_fr": "Une attitude d'apprentissage"
+          },
+          {
+            "body": "When studying a biblical passage, consider its literary form, historical context and place in the wider text. Distinguish the text itself from a teacher's interpretation. Ask qualified mentors when a passage raises difficult questions.\n\nActivity: record one observation, one question and one possible application. No copyrighted Bible translation is reproduced in this demonstration.",
+            "body_fr": "Pour étudier un passage biblique, considérez son genre littéraire, son contexte historique et sa place dans l'ensemble du texte. Distinguez le texte de l'interprétation d'un enseignant. Consultez des mentors qualifiés pour les questions difficiles.\n\nActivité : notez une observation, une question et une application possible. Aucune traduction biblique protégée n'est reproduite ici.",
+            "id": "c10709bc-fb70-52f1-ac6f-ad17d1d3b9f9",
+            "position": 2,
+            "title": "Read with care",
+            "title_fr": "Lire avec attention"
+          },
+          {
+            "body": "Service begins by listening to a community's expressed needs. Seek consent, respect dignity and work with accountable local leaders. Spiritual practices must never be used to justify coercion or abuse.\n\nReflection: plan one modest act of service that respects the choices of those involved. Completion tracks the learning activity only.",
+            "body_fr": "Le service commence par l'écoute des besoins exprimés par une communauté. Recherchez le consentement, respectez la dignité et collaborez avec des responsables locaux redevables. Les pratiques spirituelles ne doivent jamais justifier la contrainte ou les abus.\n\nRéflexion : préparez une action modeste qui respecte les choix des personnes concernées. La progression concerne uniquement l'activité pédagogique.",
+            "id": "e300a2fb-f8ea-544f-a510-ef1b3e6365ad",
+            "position": 3,
+            "title": "Serve with respect",
+            "title_fr": "Servir avec respect"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "foundations-of-faith",
+        "summary": "Explore Christian learning through context, reflection and service.",
+        "summary_fr": "Explorez la formation chrétienne par le contexte, la réflexion et le service.",
+        "title": "Foundations of faith & everyday life",
+        "title_fr": "Fondements de la foi et vie quotidienne"
+      },
+      {
+        "category": "discipleship",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 25,
+        "enrolled": false,
+        "id": "bc9d7345-e936-5371-a793-d08c168b4927",
+        "image_key": "scripture",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "Notice repeated words, speakers and literary structure before deciding what a passage means. Write down what the text says separately from what you infer.\n\nPractice: use a legally available Bible translation of your choice and list three observations from a short passage.",
+            "body_fr": "Repérez les mots répétés, les personnes qui parlent et la structure littéraire avant de décider du sens d'un passage. Séparez ce que le texte dit de vos déductions.\n\nExercice : utilisez une traduction biblique légalement accessible et notez trois observations sur un court passage.",
+            "id": "2caed3cf-7690-5c1b-9599-5f71d80b5920",
+            "position": 1,
+            "title": "Observe before interpreting",
+            "title_fr": "Observer avant d'interpréter"
+          },
+          {
+            "body": "Compare interpretations respectfully and consult qualified human teachers. AI can assist with organization but does not provide divine revelation or authoritative prophecy. Protect private reflections and choose carefully what you share.\n\nPractice: formulate a question you would discuss with a trusted mentor.",
+            "body_fr": "Comparez les interprétations avec respect et consultez des enseignants humains qualifiés. L'IA peut aider à organiser les idées, mais elle ne fournit ni révélation divine ni prophétie faisant autorité. Protégez vos réflexions personnelles et choisissez ce que vous partagez.\n\nExercice : formulez une question à discuter avec un mentor de confiance.",
+            "id": "6d185ae2-1bf2-58ca-9ea2-e5b854e7bfec",
+            "position": 2,
+            "title": "Respect context and community",
+            "title_fr": "Respecter le contexte et la communauté"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "reading-the-bible-with-context",
+        "summary": "Practice observation and responsible interpretation without automated spiritual judgments.",
+        "summary_fr": "Pratiquez l'observation et l'interprétation responsable sans jugement spirituel automatisé.",
+        "title": "Reading the Bible with context",
+        "title_fr": "Lire la Bible dans son contexte"
+      },
+      {
+        "category": "heritage",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 35,
+        "enrolled": false,
+        "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
+        "image_key": "heritage",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "Africa's histories are diverse. A responsible introduction avoids treating a continent as one culture or one timeless story. Begin with a particular place, period and historical question.\n\nPractice: choose a research question and identify whose perspectives might be missing. This is a demonstration research-methods lesson, not an expert-reviewed historical article.",
+            "body_fr": "Les histoires africaines sont diverses. Une introduction responsable évite de réduire un continent à une seule culture ou à un récit immuable. Commencez par un lieu, une période et une question précise.\n\nExercice : choisissez une question et repérez les perspectives qui pourraient manquer. Cette leçon présente une méthode de recherche, pas un article historique validé par des experts.",
+            "id": "30557171-6617-5317-a6d9-e76cefa507a1",
+            "position": 1,
+            "title": "Many histories, many voices",
+            "title_fr": "Des histoires et des voix multiples"
+          },
+          {
+            "body": "For each source, record its creator, date, purpose and limitations. A primary source can provide important evidence while still containing bias or gaps. Compare independent sources before making a confident claim.\n\nPractice: create a source log with columns for claim, evidence, uncertainty and citation. Never invent a citation to fill an empty field.",
+            "body_fr": "Pour chaque source, relevez son auteur, sa date, son objectif et ses limites. Une source primaire peut apporter des preuves importantes tout en comportant des biais ou des lacunes. Comparez des sources indépendantes avant d'affirmer un fait.\n\nExercice : créez un registre avec les colonnes affirmation, preuve, incertitude et référence. N'inventez jamais une citation pour remplir une case vide.",
+            "id": "7f718898-7e9b-55f8-a87c-509c8a79b694",
+            "position": 2,
+            "title": "Evaluate sources",
+            "title_fr": "Évaluer les sources"
+          },
+          {
+            "body": "Oral histories require informed consent, careful attribution and respect for community knowledge. Explain the difference between a recorded memory, an interpretation and a claim supported by multiple sources. Do not publish sensitive cultural knowledge without permission.\n\nPractice: draft a respectful interview invitation and a consent question.",
+            "body_fr": "Les histoires orales exigent un consentement éclairé, une attribution précise et le respect des savoirs communautaires. Distinguez un souvenir recueilli, une interprétation et une affirmation corroborée. Ne publiez pas de connaissances culturelles sensibles sans autorisation.\n\nExercice : rédigez une invitation respectueuse à un entretien et une question de consentement.",
+            "id": "9a9ae12f-157b-5d1a-9009-1481366bf8e9",
+            "position": 3,
+            "title": "Honor oral traditions",
+            "title_fr": "Respecter les traditions orales"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "exploring-african-heritage",
+        "summary": "Learn how to ask historical questions and distinguish evidence, interpretation and oral tradition.",
+        "summary_fr": "Apprenez à poser des questions historiques et à distinguer sources, interprétations et traditions orales.",
+        "title": "Exploring African heritage",
+        "title_fr": "Explorer les patrimoines africains"
+      },
+      {
+        "category": "heritage",
+        "certificate_id": null,
+        "completed_lesson_ids": [],
+        "duration_minutes": 25,
+        "enrolled": false,
+        "id": "a063c26c-4bc5-5186-a087-24758960cb05",
+        "image_key": "kongo",
+        "instructor_name": "EDEN demonstration faculty · fictional",
+        "lessons": [
+          {
+            "body": "The Kingdom of Kongo is the theme for this demonstration exercise. Before writing an account, define a time period and compare scholarly work, archival material and oral tradition. The exercise does not supply invented historical evidence.\n\nPractice: formulate a question about political organization, language or cultural exchange and list the kinds of evidence you would seek.",
+            "body_fr": "Le royaume du Kongo constitue le thème de cet exercice de démonstration. Avant de rédiger un récit, délimitez une période et comparez travaux universitaires, archives et traditions orales. L'exercice ne fournit aucune preuve historique inventée.\n\nExercice : formulez une question sur l'organisation politique, la langue ou les échanges culturels et indiquez les sources à rechercher.",
+            "id": "25eb05e4-2794-5b10-8af0-1a1bdb5ac7f8",
+            "position": 1,
+            "title": "Frame the research",
+            "title_fr": "Définir la recherche"
+          },
+          {
+            "body": "Document the provenance of each source and distinguish documented facts from hypotheses. Mark uncertain dates as uncertain. A historical map should name its date and source rather than implying permanent boundaries.\n\nPractice: write a short research proposal containing a question, proposed sources and a statement of limitations. Expert review is required before publishing a historical article.",
+            "body_fr": "Documentez la provenance de chaque source et distinguez les faits établis des hypothèses. Signalez les dates incertaines. Une carte historique doit indiquer sa date et sa source au lieu de suggérer des frontières permanentes.\n\nExercice : rédigez un projet comprenant une question, des sources envisagées et des limites. Un examen expert est nécessaire avant publication.",
+            "id": "55918d94-f15e-512f-a0f4-11368c949ccb",
+            "position": 2,
+            "title": "Build a transparent account",
+            "title_fr": "Construire un récit transparent"
+          }
+        ],
+        "level": "Beginner",
+        "progress": 0,
+        "slug": "kingdom-of-kongo",
+        "summary": "A guided demonstration of source literacy using a clearly identified historical research theme.",
+        "summary_fr": "Une démonstration guidée de lecture critique des sources autour d'un thème historique explicite.",
+        "title": "Researching the Kingdom of Kongo",
+        "title_fr": "Étudier le royaume du Kongo"
+      }
+    ]
+  },
+  "/courses/exploring-african-heritage/": {
+    "category": "heritage",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 35,
+    "enrolled": false,
+    "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
+    "image_key": "heritage",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "Africa's histories are diverse. A responsible introduction avoids treating a continent as one culture or one timeless story. Begin with a particular place, period and historical question.\n\nPractice: choose a research question and identify whose perspectives might be missing. This is a demonstration research-methods lesson, not an expert-reviewed historical article.",
+        "body_fr": "Les histoires africaines sont diverses. Une introduction responsable évite de réduire un continent à une seule culture ou à un récit immuable. Commencez par un lieu, une période et une question précise.\n\nExercice : choisissez une question et repérez les perspectives qui pourraient manquer. Cette leçon présente une méthode de recherche, pas un article historique validé par des experts.",
+        "id": "30557171-6617-5317-a6d9-e76cefa507a1",
+        "position": 1,
+        "title": "Many histories, many voices",
+        "title_fr": "Des histoires et des voix multiples"
+      },
+      {
+        "body": "For each source, record its creator, date, purpose and limitations. A primary source can provide important evidence while still containing bias or gaps. Compare independent sources before making a confident claim.\n\nPractice: create a source log with columns for claim, evidence, uncertainty and citation. Never invent a citation to fill an empty field.",
+        "body_fr": "Pour chaque source, relevez son auteur, sa date, son objectif et ses limites. Une source primaire peut apporter des preuves importantes tout en comportant des biais ou des lacunes. Comparez des sources indépendantes avant d'affirmer un fait.\n\nExercice : créez un registre avec les colonnes affirmation, preuve, incertitude et référence. N'inventez jamais une citation pour remplir une case vide.",
+        "id": "7f718898-7e9b-55f8-a87c-509c8a79b694",
+        "position": 2,
+        "title": "Evaluate sources",
+        "title_fr": "Évaluer les sources"
+      },
+      {
+        "body": "Oral histories require informed consent, careful attribution and respect for community knowledge. Explain the difference between a recorded memory, an interpretation and a claim supported by multiple sources. Do not publish sensitive cultural knowledge without permission.\n\nPractice: draft a respectful interview invitation and a consent question.",
+        "body_fr": "Les histoires orales exigent un consentement éclairé, une attribution précise et le respect des savoirs communautaires. Distinguez un souvenir recueilli, une interprétation et une affirmation corroborée. Ne publiez pas de connaissances culturelles sensibles sans autorisation.\n\nExercice : rédigez une invitation respectueuse à un entretien et une question de consentement.",
+        "id": "9a9ae12f-157b-5d1a-9009-1481366bf8e9",
+        "position": 3,
+        "title": "Honor oral traditions",
+        "title_fr": "Respecter les traditions orales"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "exploring-african-heritage",
+    "summary": "Learn how to ask historical questions and distinguish evidence, interpretation and oral tradition.",
+    "summary_fr": "Apprenez à poser des questions historiques et à distinguer sources, interprétations et traditions orales.",
+    "title": "Exploring African heritage",
+    "title_fr": "Explorer les patrimoines africains"
+  },
+  "/courses/foundations-of-faith/": {
+    "category": "discipleship",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 40,
+    "enrolled": false,
+    "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
+    "image_key": "faith",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "Christian discipleship includes learning, prayer, community and service. Christians express these practices in different traditions. This course introduces reflective activities without claiming to assess anyone's relationship with God.\n\nReflection: what do humility, curiosity and care for others look like in your learning?",
+        "body_fr": "La formation chrétienne comprend l'apprentissage, la prière, la communauté et le service. Les traditions chrétiennes expriment ces pratiques de diverses manières. Ce cours propose des réflexions sans prétendre mesurer la relation de quiconque avec Dieu.\n\nRéflexion : comment l'humilité, la curiosité et le souci d'autrui se manifestent-ils dans vos études ?",
+        "id": "74c3d7df-ae64-5085-bb49-552e4ff05604",
+        "position": 1,
+        "title": "A posture of learning",
+        "title_fr": "Une attitude d'apprentissage"
+      },
+      {
+        "body": "When studying a biblical passage, consider its literary form, historical context and place in the wider text. Distinguish the text itself from a teacher's interpretation. Ask qualified mentors when a passage raises difficult questions.\n\nActivity: record one observation, one question and one possible application. No copyrighted Bible translation is reproduced in this demonstration.",
+        "body_fr": "Pour étudier un passage biblique, considérez son genre littéraire, son contexte historique et sa place dans l'ensemble du texte. Distinguez le texte de l'interprétation d'un enseignant. Consultez des mentors qualifiés pour les questions difficiles.\n\nActivité : notez une observation, une question et une application possible. Aucune traduction biblique protégée n'est reproduite ici.",
+        "id": "c10709bc-fb70-52f1-ac6f-ad17d1d3b9f9",
+        "position": 2,
+        "title": "Read with care",
+        "title_fr": "Lire avec attention"
+      },
+      {
+        "body": "Service begins by listening to a community's expressed needs. Seek consent, respect dignity and work with accountable local leaders. Spiritual practices must never be used to justify coercion or abuse.\n\nReflection: plan one modest act of service that respects the choices of those involved. Completion tracks the learning activity only.",
+        "body_fr": "Le service commence par l'écoute des besoins exprimés par une communauté. Recherchez le consentement, respectez la dignité et collaborez avec des responsables locaux redevables. Les pratiques spirituelles ne doivent jamais justifier la contrainte ou les abus.\n\nRéflexion : préparez une action modeste qui respecte les choix des personnes concernées. La progression concerne uniquement l'activité pédagogique.",
+        "id": "e300a2fb-f8ea-544f-a510-ef1b3e6365ad",
+        "position": 3,
+        "title": "Serve with respect",
+        "title_fr": "Servir avec respect"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "foundations-of-faith",
+    "summary": "Explore Christian learning through context, reflection and service.",
+    "summary_fr": "Explorez la formation chrétienne par le contexte, la réflexion et le service.",
+    "title": "Foundations of faith & everyday life",
+    "title_fr": "Fondements de la foi et vie quotidienne"
+  },
+  "/courses/kingdom-of-kongo/": {
+    "category": "heritage",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 25,
+    "enrolled": false,
+    "id": "a063c26c-4bc5-5186-a087-24758960cb05",
+    "image_key": "kongo",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "The Kingdom of Kongo is the theme for this demonstration exercise. Before writing an account, define a time period and compare scholarly work, archival material and oral tradition. The exercise does not supply invented historical evidence.\n\nPractice: formulate a question about political organization, language or cultural exchange and list the kinds of evidence you would seek.",
+        "body_fr": "Le royaume du Kongo constitue le thème de cet exercice de démonstration. Avant de rédiger un récit, délimitez une période et comparez travaux universitaires, archives et traditions orales. L'exercice ne fournit aucune preuve historique inventée.\n\nExercice : formulez une question sur l'organisation politique, la langue ou les échanges culturels et indiquez les sources à rechercher.",
+        "id": "25eb05e4-2794-5b10-8af0-1a1bdb5ac7f8",
+        "position": 1,
+        "title": "Frame the research",
+        "title_fr": "Définir la recherche"
+      },
+      {
+        "body": "Document the provenance of each source and distinguish documented facts from hypotheses. Mark uncertain dates as uncertain. A historical map should name its date and source rather than implying permanent boundaries.\n\nPractice: write a short research proposal containing a question, proposed sources and a statement of limitations. Expert review is required before publishing a historical article.",
+        "body_fr": "Documentez la provenance de chaque source et distinguez les faits établis des hypothèses. Signalez les dates incertaines. Une carte historique doit indiquer sa date et sa source au lieu de suggérer des frontières permanentes.\n\nExercice : rédigez un projet comprenant une question, des sources envisagées et des limites. Un examen expert est nécessaire avant publication.",
+        "id": "55918d94-f15e-512f-a0f4-11368c949ccb",
+        "position": 2,
+        "title": "Build a transparent account",
+        "title_fr": "Construire un récit transparent"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "kingdom-of-kongo",
+    "summary": "A guided demonstration of source literacy using a clearly identified historical research theme.",
+    "summary_fr": "Une démonstration guidée de lecture critique des sources autour d'un thème historique explicite.",
+    "title": "Researching the Kingdom of Kongo",
+    "title_fr": "Étudier le royaume du Kongo"
+  },
+  "/courses/learning-how-to-learn/": {
+    "category": "academy",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 45,
+    "enrolled": false,
+    "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
+    "image_key": "learning",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "Learning begins with a useful question. Choose a topic that matters to you and write one question you want to answer. List what you already know and separate it from what you assume. This makes your study goal concrete.\n\nPractice: write a question about a subject you are studying, then explain why the answer would be useful. Save the question in your own notes. This demonstration lesson offers a learning activity, not a graded academic qualification.",
+        "body_fr": "L'apprentissage commence par une question utile. Choisissez un sujet qui vous concerne et écrivez une question à laquelle vous souhaitez répondre. Distinguez ce que vous savez de ce que vous supposez. Votre objectif devient ainsi concret.\n\nExercice : formulez une question sur un sujet que vous étudiez, puis expliquez l'utilité de la réponse. Gardez cette question dans vos notes personnelles. Cette leçon de démonstration propose une activité, pas un diplôme académique.",
+        "id": "43e63d0f-ca7c-59fa-92ad-510424b5636a",
+        "position": 1,
+        "title": "Start with a question",
+        "title_fr": "Commencer par une question"
+      },
+      {
+        "body": "Read a short passage, close it, and explain its main idea in your own words. Compare your explanation with the original and identify what you missed. Retrieval practice can reveal gaps that rereading alone may hide.\n\nPractice: choose three ideas from your notes and turn each into a question. Try answering without looking. Return to difficult questions after a break. Adjust the approach to your accessibility needs and learning context.",
+        "body_fr": "Lisez un court passage, fermez-le et expliquez son idée principale avec vos propres mots. Comparez votre explication à l'original et repérez les éléments manquants. Le rappel peut révéler des lacunes que la relecture laisse passer.\n\nExercice : transformez trois idées de vos notes en questions. Répondez sans regarder. Revenez aux questions difficiles après une pause. Adaptez cette méthode à vos besoins d'accessibilité et à votre contexte.",
+        "id": "13659186-7418-5a84-a263-7538789d39d5",
+        "position": 2,
+        "title": "Practice active recall",
+        "title_fr": "Pratiquer le rappel actif"
+      },
+      {
+        "body": "A useful study plan is realistic and revisable. Identify one idea you can explain, one that needs work, and one action for your next session. Progress is a record of participation, not a measure of your worth.\n\nPractice: schedule a short review and decide what evidence would show that you understand the topic. You can now mark this demonstration course complete. The completion certificate records participation only.",
+        "body_fr": "Un plan d'étude utile est réaliste et adaptable. Identifiez une idée que vous savez expliquer, une autre à approfondir et une action pour votre prochaine séance. Les progrès reflètent votre participation, pas votre valeur.\n\nExercice : prévoyez une courte révision et décidez comment vérifier votre compréhension. Vous pouvez maintenant terminer ce parcours de démonstration. Le certificat atteste uniquement de la participation.",
+        "id": "6af69808-3a14-5606-9c05-0d7d34c1cc66",
+        "position": 3,
+        "title": "Reflect and plan",
+        "title_fr": "Réfléchir et planifier"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "learning-how-to-learn",
+    "summary": "Build a thoughtful study practice through active recall, focused attention and reflection.",
+    "summary_fr": "Développez une méthode d'étude réfléchie grâce au rappel actif, à l'attention et à la réflexion.",
+    "title": "Learning how to learn",
+    "title_fr": "Apprendre à apprendre"
+  },
+  "/courses/reading-the-bible-with-context/": {
+    "category": "discipleship",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 25,
+    "enrolled": false,
+    "id": "bc9d7345-e936-5371-a793-d08c168b4927",
+    "image_key": "scripture",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "Notice repeated words, speakers and literary structure before deciding what a passage means. Write down what the text says separately from what you infer.\n\nPractice: use a legally available Bible translation of your choice and list three observations from a short passage.",
+        "body_fr": "Repérez les mots répétés, les personnes qui parlent et la structure littéraire avant de décider du sens d'un passage. Séparez ce que le texte dit de vos déductions.\n\nExercice : utilisez une traduction biblique légalement accessible et notez trois observations sur un court passage.",
+        "id": "2caed3cf-7690-5c1b-9599-5f71d80b5920",
+        "position": 1,
+        "title": "Observe before interpreting",
+        "title_fr": "Observer avant d'interpréter"
+      },
+      {
+        "body": "Compare interpretations respectfully and consult qualified human teachers. AI can assist with organization but does not provide divine revelation or authoritative prophecy. Protect private reflections and choose carefully what you share.\n\nPractice: formulate a question you would discuss with a trusted mentor.",
+        "body_fr": "Comparez les interprétations avec respect et consultez des enseignants humains qualifiés. L'IA peut aider à organiser les idées, mais elle ne fournit ni révélation divine ni prophétie faisant autorité. Protégez vos réflexions personnelles et choisissez ce que vous partagez.\n\nExercice : formulez une question à discuter avec un mentor de confiance.",
+        "id": "6d185ae2-1bf2-58ca-9ea2-e5b854e7bfec",
+        "position": 2,
+        "title": "Respect context and community",
+        "title_fr": "Respecter le contexte et la communauté"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "reading-the-bible-with-context",
+    "summary": "Practice observation and responsible interpretation without automated spiritual judgments.",
+    "summary_fr": "Pratiquez l'observation et l'interprétation responsable sans jugement spirituel automatisé.",
+    "title": "Reading the Bible with context",
+    "title_fr": "Lire la Bible dans son contexte"
+  },
+  "/courses/the-art-of-teaching/": {
+    "category": "academy",
+    "certificate_id": null,
+    "completed_lesson_ids": [],
+    "duration_minutes": 35,
+    "enrolled": false,
+    "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
+    "image_key": "teaching",
+    "instructor_name": "EDEN demonstration faculty · fictional",
+    "lessons": [
+      {
+        "body": "Describe what a learner should be able to do after your lesson. Prefer observable actions such as explain, compare or create. Match the scope to the time available.\n\nPractice: replace 'understand the topic' with a specific action and a simple way for the learner to demonstrate it.",
+        "body_fr": "Décrivez ce que l'apprenant pourra faire après votre cours. Préférez des actions observables comme expliquer, comparer ou créer. Adaptez l'objectif au temps disponible.\n\nExercice : remplacez « comprendre le sujet » par une action précise et une manière simple de la démontrer.",
+        "id": "0e63cd6c-3d1d-5ac1-b77b-9af12284f708",
+        "position": 1,
+        "title": "Define the learning goal",
+        "title_fr": "Définir l'objectif d'apprentissage"
+      },
+      {
+        "body": "Offer information in readable text and an alternative format where possible. Explain unfamiliar vocabulary, provide adequate contrast and avoid making speed the only path to success.\n\nPractice: identify one barrier in a lesson you teach and describe a reasonable adjustment.",
+        "body_fr": "Proposez des informations dans un texte lisible et, si possible, dans un autre format. Expliquez le vocabulaire inconnu, assurez un contraste suffisant et ne faites pas de la rapidité la seule voie vers la réussite.\n\nExercice : repérez un obstacle dans un cours et proposez une adaptation raisonnable.",
+        "id": "33fdeb58-83af-54e7-a158-0229638b3d72",
+        "position": 2,
+        "title": "Make participation accessible",
+        "title_fr": "Rendre la participation accessible"
+      },
+      {
+        "body": "Feedback should identify a strength, explain a specific gap and suggest a next step. Invite the learner to respond. Avoid comments that label a person's fixed ability.\n\nPractice: write two sentences of feedback on a fictional assignment using evidence from the work.",
+        "body_fr": "Un retour utile souligne un point fort, explique une difficulté précise et propose une prochaine étape. Invitez l'apprenant à réagir. Évitez les jugements sur ses capacités supposées immuables.\n\nExercice : rédigez deux phrases de retour sur un devoir fictif en vous appuyant sur le travail.",
+        "id": "126ef7f9-3081-5ab3-9b27-9484093ace7b",
+        "position": 3,
+        "title": "Give actionable feedback",
+        "title_fr": "Donner un retour constructif"
+      }
+    ],
+    "level": "Beginner",
+    "progress": 0,
+    "slug": "the-art-of-teaching",
+    "summary": "Design clear learning goals, inclusive activities and meaningful feedback.",
+    "summary_fr": "Concevez des objectifs clairs, des activités inclusives et des retours constructifs.",
+    "title": "The art of purposeful teaching",
+    "title_fr": "L'art d'enseigner avec intention"
+  },
+  "/heritage/": {
+    "count": 6,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "body": "Define a question, seek reliable sources, compare perspectives and document uncertainty. This sample is a research prompt, not a historical account. No archival evidence or citations are asserted. Expert editorial review is pending.",
+        "body_fr": "Définissez une question, recherchez des sources fiables, comparez les perspectives et documentez les incertitudes. Cet exemple propose une recherche, pas un récit historique. Aucune archive ni référence n'est affirmée. Une validation experte reste nécessaire.",
+        "evidence_type": "demonstration",
+        "id": "40f58aa5-5a06-5bfd-b7dc-35385120da57",
+        "period": "Research theme · ancient history",
+        "slug": "research-ancient-civilizations",
+        "source_title": "",
+        "source_url": "",
+        "summary": "Demonstration research prompt. Dates are navigation markers, not verified claims.",
+        "summary_fr": "Sujet de recherche de démonstration. Les dates sont des repères de navigation, pas des faits validés.",
+        "title": "Investigating ancient civilizations",
+        "title_fr": "Étudier les civilisations anciennes",
+        "year": -3000
+      },
+      {
+        "body": "UNESCO describes Mbanza Kongo as the political and spiritual centre of the Kingdom of Kongo. The historic town grew around sites including the royal residence and customary court. The year 1400 places this reading on the timeline. It is not a precise founding date.\n\nDemonstration reading. Editorial review pending.",
+        "body_fr": "Selon l’UNESCO, Mbanza Kongo était le centre politique et spirituel du royaume du Kongo. La ville s’est développée notamment autour de la résidence royale et du tribunal coutumier. Le repère 1400 situe la lecture dans le temps sans donner de date précise de fondation.\n\nLecture de démonstration en attente de révision.",
+        "evidence_type": "interpretation",
+        "id": "961ee60c-7404-5c88-bcdf-f6e84e85218a",
+        "period": "1400",
+        "slug": "mbanza-kongo",
+        "source_title": "UNESCO World Heritage Centre · Mbanza Kongo, property 1511",
+        "source_url": "https://whc.unesco.org/en/list/1511/",
+        "summary": "Look for the spaces that brought political and spiritual life together.",
+        "summary_fr": "Repérez les lieux qui reliaient la vie politique à la vie spirituelle.",
+        "title": "Mbanza Kongo, a royal capital",
+        "title_fr": "Mbanza Kongo, capitale royale",
+        "year": 1400
+      },
+      {
+        "body": "Define a question, seek reliable sources, compare perspectives and document uncertainty. This sample is a research prompt, not a historical account. No archival evidence or citations are asserted. Expert editorial review is pending.",
+        "body_fr": "Définissez une question, recherchez des sources fiables, comparez les perspectives et documentez les incertitudes. Cet exemple propose une recherche, pas un récit historique. Aucune archive ni référence n'est affirmée. Une validation experte reste nécessaire.",
+        "evidence_type": "demonstration",
+        "id": "78795082-688c-52a8-b563-3e978bfff07f",
+        "period": "Research theme · precolonial histories",
+        "slug": "research-kongo",
+        "source_title": "",
+        "source_url": "",
+        "summary": "Demonstration research prompt. Dates are navigation markers, not verified claims.",
+        "summary_fr": "Sujet de recherche de démonstration. Les dates sont des repères de navigation, pas des faits validés.",
+        "title": "Research theme: Kingdom of Kongo",
+        "title_fr": "Thème de recherche : royaume du Kongo",
+        "year": 1400
+      },
+      {
+        "body": "The Metropolitan Museum of Art dates the baptism of the king of Kongo as João I to 1491. The chronology also describes the work of court artists who drew on Christian imagery and local artistic traditions. A royal baptism alone cannot tell us how every community practised its faith.\n\nDemonstration reading. Editorial review pending.",
+        "body_fr": "Le Metropolitan Museum of Art situe en 1491 le baptême du roi du Kongo sous le nom de João Ier. La chronologie évoque aussi les artistes de la cour qui associaient des images chrétiennes aux traditions artistiques locales. Le baptême royal ne suffit pas à décrire la foi vécue par chaque communauté.\n\nLecture de démonstration en attente de révision.",
+        "evidence_type": "interpretation",
+        "id": "ee0952c6-5bdd-5c99-a8c6-046c6e6f97b4",
+        "period": "1491",
+        "slug": "kongo-baptism",
+        "source_title": "The Metropolitan Museum of Art · Central Africa, 1400–1600 A.D.",
+        "source_url": "https://www.metmuseum.org/ko/toah/ht/08/afc",
+        "summary": "Distinguish an event at court from the experiences of a whole population.",
+        "summary_fr": "Distinguez un événement à la cour du vécu de toute une population.",
+        "title": "Kongo and Christianity in 1491",
+        "title_fr": "Le Kongo et le christianisme en 1491",
+        "year": 1491
+      },
+      {
+        "body": "On 30 June 1960, the former Belgian Congo gained independence. The United Nations account of its Congo operation gives this date before describing the political crisis and the request for assistance in July. Read it alongside Congolese accounts to compare the questions each source addresses.\n\nDemonstration reading. Editorial review pending.",
+        "body_fr": "Le 30 juin 1960, l’ancien Congo belge a accédé à l’indépendance. Le récit de l’ONU sur son opération au Congo mentionne cette date avant de décrire la crise politique et la demande d’assistance en juillet. Comparez les questions abordées par ce récit à celles de témoignages congolais.\n\nLecture de démonstration en attente de révision.",
+        "evidence_type": "interpretation",
+        "id": "16f7c8fb-db50-5b7f-9180-e637dd1daf2f",
+        "period": "1960",
+        "slug": "congo-independence",
+        "source_title": "United Nations Peacekeeping · ONUC background",
+        "source_url": "https://peacekeeping.un.org/sites/default/files/past/onucB.htm",
+        "summary": "Read an institutional account of independence and identify its perspective.",
+        "summary_fr": "Lisez un récit institutionnel de l’indépendance et identifiez son point de vue.",
+        "title": "30 June 1960 in the Congo",
+        "title_fr": "Le 30 juin 1960 au Congo",
+        "year": 1960
+      },
+      {
+        "body": "Define a question, seek reliable sources, compare perspectives and document uncertainty. This sample is a research prompt, not a historical account. No archival evidence or citations are asserted. Expert editorial review is pending.",
+        "body_fr": "Définissez une question, recherchez des sources fiables, comparez les perspectives et documentez les incertitudes. Cet exemple propose une recherche, pas un récit historique. Aucune archive ni référence n'est affirmée. Une validation experte reste nécessaire.",
+        "evidence_type": "demonstration",
+        "id": "4a0e2ae4-38db-566b-82f0-9789e360ef3f",
+        "period": "Research theme · modern history",
+        "slug": "research-independence",
+        "source_title": "",
+        "source_url": "",
+        "summary": "Demonstration research prompt. Dates are navigation markers, not verified claims.",
+        "summary_fr": "Sujet de recherche de démonstration. Les dates sont des repères de navigation, pas des faits validés.",
+        "title": "Researching independence movements",
+        "title_fr": "Étudier les mouvements d'indépendance",
+        "year": 1960
+      }
+    ]
+  },
+  "/resources/": {
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
+        "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
+        "description": "A reusable planning worksheet for teachers.",
+        "description_fr": "Une fiche de préparation réutilisable pour enseignants.",
+        "id": "464224dc-9bc3-53bd-bd84-2517fab73cd3",
+        "kind": "lesson-plan",
+        "license": "CC BY 4.0 — original demonstration material",
+        "title": "A purposeful lesson plan",
+        "title_fr": "Une fiche de cours intentionnelle"
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
+        "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
+        "description": "An original guide to study, reflection and community service.",
+        "description_fr": "Un guide original d'étude, de réflexion et de service.",
+        "id": "9e3a0be6-f735-585a-af22-0cfaf9088a75",
+        "kind": "reading",
+        "license": "CC BY 4.0 — original demonstration material",
+        "title": "A week of reflective learning",
+        "title_fr": "Une semaine d'apprentissage réfléchi"
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
+        "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",
+        "description": "Record evidence and uncertainty without fabricated citations.",
+        "description_fr": "Consignez les preuves et les incertitudes sans inventer de références.",
+        "id": "5d13a72b-b148-5725-a949-a0908469d9d7",
+        "kind": "worksheet",
+        "license": "CC BY 4.0 — original demonstration material",
+        "title": "Historical source log",
+        "title_fr": "Registre de sources historiques"
+      }
+    ]
+  },
+  "/teachers/": {
+    "can_review": false,
+    "can_write": false,
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
+        "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
+        "description": "A reusable planning worksheet for teachers.",
+        "description_fr": "Une fiche de préparation réutilisable pour enseignants.",
+        "id": "464224dc-9bc3-53bd-bd84-2517fab73cd3",
+        "kind": "lesson-plan",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "A purposeful lesson plan",
+        "title_fr": "Une fiche de cours intentionnelle",
+        "votes": 0
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
+        "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
+        "description": "An original guide to study, reflection and community service.",
+        "description_fr": "Un guide original d'étude, de réflexion et de service.",
+        "id": "9e3a0be6-f735-585a-af22-0cfaf9088a75",
+        "kind": "reading",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "A week of reflective learning",
+        "title_fr": "Une semaine d'apprentissage réfléchi",
+        "votes": 0
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
+        "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",
+        "description": "Record evidence and uncertainty without fabricated citations.",
+        "description_fr": "Consignez les preuves et les incertitudes sans inventer de références.",
+        "id": "5d13a72b-b148-5725-a949-a0908469d9d7",
+        "kind": "worksheet",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "Historical source log",
+        "title_fr": "Registre de sources historiques",
+        "votes": 0
+      }
+    ]
+  },
+  "/teachers/?view=published&page=1": {
+    "can_review": false,
+    "can_write": false,
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
+        "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
+        "description": "A reusable planning worksheet for teachers.",
+        "description_fr": "Une fiche de préparation réutilisable pour enseignants.",
+        "id": "464224dc-9bc3-53bd-bd84-2517fab73cd3",
+        "kind": "lesson-plan",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "A purposeful lesson plan",
+        "title_fr": "Une fiche de cours intentionnelle",
+        "votes": 0
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
+        "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
+        "description": "An original guide to study, reflection and community service.",
+        "description_fr": "Un guide original d'étude, de réflexion et de service.",
+        "id": "9e3a0be6-f735-585a-af22-0cfaf9088a75",
+        "kind": "reading",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "A week of reflective learning",
+        "title_fr": "Une semaine d'apprentissage réfléchi",
+        "votes": 0
+      },
+      {
+        "author": "EDEN demonstration editorial team · fictional",
+        "average": null,
+        "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
+        "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",
+        "description": "Record evidence and uncertainty without fabricated citations.",
+        "description_fr": "Consignez les preuves et les incertitudes sans inventer de références.",
+        "id": "5d13a72b-b148-5725-a949-a0908469d9d7",
+        "kind": "worksheet",
+        "license": "CC BY 4.0 — original demonstration material",
+        "mine": false,
+        "my_score": null,
+        "title": "Historical source log",
+        "title_fr": "Registre de sources historiques",
+        "votes": 0
+      }
+    ]
+  }
+}

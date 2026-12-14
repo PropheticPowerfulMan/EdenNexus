@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { randomBytes, createHash } from 'node:crypto';
 import path from 'node:path';
 
-const captures = path.resolve('docs/screenshots');
+const captures = path.resolve(process.env.EDEN_CAPTURE_DIR || 'docs/screenshots');
 const password = randomBytes(20).toString('hex') + 'Aa!';
 
 async function capture(page: Page, name: string) {
@@ -43,25 +43,45 @@ async function capture(page: Page, name: string) {
   await fs.writeFile(log, updated.map((row) => JSON.stringify(row)).join('\n') + '\n');
 }
 
+async function submitAuth(page: Page, action: 'register' | 'login') {
+  const dialog = page.getByRole('dialog');
+  const label = action === 'register' ? 'Create account' : 'Sign in';
+  const submit = dialog.locator('form').getByRole('button', { name: label, exact: true });
+  // Report the failing stage and status without logging credentials, bodies or cookies.
+  const [response] = await Promise.all([
+    page.waitForResponse((reply) => {
+      const path = new URL(reply.url()).pathname;
+      if (path === '/api/v1/auth/csrf/') return !reply.ok();
+      return path === `/api/v1/auth/${action}/` && reply.request().method() === 'POST';
+    }),
+    submit.click(),
+  ]);
+  expect(response.status(), new URL(response.url()).pathname).toBe(action === 'register' ? 201 : 200);
+  await expect(dialog).not.toBeVisible();
+}
+
 async function register(page: Page, screenshot = true) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Create account', exact: true }).click();
+  const name = dialog.getByLabel('Full name', { exact: true });
+  await expect(name).toBeEditable();
   if (screenshot) await capture(page, 'account-dialog');
-  await page.getByLabel('Full name', { exact: true }).fill('Demonstration Learner');
-  const email = `learner-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`;
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Create account', exact: true }).last().click();
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  const email = `learner-${randomBytes(10).toString('hex')}@example.test`;
+  await name.fill('Demonstration Learner');
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await dialog.getByLabel('Password', { exact: true }).fill(password);
+  await expect(name).toHaveValue('Demonstration Learner');
+  await submitAuth(page, 'register');
   return email;
 }
 
 async function signIn(page: Page, email: string) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await dialog.getByLabel('Password', { exact: true }).fill(password);
+  await submitAuth(page, 'login');
 }
 
 test('English learner journey: register, enroll, complete, and verify a certificate', async ({
@@ -305,19 +325,79 @@ test('mobile navigation and keyboard entry remain usable', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'A purposeful lesson plan' })).toBeVisible();
 });
 
+test('the sign-in dialog offers installation and both editions of the user manual', async ({
+  page,
+  request,
+}) => {
+  // A real system install would escape browser isolation. Replace only the
+  // browser's one-shot prompt and verify that the app handles its dismissal.
+  await page.addInitScript(() => {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      if (event.isTrusted) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  const deferred = await page.evaluate(() => {
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => ({ outcome: 'dismissed' }),
+    });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(deferred).toBe(true);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const install = dialog.getByRole('button', { name: 'Install EDEN NEXUS', exact: true });
+  await install.click();
+  await expect(dialog.getByRole('status')).toContainText('Installation dismissed.');
+  await expect(install).toHaveAttribute('aria-expanded', 'true');
+  await install.click();
+  await expect(install).toHaveAttribute('aria-expanded', 'false');
+  await expect(dialog.getByLabel('Email', { exact: true })).toBeEditable();
+  const manual = dialog.getByRole('link', { name: 'User manual', exact: true });
+  await expect(manual).toHaveAttribute('href', /^\/manual\/?$/);
+  await manual.click();
+  await expect(page).toHaveURL(/\/manual\/?$/);
+  await expect(dialog).not.toBeVisible();
+  const downloads = page.getByRole('link', { name: /Download PDF/ });
+  await expect(downloads).toHaveCount(2);
+  const editions = await downloads.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(editions.sort()).toEqual(['/manual/eden-nexus-en.pdf', '/manual/eden-nexus-fr.pdf']);
+  for (const href of editions) {
+    const file = await request.get(href!);
+    expect(file.ok()).toBeTruthy();
+    expect(file.headers()['content-type']).toContain('application/pdf');
+    expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
+  const readers = page.getByRole('button', { name: /Read online/ });
+  await expect(readers).toHaveCount(2);
+  await readers.first().click();
+  await expect(page.getByRole('region', { name: 'Online reader' }).locator('img[src*="/manual/en/1.webp"]')).toBeVisible();
+});
+
 test('PWA manifest and service-worker privacy boundary', async ({ page, request }) => {
   await page.goto('/');
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(manifestHref).toBeTruthy();
-  const manifestResponse = await request.get(manifestHref!);
+  const manifestResponse = await request.get(new URL(manifestHref!, page.url()).href);
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
   expect(manifest.name).toContain('EDEN');
   expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
     expect.arrayContaining(['192x192', '512x512']),
   );
+  const manifestURL = manifestResponse.url();
+  const root = new URL('/', page.url());
+  expect(new URL(manifest.start_url, manifestURL).href).toBe(root.href);
+  expect(new URL(manifest.scope, manifestURL).href).toBe(root.href);
   for (const icon of manifest.icons) {
-    const response = await request.get(icon.src);
+    const iconURL = new URL(icon.src, manifestURL);
+    expect(iconURL.origin).toBe(root.origin);
+    const response = await request.get(iconURL.href);
     expect(response.ok()).toBeTruthy();
     expect(response.headers()['content-type']).toContain('image/');
   }

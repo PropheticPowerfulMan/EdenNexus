@@ -1,4 +1,5 @@
 "use client";
+import { publicPath } from "@/lib/base-path";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkCheck, Headphones, Download, Trash2 } from "lucide-react";
 import episodes from "@/lib/episodes.json";
@@ -56,12 +57,14 @@ export function Player({
   const [positions] = useState(() => new Map<string, number>());
   const audio = useRef<HTMLAudioElement>(null);
   const current = episodes[index],
-    src = "/listen/" + current.slug + "-" + locale + ".wav",
+    src = publicPath("/listen/") + current.slug + "-" + locale + ".wav",
     title = current[locale][0];
   useEffect(() => {
     let active = true;
     Promise.all(
-      episodes.map((e) => copy("/listen/" + e.slug + "-" + locale + ".wav")),
+      episodes.map((e) =>
+        copy(publicPath("/listen/") + e.slug + "-" + locale + ".wav"),
+      ),
     )
       .then((rows) => {
         if (active) setSaved(rows.flatMap((row) => (row ? [row.src] : [])));
@@ -152,9 +155,11 @@ export function Player({
         <div className="audio-cover">
           <img
             src={
-              ["/art-research.svg", "/art-heritage.svg", "/art-faith.svg"][
-                index
-              ]
+              [
+                publicPath("/art-research.svg"),
+                publicPath("/art-heritage.svg"),
+                publicPath("/art-faith.svg"),
+              ][index]
             }
             alt=""
           />
@@ -229,7 +234,7 @@ export function Player({
           )}
         </p>
         {!!saved.length && (
-          <a className="text-link" href="/offline.html">
+          <a className="text-link" href={publicPath("/offline.html")}>
             <BookmarkCheck size={16} />
             {tr("Open saved audio", "Ouvrir les fichiers enregistrés")}
           </a>

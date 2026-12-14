@@ -3914,3 +3914,57 @@ body {
     width: 100%;
   }
 }
+
+.login-tools {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.login-tools > a,
+.public-edition,
+.public-edition button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.login-tools > a {
+  justify-content: center;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.login-tools > a:hover {
+  background: var(--soft);
+}
+.public-edition {
+  padding: 11px 16px;
+  margin-bottom: 22px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.public-edition button {
+  font-weight: 600;
+  text-decoration: underline;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .public-edition {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .public-edition > span {
+    flex: 1;
+  }
+  .public-edition button {
+    margin-left: 25px;
+  }
+}

@@ -1,4 +1,6 @@
 "use client";
+import { InstallApp, useInstallPrompt } from "./install-app";
+import { publicPath, isPages } from "@/lib/base-path";
 import { QRCodeSVG } from "qrcode.react";
 import { Headphones, School, CreditCard } from "lucide-react";
 import Link from "next/link";
@@ -67,6 +69,7 @@ import {
   type HeritageArticle,
 } from "@/lib/api";
 import dynamic from "next/dynamic";
+const ManualPage = dynamic(() => import("./manual").then((m) => m.ManualPage));
 const TeachersPage = dynamic(
   () => import("./teachers").then((m) => m.TeachersPage),
   {
@@ -171,7 +174,8 @@ export function EdenApp() {
   );
 }
 function Workspace() {
-  const pathname = usePathname(),
+  useInstallPrompt();
+  const pathname = usePathname().replace(/\/$/, "") || "/",
     router = useRouter(),
     qc = useQueryClient();
   const [locale, setLocale] = useState<Locale>("en"),
@@ -185,6 +189,7 @@ function Workspace() {
   const tr: Tr = (en, fr) => (locale === "fr" ? fr : en);
   const me = useQuery({
     queryKey: ["me"],
+    enabled: !isPages,
     queryFn: () => api<User>("/auth/me/"),
     retry: false,
   });
@@ -198,7 +203,7 @@ function Workspace() {
     window.addEventListener("online", on);
     window.addEventListener("offline", on);
     if ("serviceWorker" in navigator)
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register(publicPath("/sw.js")).catch(() => {});
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", on);
@@ -279,7 +284,16 @@ function Workspace() {
       icon: CreditCard,
       label: tr("Plans & billing", "Abonnements"),
     },
-  ];
+    {
+      href: "/manual",
+      icon: BookOpen,
+      label: tr("User manual", "Manuel d’utilisation"),
+    },
+  ].filter(
+    (item) =>
+      !isPages ||
+      !["/learn", "/campus", "/assistants", "/billing"].includes(item.href),
+  );
   const coursePath = pathname.startsWith("/courses/"),
     certificatePath = pathname.startsWith("/certificates/");
   const pageLabel = coursePath
@@ -309,7 +323,7 @@ function Workspace() {
       )}
       <aside className={mobile ? "sidebar is-open" : "sidebar"}>
         <Link href="/" className="brand" aria-label="EDEN NEXUS">
-          <img src="/logo.svg" alt="" width="44" height="48" />
+          <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
           <span>
             EDEN NEXUS
             <small>
@@ -350,15 +364,19 @@ function Workspace() {
           {tr("YOUR INNER SPACE", "VOTRE ESPACE INTÉRIEUR")}
         </span>
         <nav aria-label={tr("Personal navigation", "Navigation personnelle")}>
-          <Link
-            href="/journal"
-            className={pathname === "/journal" ? "nav-link active" : "nav-link"}
-            aria-current={pathname === "/journal" ? "page" : undefined}
-          >
-            <Feather size={20} />
-            <span>{tr("Private journal", "Journal privé")}</span>
-            <LockKeyhole size={13} />
-          </Link>
+          {!isPages && (
+            <Link
+              href="/journal"
+              className={
+                pathname === "/journal" ? "nav-link active" : "nav-link"
+              }
+              aria-current={pathname === "/journal" ? "page" : undefined}
+            >
+              <Feather size={20} />
+              <span>{tr("Private journal", "Journal privé")}</span>
+              <LockKeyhole size={13} />
+            </Link>
+          )}
           <Link
             href="/about"
             className={pathname === "/about" ? "nav-link active" : "nav-link"}
@@ -508,6 +526,21 @@ function Workspace() {
           </div>
         )}
         <main id="main-content" className="main-content">
+          {pathname === "/manual" && <ManualPage locale={locale} />}
+          {isPages && pathname !== "/manual" && (
+            <div className="public-edition">
+              <BookOpen size={16} />
+              <span>
+                {tr(
+                  "Public edition · Browse lessons and audio without an account.",
+                  "Édition publique · Cours et enregistrements en accès libre.",
+                )}
+              </span>
+              <button onClick={() => setAuthOpen(true)}>
+                {tr("Install app", "Installer l’application")}
+              </button>
+            </div>
+          )}
           {pathname === "/" && <Discover {...{ locale, tr, search, user }} />}
           {pathname === "/learn" && (
             <LearningPage
@@ -554,7 +587,7 @@ function Workspace() {
               onAuth={() => setAuthOpen(true)}
             />
           )}
-          {pathname === "/teachers" && (
+          {!isPages && pathname === "/teachers" && (
             <div className="studio-link">
               <Link className="button button-outline" href="/studio">
                 {tr("Instructor studio", "Studio enseignant")}{" "}
@@ -584,7 +617,8 @@ function Workspace() {
           {pathname === "/about" && (
             <AboutPage tr={tr} onAuth={() => setAuthOpen(true)} />
           )}
-          {certificatePath && (
+          {certificatePath && isPages && <section className="page-title"><h1>{tr("Certificate verification","Vérification du certificat")}</h1><p>{tr("The public prototype issues no certificates. Read the manual to learn how verification works on a connected campus.","Le prototype public ne délivre aucun certificat. Le manuel explique la vérification sur un campus connecté.")}</p><Link href="/manual" className="button button-outline"><BookOpen size={16}/>{tr("User manual","Manuel d’utilisation")}</Link></section>}
+          {certificatePath && !isPages && (
             <CertificatePage id={pathname.split("/")[2]} {...{ locale, tr }} />
           )}
         </main>
@@ -717,7 +751,7 @@ function CourseCard({
         tabIndex={-1}
         aria-hidden="true"
       >
-        <img src={"/art-" + tone + ".svg"} alt="" />
+        <img src={publicPath("/art-" + tone + ".svg")} alt="" />
         <span className="course-label">
           {tone === "heritage"
             ? tr("AFRICAN HERITAGE", "PATRIMOINE AFRICAIN")
@@ -874,7 +908,7 @@ function Discover({
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <img src="/hero-garden.svg" alt="" />
+          <img src={publicPath("/hero-garden.svg")} alt="" />
         </div>
       </motion.section>
       <div className="pillar-grid">
@@ -1002,8 +1036,10 @@ function Discover({
               )}
             </p>
             <Button asChild variant="outline">
-              <Link href="/journal">
-                {tr("Open your journal", "Ouvrir votre journal")}
+              <Link href={isPages ? "/manual" : "/journal"}>
+                {isPages
+                  ? tr("Read the manual", "Consulter le manuel")
+                  : tr("Open your journal", "Ouvrir votre journal")}
                 <Feather size={14} />
               </Link>
             </Button>
@@ -1040,7 +1076,7 @@ function Discover({
       </div>
       <section className="mission-strip">
         <div className="mission-symbol">
-          <img src="/logo.svg" alt="" width="44" height="48" />
+          <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
         </div>
         <div>
           <span className="eyebrow">
@@ -1136,79 +1172,102 @@ function AuthDialog({
       open={open}
       onOpenChange={(v) => !v && onClose()}
       title={
-        create
-          ? tr("Begin your Eden journey", "Commencez votre parcours Eden")
+        isPages
+          ? tr("EDEN NEXUS · Public edition", "EDEN NEXUS · Édition publique")
+          : create
+            ? tr("Begin your Eden journey", "Commencez votre parcours Eden")
+            : tr(
+                "Welcome to your next chapter",
+                "Bienvenue dans votre prochain chapitre",
+              )
+      }
+      description={
+        isPages
+          ? tr(
+              "Explore the public library, install the app or open the manual. Sign-in and saved progress require a connected server and are unavailable on GitHub Pages.",
+              "Consultez la bibliothèque, installez l’application ou ouvrez le manuel. La connexion et la sauvegarde des progrès nécessitent un serveur et sont indisponibles sur GitHub Pages.",
+            )
           : tr(
-              "Welcome to your next chapter",
-              "Bienvenue dans votre prochain chapitre",
+              "A secure space for learning, faith, and discovery.",
+              "Un espace sécurisé pour apprendre, croire et découvrir.",
             )
       }
-      description={tr(
-        "A secure space for learning, faith, and discovery.",
-        "Un espace sécurisé pour apprendre, croire et découvrir.",
-      )}
     >
-      <form className="auth-form" onSubmit={handleSubmit(submit)}>
-        {create && (
-          <label>
-            {tr("Full name", "Nom complet")}
-            <input autoComplete="name" {...field("display_name")} />
-          </label>
-        )}
-        <label>
-          {tr("Email", "E-mail")}
-          <input type="email" autoComplete="email" {...field("email")} />
-          {errors.email && <small role="alert">{errors.email.message}</small>}
-        </label>
-        <label>
-          {tr("Password", "Mot de passe")}
-          <input
-            type="password"
-            autoComplete={create ? "new-password" : "current-password"}
-            {...field("password")}
-          />
-          {errors.password && (
-            <small role="alert">{errors.password.message}</small>
-          )}
-        </label>
-        {create && (
-          <p className="form-help">
-            {tr(
-              "Use 12+ characters. This development edition is for adults 18 and over. Use fictional data only.",
-              "Utilisez au moins 12 caractères. Cette édition est réservée aux adultes de 18 ans et plus. Utilisez uniquement des données fictives.",
+      {!isPages && (
+        <>
+          <form className="auth-form" onSubmit={handleSubmit(submit)}>
+            {create && (
+              <label>
+                {tr("Full name", "Nom complet")}
+                <input autoComplete="name" {...field("display_name")} />
+              </label>
             )}
+            <label>
+              {tr("Email", "E-mail")}
+              <input type="email" autoComplete="email" {...field("email")} />
+              {errors.email && (
+                <small role="alert">{errors.email.message}</small>
+              )}
+            </label>
+            <label>
+              {tr("Password", "Mot de passe")}
+              <input
+                type="password"
+                autoComplete={create ? "new-password" : "current-password"}
+                {...field("password")}
+              />
+              {errors.password && (
+                <small role="alert">{errors.password.message}</small>
+              )}
+            </label>
+            {create && (
+              <p className="form-help">
+                {tr(
+                  "Use 12+ characters. This development edition is for adults 18 and over. Use fictional data only.",
+                  "Utilisez au moins 12 caractères. Cette édition est réservée aux adultes de 18 ans et plus. Utilisez uniquement des données fictives.",
+                )}
+              </p>
+            )}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting
+                ? tr("Please wait…", "Veuillez patienter…")
+                : create
+                  ? tr("Create account", "Créer un compte")
+                  : tr("Sign in", "Se connecter")}
+              <ArrowRight size={16} />
+            </Button>
+          </form>
+          <p className="auth-switch">
+            {create
+              ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
+              : tr("New to Eden Nexus?", "Nouveau sur Eden Nexus ?")}{" "}
+            <button onClick={() => setCreate(!create)}>
+              {create
+                ? tr("Sign in", "Se connecter")
+                : tr("Create account", "Créer un compte")}
+            </button>
           </p>
-        )}
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? tr("Please wait…", "Veuillez patienter…")
-            : create
-              ? tr("Create account", "Créer un compte")
-              : tr("Sign in", "Se connecter")}
-          <ArrowRight size={16} />
-        </Button>
-      </form>
-      <p className="auth-switch">
-        {create
-          ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
-          : tr("New to Eden Nexus?", "Nouveau sur Eden Nexus ?")}{" "}
-        <button onClick={() => setCreate(!create)}>
-          {create
-            ? tr("Sign in", "Se connecter")
-            : tr("Create account", "Créer un compte")}
-        </button>
-      </p>
-      <div className="secure-note">
-        <ShieldCheck size={14} />
-        {tr(
-          "Protected sessions. Private by design.",
-          "Sessions protégées. Confidentialité dès la conception.",
-        )}
+          <div className="secure-note">
+            <ShieldCheck size={14} />
+            {tr(
+              "Protected sessions. Private by design.",
+              "Sessions protégées. Confidentialité dès la conception.",
+            )}
+          </div>
+        </>
+      )}
+      <div className="login-tools">
+        <InstallApp locale={locale} />
+        <Link href="/manual" onClick={onClose}>
+          <BookOpen size={17} />
+          {tr("User manual", "Manuel d’utilisation")}
+          <ArrowUpRight size={15} />
+        </Link>
       </div>
     </Dialog>
   );
@@ -1376,7 +1435,10 @@ function LearningPage({
         {learning.data?.enrollments.map((e) => (
           <article className="learning-card" key={e.course.id}>
             <div className={"learning-art " + courseTone(e.course)}>
-              <img alt="" src={"/art-" + courseTone(e.course) + ".svg"} />
+              <img
+                alt=""
+                src={publicPath("/art-" + courseTone(e.course) + ".svg")}
+              />
             </div>
             <div>
               <span className="eyebrow">EDEN ACADEMY</span>
@@ -1492,36 +1554,40 @@ function CoursePage({
             </span>
           </div>
         </div>
-        <img src={"/art-" + courseTone(c) + ".svg"} alt="" />
+        <img src={publicPath("/art-" + courseTone(c) + ".svg")} alt="" />
       </section>
       {!c.enrolled ? (
-        <div className="enrollment-banner">
-          <div>
-            <h2>
-              {tr(
-                "Make this your next chapter",
-                "Faites-en votre prochain chapitre",
-              )}
-            </h2>
-            <p>
-              {tr(
-                "Free access. Learn at your pace. Receive a verifiable completion certificate.",
-                "Accès gratuit. Apprenez à votre rythme. Recevez un certificat vérifiable.",
-              )}
-            </p>
+        !isPages && (
+          <div className="enrollment-banner">
+            <div>
+              <h2>
+                {tr(
+                  "Make this your next chapter",
+                  "Faites-en votre prochain chapitre",
+                )}
+              </h2>
+              <p>
+                {tr(
+                  "Free access. Learn at your pace. Receive a verifiable completion certificate.",
+                  "Accès gratuit. Apprenez à votre rythme. Recevez un certificat vérifiable.",
+                )}
+              </p>
+            </div>
+            <Button
+              disabled={mutation.isPending}
+              onClick={() =>
+                user
+                  ? mutation.mutate("/courses/" + slug + "/enroll/")
+                  : onAuth()
+              }
+            >
+              {mutation.isPending
+                ? tr("Enrolling…", "Inscription…")
+                : tr("Enroll for free", "S’inscrire gratuitement")}
+              <ArrowRight size={17} />
+            </Button>
           </div>
-          <Button
-            disabled={mutation.isPending}
-            onClick={() =>
-              user ? mutation.mutate("/courses/" + slug + "/enroll/") : onAuth()
-            }
-          >
-            {mutation.isPending
-              ? tr("Enrolling…", "Inscription…")
-              : tr("Enroll for free", "S’inscrire gratuitement")}
-            <ArrowRight size={17} />
-          </Button>
-        </div>
+        )
       ) : (
         <div className="enrollment-progress">
           <span>
@@ -1577,8 +1643,12 @@ function CoursePage({
           <p>
             <ShieldCheck size={16} />
             {tr(
-              "Your progress is saved securely to your account.",
-              "Votre progression est enregistrée de manière sécurisée.",
+              isPages
+                ? "The lessons are open for reading."
+                : "Your progress is saved securely to your account.",
+              isPages
+                ? "Les leçons sont en accès libre."
+                : "Votre progression est enregistrée de manière sécurisée.",
             )}
           </p>
         </nav>
@@ -1637,8 +1707,12 @@ function CoursePage({
                 <p className="lesson-preview">
                   <BookOpen size={16} />
                   {tr(
-                    "Free reading. Enroll to save your progress and earn a completion certificate.",
-                    "Lecture libre. Inscrivez-vous pour enregistrer votre progression et obtenir un certificat.",
+                    isPages
+                      ? "Open lesson. Progress is not recorded in the public edition."
+                      : "Free reading. Enroll to save your progress and earn a completion certificate.",
+                    isPages
+                      ? "Lecture libre. Cette édition publique ne conserve pas votre progression."
+                      : "Lecture libre. Inscrivez-vous pour enregistrer votre progression et obtenir un certificat.",
                   )}
                 </p>
               )}
@@ -1833,7 +1907,7 @@ function HeritagePage({
             )}
           </p>
         </div>
-        <img src="/art-heritage.svg" alt="" />
+        <img src={publicPath("/art-heritage.svg")} alt="" />
       </section>
       <SectionHeading
         title={tr("Start with a story", "Commencez par une histoire")}
@@ -2164,7 +2238,7 @@ function CertificatePage({
         )}
       />
       <section className="certificate">
-        <img src="/logo.svg" alt="" width={60} height={65} />
+        <img src={publicPath("/logo.svg")} alt="" width={60} height={65} />
         <span className="certificate-brand">EDEN NEXUS</span>
         <span className="eyebrow">
           {tr("CERTIFICATE OF COMPLETION", "CERTIFICAT DE RÉUSSITE")}
@@ -2192,7 +2266,7 @@ function CertificatePage({
         <QRCodeSVG
           marginSize={3}
           size={124}
-          value={window.location.origin + "/certificates/" + id}
+          value={window.location.origin + publicPath("/certificates/" + id)}
           title={tr("Scan to verify", "Scanner pour vérifier")}
           className="verify-qr"
         />
@@ -2238,7 +2312,7 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
         )}
       />
       <section className="about-vision">
-        <img src="/logo.svg" alt="" width={72} height={78} />
+        <img src={publicPath("/logo.svg")} alt="" width={72} height={78} />
         <blockquote>
           {tr(
             "An interconnected world where education, Christian discipleship, and African heritage help people shape a meaningful future.",
@@ -2375,7 +2449,9 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
               )}
             </p>
             <Button onClick={onAuth}>
-              {tr("Create your free account", "Créer votre compte gratuit")}
+              {isPages
+                ? tr("Get the app", "Obtenir l’application")
+                : tr("Create your free account", "Créer votre compte gratuit")}
               <ArrowRight size={16} />
             </Button>
           </div>

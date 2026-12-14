@@ -5,6 +5,12 @@ Founder and Concept Designer: **LOKALA LOMBOTO Jonathan**
 
 An education, discipleship and African heritage ecosystem built as a Next.js/Django modular monolith. Core values: Knowledge, Faith, Heritage, Excellence, Community and Impact.
 
+## Public prototype
+
+[Open EDEN NEXUS](https://propheticpowerfulman.github.io/EdenNexus/) · [Read online](https://propheticpowerfulman.github.io/EdenNexus/manual/) · [English PDF](apps/web/public/manual/eden-nexus-en.pdf) · [Manuel en français](apps/web/public/manual/eden-nexus-fr.pdf)
+
+Use the install control in the sign-in dialog or the manual page. The reader has 18 pages per edition, chapter selection, language switching, text mode, keyboard navigation and zoom. GitHub Pages delivers the anonymous catalogue, audio and guides. The connected application needs Django for accounts, private data and progress. See [deployment and verification](docs/operations/github-pages.md).
+
 ## Current milestone
 
 This is a bilingual development build for local use with fictional adult accounts. It uses a Django modular monolith and a Next.js App Router client. The PostgreSQL deployment and external integrations have not been qualified for production.

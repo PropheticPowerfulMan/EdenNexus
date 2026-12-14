@@ -1,0 +1,52 @@
+.install {
+  margin-top: 1rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.action,
+.success {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.7rem;
+  border-radius: 0.55rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: inherit;
+  background: var(--soft);
+}
+.action {
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--text) 48%, transparent);
+}
+.action:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.action:hover,
+.action[aria-expanded="true"] {
+  border-color: var(--text);
+}
+.action[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.action:disabled {
+  cursor: progress;
+}
+.install svg {
+  flex: none;
+  vertical-align: text-bottom;
+}
+.install p {
+  color: var(--text);
+  border-inline-start: 2px solid var(--gold);
+  margin: 0.8rem 0 0;
+  padding: 0.1rem 0.8rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}

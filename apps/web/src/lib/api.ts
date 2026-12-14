@@ -1,3 +1,4 @@
+import { isPages, publicPath } from "./base-path";
 export type Locale = "en" | "fr";
 export type User = {
   id: string;
@@ -79,6 +80,24 @@ export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  if (isPages) {
+    // No sessions, private records or writes on the public static origin.
+    if ((options.method || "GET") !== "GET")
+      throw new ApiError(405, "Public edition / Édition publique");
+    const response = await fetch(publicPath("/catalog.json"), {
+      credentials: "omit",
+      signal: options.signal,
+    });
+    if (!response.ok)
+      throw new ApiError(
+        response.status,
+        "Catalogue unavailable / Catalogue indisponible",
+      );
+    const catalog: Record<string, T> = await response.json();
+    if (!Object.hasOwn(catalog, path))
+      throw new ApiError(404, "Public edition / Édition publique");
+    return catalog[path];
+  }
   let csrf = "";
   if (options.method && !["GET", "HEAD", "OPTIONS"].includes(options.method)) {
     const res = await fetch("/api/v1/auth/csrf/", {

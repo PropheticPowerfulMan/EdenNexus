@@ -19,6 +19,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
       API_INTERNAL_URL: http://127.0.0.1:8000
       E2E_BASE_URL: http://127.0.0.1:3000
+      EDEN_CAPTURE_DIR: test-results/browser-captures
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -52,13 +53,26 @@ jobs:
           curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$API_INTERNAL_URL/api/v1/health/"
           curl --fail --retry 15 --retry-delay 2 --retry-connrefused "$E2E_BASE_URL/" -o /dev/null
           curl --fail "$E2E_BASE_URL/api/v1/courses/" -o /dev/null
-          npm run test:e2e
+          if ! npm run test:e2e; then
+            # Failure traces and raw server logs can contain cookies or form data.
+            # Print only status codes for this fixed set of authentication routes.
+            python - <<'PY'
+          import re
+          from pathlib import Path
+
+          log = Path("api-e2e.log").read_text(errors="replace")
+          pattern = r"(GET|POST) /api/v1/auth/(register|login|csrf)/ HTTP/[\d.]+[^\d\n]{1,5}(\d{3})\b"
+          for method, action, status in re.findall(pattern, log):
+              print(f"{method} auth/{action} returned {status}")
+          PY
+            exit 1
+          fi
       - name: Attach browser captures from disposable test accounts
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: browser-captures
           path: |
-            docs/screenshots/*.png
-            docs/screenshots/capture-log.jsonl
+            test-results/browser-captures/*.png
+            test-results/browser-captures/capture-log.jsonl
           retention-days: 7

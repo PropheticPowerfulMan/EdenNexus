@@ -118,6 +118,14 @@ try {
     ]),
   );
   assert.equal(scope, base);
+  const release = await context.request.get(base + "app-version.json", {
+    maxRedirects: 0,
+  });
+  assert.equal(release.status(), 200);
+  const version = await release.json();
+  assert.equal(version.app, "eden-nexus");
+  assert.equal(version.scope, prefix);
+  assert.match(version.version, /^[a-f0-9]{64}$/);
   async function checkThumb(selector, expected) {
     const palette = await page
       .locator(selector)
@@ -129,7 +137,8 @@ try {
         return {
           grip: style.getPropertyValue("--scroll-grip").trim(),
           hover: style.getPropertyValue("--scroll-hover").trim(),
-          thumb: getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor,
+          thumb: getComputedStyle(el, "::-webkit-scrollbar-thumb")
+            .backgroundColor,
         };
       });
     if (!palette) return;
@@ -139,7 +148,10 @@ try {
     assert.equal(palette.grip, light ? "#39705b" : "#c9a45c");
     assert.equal(palette.hover, light ? "#123d30" : "#e4c586");
     const hover = light ? "rgb(18, 61, 48)" : "rgb(228, 197, 134)";
-    assert.ok([expected, hover].includes(palette.thumb), JSON.stringify(palette));
+    assert.ok(
+      [expected, hover].includes(palette.thumb),
+      JSON.stringify(palette),
+    );
   }
   await checkThumb("html", "rgb(57, 112, 91)");
   await checkThumb("#eden-sidebar", "rgb(201, 164, 92)");
@@ -273,6 +285,28 @@ try {
     "src",
     /EdenNexus\/listen\/.*-fr\.wav$/,
   );
+  // Simulate one changed manifest only in this browser. Load all other
+  // resources, including the registered worker and the refreshed page, normally.
+  const changed = version.version === "a".repeat(64) ? "b".repeat(64) : "a".repeat(64);
+  const manifestPath = (url) => url.pathname === prefix + "app-version.json";
+  await page.route(manifestPath, (route) =>
+    route.fulfill({ json: { ...version, version: changed } }),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  const mandatory = page.getByRole("dialog", { name: "Mise à jour obligatoire" });
+  await wait(mandatory).toBeVisible();
+  await page.keyboard.press("Escape");
+  await wait(mandatory).toBeVisible();
+  await capture("update-fr-mobile");
+  await page.unroute(manifestPath);
+  await Promise.all([
+    page.waitForEvent("domcontentloaded"),
+    mandatory.getByRole("button", { name: "Mettre à jour", exact: true }).click(),
+  ]);
+  await wait(page.locator("audio")).toHaveAttribute("src", /-fr\.wav$/);
+  await wait(page).toHaveURL(base + "listen/");
+  await wait(mandatory).toBeHidden();
+  console.log("Mandatory update and return to the current page OK");
   // Disable the HTTP cache and simulate a failed network fetch in the worker too.
   // Chromium can otherwise serve the manual while the page reports being offline.
   const coldURL = base + "manual/index.html?offline-check=" + Date.now();

@@ -1,7 +1,7 @@
 // This worker serves public files only. Explicit audio downloads live in IndexedDB.
 const scope = new URL(self.registration.scope);
 const cachePrefix = "eden-public:" + scope.pathname + ":";
-const cacheName = cachePrefix + "v4";
+const cacheName = cachePrefix + "v5";
 const offline = new URL("offline.html", scope).href;
 const shell = [
   "offline.html",
@@ -27,9 +27,18 @@ self.addEventListener("install", (event) => {
             }),
         ),
       );
-      await self.skipWaiting();
+      // The installed app requests activation after its update dialog is accepted.
+      if (!self.registration.active) await self.skipWaiting();
     })(),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (
+    event.data?.type === "EDEN_ACTIVATE" &&
+    event.source?.url?.startsWith(scope.href)
+  )
+    event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
@@ -53,6 +62,7 @@ self.addEventListener("fetch", (event) => {
     request.method !== "GET" ||
     url.origin !== scope.origin ||
     !url.pathname.startsWith(scope.pathname) ||
+    url.pathname === scope.pathname + "app-version.json" ||
     /^api(?:\/|$)/.test(url.pathname.slice(scope.pathname.length))
   )
     return;

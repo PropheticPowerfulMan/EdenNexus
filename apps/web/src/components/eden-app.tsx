@@ -233,7 +233,12 @@ function Workspace() {
     window.addEventListener("online", on);
     window.addEventListener("offline", on);
     if ("serviceWorker" in navigator)
-      navigator.serviceWorker.register(publicPath("/sw.js")).catch(() => {});
+      navigator.serviceWorker
+        .register(publicPath("/sw.js"), {
+          scope: publicPath("/"),
+          updateViaCache: "none",
+        })
+        .catch(() => {});
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", on);

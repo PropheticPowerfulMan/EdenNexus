@@ -1,7 +1,46 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+
 const pages = process.env.EDEN_PAGES === "true";
 const basePath = pages ? "/EdenNexus" : "";
+
+// Next inlines this value in both the browser bundle and the static GET route.
+// Local and Docker builds have no commit metadata, so hash their web inputs.
+function releaseVersion(): string {
+  const hash = createHash("sha256").update(`eden-nexus:${basePath}/\n`);
+  const commit = process.env.GITHUB_SHA;
+  if (commit && /^[a-f0-9]{40}$/i.test(commit)) {
+    return hash.update(commit.toLowerCase()).digest("hex");
+  }
+
+  const files = [
+    "../../package-lock.json",
+    "package.json",
+    "next.config.ts",
+    "postcss.config.mjs",
+    "tsconfig.json",
+  ];
+  for (const root of ["src", "public"]) {
+    for (const entry of readdirSync(root, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (entry.isFile() && !entry.name.startsWith(".")) {
+        files.push(
+          path.join(entry.parentPath, entry.name).split(path.sep).join("/"),
+        );
+      }
+    }
+  }
+  for (const file of files.sort()) {
+    const contents = readFileSync(file);
+    hash.update(JSON.stringify([file, contents.length])).update(contents);
+  }
+  return hash.digest("hex");
+}
+
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   devIndicators: false,
@@ -11,6 +50,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_EDEN_PAGES: String(pages),
     NEXT_PUBLIC_BASE_PATH: basePath,
+    NEXT_PUBLIC_EDEN_VERSION: releaseVersion(),
   },
   outputFileTracingRoot: path.join(process.cwd(), "../.."),
   poweredByHeader: false,

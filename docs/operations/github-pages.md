@@ -26,6 +26,14 @@ The check starts a temporary loopback server under /EdenNexus/, visits both manu
 
 ## Refreshing public resources
 
+### Required application updates
+
+Each build emits an app-version.json manifest. The client checks it on startup, on return to the foreground or network and every five minutes while visible. A different valid version for the same origin, app and path opens the required update dialog in the current language. GitHub builds derive the identifier from the commit and scope. Local builds use web inputs. Rollbacks therefore trigger the same update procedure. Keep the manifest, worker and site in one release. Reverse proxies must forward manifest queries without caching them.
+
+The dialog has no dismissal action. A one-time two-minute window lets someone finish an edited form. In-flight API writes prevent an update. The user must confirm any remaining edits before proceeding. The updater never copies typed values into a draft. It checks the network again, updates only the matching worker and reloads the current URL once on request. A failed update offers a retry. This is a client compatibility control. The API remains responsible for access control.
+
+Clients opened before this feature shipped need to load the new application once. A fresh installation already running the release has no update dialog. No connection or a malformed manifest alone can trigger a prompt. To test without changing the published version, the browser checks in tests/e2e/updates.spec.ts and tests/pages/check.mjs simulate a release change only in their isolated browser context.
+
 - With the Django environment installed, run `python scripts/export_public_catalog.py`. It recreates the seed in isolation and writes apps/web/public/catalog.json. The public build consumes this reviewed file directly.
 - Generate the original screenshot set with [Playwright](../../tests/e2e/README.md). French manual captures have a separate folder and capture script at scripts/capture_manual_fr.mjs.
 - Run `python scripts/generate_localized_manuals.py` and then `python scripts/render_manual_pages.py` using the [document dependencies](../presentation/README.md). Commit the two PDFs, both rendered page sets and the text index together. The illustrated reader uses the actual rendered PDF pages, with a separate text mode. It does not depend on a browser PDF plug-in.
@@ -38,3 +46,4 @@ The check starts a temporary loopback server under /EdenNexus/, visits both manu
 3. Ouvrez **Manuel d’utilisation** depuis la fenêtre de connexion ou le menu. Choisissez le français ou l’anglais. **Lire en ligne** ouvre le lecteur, avec accès direct aux chapitres, changement de langue, zoom et mode texte. Les flèches du clavier changent de page. Échap ferme le lecteur.
 4. **Télécharger le PDF** conserve le manuel sur votre appareil. Pour une écoute hors ligne, enregistrez séparément les contenus audio depuis Eden Média.
 5. L’édition publique ne demande aucun mot de passe. Les inscriptions, les comptes, le journal privé et les certificats nécessitent la plateforme reliée à un serveur Django.
+6. Si la fenêtre **Mise à jour obligatoire** apparaît, choisissez **Mettre à jour**. L’application revient à la même page. Si vous étiez en train de remplir un formulaire, **Terminer ma saisie** vous laisse deux minutes pour sauvegarder votre travail. Les données non enregistrées peuvent être perdues pendant le rechargement. En cas de coupure, rétablissez la connexion puis choisissez **Réessayer**. Une application déjà à jour ne demande rien.

@@ -1,0 +1,128 @@
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: #061b15c2;
+  backdrop-filter: blur(5px);
+}
+.panel {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 151;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px #03160f52;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(22px, 5vw, 36px);
+  text-align: center;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  letter-spacing: 2.4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.mark img {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #123d30;
+  padding: 4px;
+}
+.panel h2 {
+  font: 500 clamp(28px, 5vw, 35px)/1.1 var(--serif);
+  letter-spacing: -0.02em;
+}
+.panel p {
+  line-height: 1.65;
+  margin-top: 14px;
+}
+.panel [role="status"]:not(:empty) {
+  background: var(--soft);
+  border-radius: 9px;
+  margin-top: 14px;
+  padding: 10px;
+}
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 12px;
+  font-size: 13px;
+  margin-top: 18px;
+}
+.confirm input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #123d30;
+}
+.action,
+.finish {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  min-height: 48px;
+  width: 100%;
+  font-weight: 600;
+}
+.action {
+  margin-top: 24px;
+  background: #123d30;
+  color: #fff9ea;
+}
+.action:hover {
+  background: #19513f;
+}
+:global([data-theme="dark"]) .action {
+  background: #dec084;
+  color: #0b1915;
+}
+.finish {
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reminder {
+  position: fixed;
+  z-index: 152;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  font-size: 13px;
+  background: #123d30;
+  color: #fff;
+  border: 1px solid #c9a45c;
+  border-radius: 12px;
+}
+:global(.dialog-content) .reminder {
+  position: static;
+  transform: none;
+  margin: 12px auto 0;
+  max-width: 100%;
+}
+.reminder button {
+  background: #f5e2b2;
+  color: #123d30;
+  border-radius: 6px;
+  padding: 8px 12px;
+}

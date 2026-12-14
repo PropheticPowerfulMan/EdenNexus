@@ -1,5 +1,6 @@
 import { displayBootstrap } from "@/lib/display-bootstrap";
 import { publicPath } from "@/lib/base-path";
+import { MandatoryUpdate } from "@/components/mandatory-update";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -29,7 +30,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: displayBootstrap }} />
         <link rel="stylesheet" href={publicPath("/scrollbars.css")} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <MandatoryUpdate />
+      </body>
     </html>
   );
 }

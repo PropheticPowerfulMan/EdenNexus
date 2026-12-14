@@ -76,10 +76,36 @@ export class ApiError extends Error {
     super(message);
   }
 }
+let pendingWrites = 0;
+const listeners = new Set<() => void>();
+export const hasPendingWrites = () => pendingWrites > 0;
+export function subscribeToWrites(notify: () => void) {
+  listeners.add(notify);
+  return () => {
+    listeners.delete(notify);
+  };
+}
+function changeWrites(delta: number) {
+  pendingWrites += delta;
+  listeners.forEach((notify) => notify());
+}
+
 export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const write = !["GET", "HEAD", "OPTIONS"].includes(
+    (options.method || "GET").toUpperCase(),
+  );
+  if (write) changeWrites(1);
+  try {
+    return await request<T>(path, options);
+  } finally {
+    if (write) changeWrites(-1);
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (isPages) {
     // No sessions, private records or writes on the public static origin.
     if ((options.method || "GET") !== "GET")

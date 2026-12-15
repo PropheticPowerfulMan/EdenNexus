@@ -61,7 +61,7 @@ async function submit(page: Page, button: Locator, path: string, expectedStatus:
   }
 }
 
-test('enroll an authenticator, sign in with a recovery code and reject reuse before deactivation', async ({ page }) => {
+test('enroll an authenticator, reject code reuse, replace codes and change password before deactivation', async ({ page }) => {
   test.setTimeout(240_000);
   const email = 'auth-' + randomBytes(12).toString('hex') + '@example.test';
   const password = randomBytes(24).toString('hex') + 'Aa!';
@@ -108,7 +108,33 @@ test('enroll an authenticator, sign in with a recovery code and reject reuse bef
   await enterPrivate(code, recovery[0]);
   await submit(page, button('Confirm deactivation'), 'mfa/disable', 400);
   await expect(card.getByRole('alert')).toBeVisible();
+  await button('Cancel').click();
+  await button('Replace recovery codes').click();
+  await enterPrivate(card.getByLabel('Current password'), password);
   await enterPrivate(code, recovery[1]);
+  await submit(page, button('Confirm replacement'), 'mfa/recovery', 200);
+  await expect(list).toHaveCount(8);
+  const fresh = await list.allTextContents();
+  expect(fresh.some(value => recovery.includes(value))).toBe(false);
+  await button('I saved my codes').click();
+
+  const changed = randomBytes(24).toString('hex') + 'Bb!';
+  await button('Change password').click();
+  await enterPrivate(card.getByLabel('Current password'), password);
+  await enterPrivate(card.getByLabel('New password', { exact: true }), changed);
+  const confirmation = card.getByLabel('Confirm new password', { exact: true });
+  await enterPrivate(confirmation, password);
+  await enterPrivate(code, fresh[0]);
+  await button('Save new password').click();
+  await expect(card.getByRole('alert')).toContainText('do not match');
+  await enterPrivate(confirmation, changed);
+  await submit(page, button('Save new password'), 'password/change', 204);
+  await expect(card.getByRole('status')).toContainText('Password updated');
+  await button('Disable verification').click();
+  await enterPrivate(card.getByLabel('Current password'), changed);
+  await enterPrivate(code, recovery[2]);
+  await submit(page, button('Confirm deactivation'), 'mfa/disable', 400);
+  await enterPrivate(code, fresh[1]);
   await submit(page, button('Confirm deactivation'), 'mfa/disable', 204);
   await expect(button('Set up verification')).toBeVisible();
   await page.reload();

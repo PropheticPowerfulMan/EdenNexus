@@ -22,6 +22,13 @@ jobs:
       DJANGO_DEBUG: "false"
       EDEN_POSTGRES_CHECKS: "1"
     services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - "127.0.0.1:56379:6379"
+        options: >-
+          --memory=128m --health-cmd "redis-cli ping"
+          --health-interval 3s --health-timeout 5s --health-retries 15
       postgres:
         image: pgvector/pgvector:pg17
         env:
@@ -44,7 +51,7 @@ jobs:
           cache: pip
           cache-dependency-path: apps/api/requirements*.txt
       - name: Install API and test dependencies
-        run: python -m pip install -r apps/api/requirements-dev.txt
+        run: python -m pip install -r apps/api/requirements-dev.txt aiosmtpd==1.4.6
       - name: Generate ephemeral application keys
         run: |
           python - <<'PY'
@@ -58,6 +65,8 @@ jobs:
               "DATABASE_URL": f"postgresql://eden_ci:{password}@127.0.0.1:55432/eden_ci",
               "DJANGO_SECRET_KEY": secrets.token_hex(48),
               "JOURNAL_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+              "EDEN_MFA_KEY": Fernet.generate_key().decode(),
+              "EDEN_RUNTIME_PASSWORD": secrets.token_hex(32),
           }
           with open(os.environ["GITHUB_ENV"], "a") as env:
               for name, value in values.items():
@@ -104,8 +113,7 @@ jobs:
           python scripts/verify_postgres_restore.py verify > "$scratch/restored"
           diff -u "$scratch/expected" "$scratch/restored"
           tail -n 1 "$scratch/restored"
-          docker exec "$PG_SERVICE" psql -X -U eden_bootstrap -d eden_restore -v ON_ERROR_STOP=1 \
-            -c 'GRANT SELECT ON ALL TABLES IN SCHEMA public TO eden_runtime'
+          python apps/api/manage.py grant_runtime_access --role eden_runtime
           PGOPTIONS='-c role=eden_runtime' python apps/api/manage.py check_tenant_access
           {
             echo '### PostgreSQL restore verified'
@@ -115,3 +123,22 @@ jobs:
             tail -n 1 "$scratch/restored"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify production authentication with an isolated worker and test mailbox
+        env:
+          PG_SERVICE: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          umask 077
+          docker exec -i -e EDEN_RUNTIME_PASSWORD "$PG_SERVICE" psql -X -U eden_bootstrap -d eden_restore -v ON_ERROR_STOP=1 <<'SQL'
+          \getenv runtime_pass EDEN_RUNTIME_PASSWORD
+          REVOKE eden_runtime FROM eden_ci;
+          ALTER ROLE eden_runtime LOGIN PASSWORD :'runtime_pass';
+          SQL
+          export DATABASE_URL="postgresql://eden_runtime:${EDEN_RUNTIME_PASSWORD}@127.0.0.1:55432/eden_restore"
+          unset EDEN_APP_PASSWORD EDEN_RUNTIME_PASSWORD
+          scratch="$(mktemp -d "$RUNNER_TEMP/eden-smtp.XXXXXX")"
+          export SSL_CERT_FILE="$scratch/localhost.pem"
+          export EDEN_TEST_TLS_KEY="$scratch/localhost.key"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=127.0.0.1" \
+            -addext "subjectAltName=IP:127.0.0.1" -out "$SSL_CERT_FILE" -keyout "$EDEN_TEST_TLS_KEY" 2>/dev/null
+          python scripts/check_connected_services.py

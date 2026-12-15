@@ -37,16 +37,22 @@ class LoginSerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     locale = serializers.ChoiceField(choices=["en", "fr"], read_only=True)
     mfa_enabled = serializers.BooleanField(read_only=True)
+    mfa_required_by_policy = serializers.BooleanField(read_only=True)
     mfa_enrollment_required = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = get_user_model()
         fields = ["id", "email", "display_name", "locale", "private_profile", "mfa_enabled",
-                  "mfa_enrollment_required"]
+                  "mfa_required_by_policy", "mfa_enrollment_required"]
 
 
 class PasswordProofSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+
+
+class ChangePasswordSerializer(PasswordProofSerializer):
+    new_password = serializers.CharField(write_only=True, min_length=12, max_length=128, trim_whitespace=False)
+    code = serializers.CharField(write_only=True, required=False, max_length=32, allow_blank=True)
 
 
 class CodeSerializer(serializers.Serializer):

@@ -153,6 +153,9 @@ const PracticeQuiz = dynamic(() =>
 const SessionsPage = dynamic(() =>
   import("./sessions").then((m) => m.SessionsPage),
 );
+const PrivateLibrary = dynamic(() =>
+  import("./private-library").then((m) => m.PrivateLibrary),
+);
 type Tr = (en: string, fr: string) => string;
 type Learning = {
   enrollments: {
@@ -197,10 +200,25 @@ function Workspace() {
   const me = useQuery({
     queryKey: ["me"],
     enabled: !isPages,
-    queryFn: () => api<User>("/auth/me/"),
+    queryFn: ({ signal }) => api<User>("/auth/me/", {signal}),
+    refetchInterval: (query) => query.state.data ? 60_000 : false,
+    refetchOnWindowFocus: (query) => query.state.data ? "always" : false,
     retry: false,
   });
-  const user = me.data;
+  // A device can be revoked remotely. Never keep showing the old query data
+  // after an authoritative refusal. A connectivity failure is recoverable.
+  const revoked = me.error instanceof ApiError && [401, 403].includes(me.error.status) && !!me.data;
+  const user = revoked ? undefined : me.data;
+  useEffect(() => {
+    if (!revoked) return;
+    qc.setQueryData(["me"], null);
+    qc.removeQueries({predicate: (q) => q.queryKey[0] !== "me"});
+    setSearch("");
+    setNotice(locale === "fr"
+      ? "Votre session a pris fin. Reconnectez-vous pour accéder à vos données."
+      : "Your session ended. Sign in again to access your data.");
+    router.replace("/");
+  }, [revoked, qc, locale, router]);
   useEffect(() => {
     if (isPages) return;
     const readLink = () => {
@@ -212,6 +230,10 @@ function Workspace() {
     };
     readLink();
     window.addEventListener("hashchange", readLink);
+    const resume = (event: PageTransitionEvent) => {
+      if (event.persisted && qc.getQueryData(["me"])) void qc.invalidateQueries({queryKey: ["me"]});
+    };
+    window.addEventListener("pageshow", resume);
     const channel =
       typeof BroadcastChannel !== "undefined"
         ? new BroadcastChannel("eden-session")
@@ -224,6 +246,7 @@ function Workspace() {
       };
     return () => {
       channel?.close();
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("hashchange", readLink);
     };
   }, [qc]);
@@ -303,17 +326,22 @@ function Workspace() {
       await qc.cancelQueries();
       qc.setQueryData(["me"], null);
       qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
-      localStorage.removeItem("eden-draft");
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(
-          keys
-            .filter((k) => k.startsWith("eden-authorized"))
-            .map((k) => caches.delete(k)),
-        );
-      }
-      router.push("/");
-      setNotice(
+      setSearch("");
+      router.replace("/");
+      let cleaned = true;
+      try {
+        localStorage.removeItem("eden-draft");
+      } catch { cleaned = false; }
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith("eden-authorized")).map((k) => caches.delete(k)));
+        }
+      } catch { cleaned = false; }
+      setNotice(!cleaned ? tr(
+        "Signed out. Browser settings prevented a full local cleanup.",
+        "Déconnecté. Les paramètres du navigateur ont empêché le nettoyage local complet.",
+      ) :
         tr(
           "Signed out. Private session data has been cleared.",
           "Déconnecté. Les données privées de session ont été effacées.",
@@ -692,9 +720,11 @@ function Workspace() {
               onAuth={() => setAuthOpen(true)}
             />
           )}
-          {pathname === "/library" && (
-            <LibraryPage {...{ locale, tr, search }} />
-          )}
+            {pathname === "/library" && (
+              !isPages && user
+                ? <PrivateLibrary key={user.id} userId={user.id} {...{ locale, tr, search }} />
+                : <LibraryPage {...{ locale, tr, search }} />
+            )}
           {pathname === "/heritage" && (
             <HeritagePage {...{ locale, tr, search }} />
           )}

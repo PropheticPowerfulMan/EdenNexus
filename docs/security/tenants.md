@@ -1,23 +1,55 @@
-# Institutional data access
+# PostgreSQL tenant deployment
 
-## Deployment
+The web API and workers require a dedicated PostgreSQL role. Keep the migration owner and backup credentials off the application hosts. A database owner can see every tenant and modify the policies themselves. GitHub Pages runs the public prototype without a database connection.
 
-Run migrations, private imports, bootstrapping and encrypted backup or restore tasks under a dedicated maintenance role. Configure DATABASE_URL separately for each job. Never use a schema owner in the API or request-processing workers. The development Compose database owner is unsuitable for this purpose.
+## Provisioning
 
-1. Provision an application role without membership of any owner role. Deny superuser, BYPASSRLS, CREATEROLE, CREATEDB and creation of objects in public. The connection should use the public schema. Keep the database private.
-2. Run migrations with the owner. Migration institutions/0002_actor_policies installs policies on PostgreSQL only. Keep the owner of its narrow lookup functions separate from runtime and retain the functions’ fixed pg_catalog search path. The functions recheck membership, invitation or certificate context to avoid recursive policy queries.
-3. Grant runtime USAGE on the schema and required sequences and the minimum tested per-table DML. For example the institution directory needs SELECT, and application memberships need SELECT, INSERT and UPDATE. Never grant TRUNCATE, ownership or DDL. Use column-specific updates where practical. Recheck grants with each migration. The deliberately broad DML grants to a NOLOGIN role in the disposable PostgreSQL tests are for isolation testing only.
-4. Under the web connection run `python manage.py check_tenant_access`. The deployment should stop on a nonzero result. The same checks run inside PostgreSQL web requests outside development. Retry the command after restore and run fictional-account sign-in, enrollment, issue and verification, revocation, journal and invitation workflows before accepting traffic.
-5. To roll back, drain requests and jobs before changing migrations. Do not allow an unprotected web release to serve private records. Validate restored roles and policies before bringing the API back online.
+Use a dedicated database with a trusted migration owner and the public schema. Before upgrading, drain requests and workers. Take an encrypted backup and test restoration separately.
 
-## Boundary
+1. Have the database administrator create a standalone runtime login. An example for a new PostgreSQL database follows. Create the password through your provider's secret-management facility or the interactive psql password prompt. Store the connection URL as a secret. Never reuse a database owner's credentials.
 
-Migration `institutions/0003_enrolled_course_boundary` installs a PostgreSQL trigger that rejects changes to the institution or prerequisite of a course with enrollments. It also covers bulk updates and editors whose session cannot read other learners' records. Title edits and prerequisite changes on empty courses remain possible. The trigger runs under the migration owner with a fixed search path and returns no learner details. Preserve that ownership when restoring the database. The runtime check also requires the enabled trigger and its owner privileges.
+```sql
+CREATE ROLE eden_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS NOINHERIT;
+ALTER ROLE eden_runtime SET search_path = public;
+GRANT CONNECT ON DATABASE eden TO eden_runtime;
+GRANT USAGE ON SCHEMA public TO eden_runtime;
+```
 
-The authenticated user comes from Django's validated session. Transaction-local settings in [scope.py](../../apps/api/institutions/scope.py) associate database activity with that user. Campus actions bind the selected institution after membership verification. An invitation is matched by digest. Verification is bound to an exact certificate UUID and a published course. Private courses additionally require active membership. The verification view returns only public certificate fields. Enrollment IDs and student identities must stay out of that response.
+Use your actual database name instead of `eden`. Use a database where PUBLIC and the runtime role cannot create persistent objects in public. Check legacy database defaults before changing shared privileges. The role must have no other role memberships, including optional SET ROLE memberships. Require encrypted connections and restrict network access. The migration owner must own the protected tables, sequences and EDEN functions.
 
-The database filters institutional courses, lessons, learning records, studio work, library items, membership and board data, and owner-only journals. The API is still responsible for editorial status, roles, revocations, moderation, and the limited fields returned to each person. Catalog queries may read the actor's active memberships across several institutions. Campus boards require a selected institution. Private journals have no staff exception.
+2. Run the following with the **migration owner** connection. Run both commands again after every schema change and restore.
 
-The trusted API controls the transaction settings. They are a safeguard against missed ORM filters. Anyone able to run arbitrary SQL as the runtime role could change them. Keep raw SQL and credentials away from untrusted clients. Do not accept actor settings from HTTP parameters. Protect the identity and operational tables separately by role and API permissions. For a background job, reload and verify the user, enter `actor_scope(user)` and validate any campus membership before binding it. Keep all protected queries within that transaction, including lazy querysets. SQLite exercises application controls only.
+```sh
+python apps/api/manage.py migrate --noinput
+python apps/api/manage.py grant_runtime_access --role eden_runtime
+```
 
-The [non-owner tests](../../apps/api/tests/test_tenant_isolation.py) run against a disposable database in the [PostgreSQL workflow](../../.github/workflows/postgres.yml). They cover denied reads and writes, nested scope cleanup, suspension, exact certificate lookup, course progress, invitations and campus moderation. The restore step checks the database guard after pg_restore. A successful automated test does not validate a future host's production grants.
+The [access profile](../../apps/api/institutions/privileges.py) lists tables by allowed operations and the sequences used for inserts. It grants explicit helper execution. New tables and sequences receive no automatic permissions. The command adds missing grants in a transaction and fails on excess database object permissions. Review any older grants, default privileges, PUBLIC access or unexpected column grants before retrying. Prefer creating a fresh limited login over changing an existing shared role. Keep the schema dedicated to this application.
+
+3. Connect directly with the **runtime login**. Check the effective permissions using the exact connection configuration intended for web requests and workers.
+
+```sh
+python apps/api/manage.py check_tenant_access
+```
+
+Do not enable traffic after a failure. Verify sign-in, password reset, enrollment, certificate issue and revocation, private notes, journals, invitations and moderation with fictional accounts before opening traffic. The disposable CI cluster uses SET ROLE from an owner test harness. This is for tests only. A production connection that logs in as the owner and switches role can regain owner privileges.
+
+## Controls and limits
+
+The deployment check compares the effective ACLs against the reviewed profile, including table, column, sequence and grant-option privileges. The web middleware checks the active role, row security, the complete expected set of policies, the course trigger and helper permissions outside development. It rejects unexpected policies, changed operations or predicates, public helper execution, altered helper ownership and unexpected search paths. Preserve policy comments in dumps. Migration `institutions/0004_reading_scope` records fingerprints of PostgreSQL's rendered predicates there. They detect accidental changes under a trusted migration owner. Validate the rendered predicates in staging before a PostgreSQL major upgrade. A different rendering may require a reviewed migration to refresh the fingerprints. Never regenerate a baseline from unreviewed deployed policies.
+
+The application role can append audit events but cannot modify or delete them. It has no direct table grants for sandbox payments or migration history. Hard account removal, institution creation, initial administrator assignment and maintenance require separate, authorized operations. Some tables require UPDATE for row locking. Role assignment, publication, field filtering, retention and other business rules remain application responsibilities.
+
+[Request scope](../../apps/api/institutions/scope.py) binds the actor from a validated Django session for the duration of one transaction. Run trusted jobs with a freshly validated user inside `actor_scope(user)`. Validate membership before selecting a campus. Include lazy query evaluation in the transaction. Only trusted code can supply these settings. Arbitrary SQL access with the runtime credentials would let a caller change the actor. Keep raw database access away from clients. SQLite exercises application controls only.
+
+- Institutional courses, lessons, learning records, studio work and library resources use membership filters. Campus boards require a selected campus. Invitations resolve by digest.
+- Journals are owner-only. Reading entries also require that the underlying resource remains published and accessible. Removing membership or unpublishing the resource hides the entry without destroying it.
+- Verification uses a single certificate UUID and a published course. Private certificates require an active membership. The API must omit enrollment IDs and student identities from verification responses.
+- Migration `institutions/0003_enrolled_course_boundary` prevents a change of institution or prerequisite once a course has enrollments, including bulk updates when the editor cannot see other learners' records. Title edits remain possible.
+
+## Verification and recovery
+
+The [PostgreSQL tests](../../apps/api/tests/test_tenant_isolation.py) use the same grant command in the [disposable workflow](../../.github/workflows/postgres.yml). They exercise HTTP workflows, private reading records, cross-tenant denials, nested transactions and deliberately altered permissions or policies. The restore stage checks the resulting access profile again. A CI pass cannot establish the safety of a separate production database.
+
+To roll back, keep traffic and background tasks stopped. Restore the matching application release, schema, policies, comments, function ownership and grants together. Re-run the runtime check and fictional-account workflows before resuming service. Retain audit records for the change.

@@ -2,15 +2,32 @@
 
 ## User guide
 
-Use **Manage sessions** after signing in. Start two-step verification with your current password, pair a time-based authenticator and enter the six-digit code. Store the eight recovery codes separately from your device. They appear only once and each works once. A code used to activate verification cannot be used again to log in. Wait for a fresh code. Activation and deactivation sign out the other devices. Administrators must keep two-step verification enabled in production and use the application to sign in before accessing Django administration.
+Use **Signed-in devices** after signing in. Start two-step verification with your current password, pair a time-based authenticator and enter the six-digit code. Store the eight recovery codes separately from your device. They appear only once and each works once. A code used to activate verification cannot be used again to log in. Wait for a fresh code. Activation and deactivation sign out the other devices. Administrators must keep two-step verification enabled in production and use the application to sign in before accessing Django administration.
 
 **Forgot password** sends instructions if an eligible account is found. The reset link expires after 30 minutes. Changing your password signs out every session and keeps two-step verification active. A password reset cannot replace a lost authenticator and missing recovery codes. A separately approved identity-verification process is still required for that situation.
 
+To **change your password** while signed in, enter your current password and a different password of 12 to 128 characters. If two-step verification is enabled, add a fresh six-digit authenticator code or an unused recovery code. A successful change signs out your other devices and invalidates outstanding password reset links.
+
+To **renew recovery codes**, enter your current password and a fresh verification code. You can also use an unused recovery code. Save the eight replacement codes immediately in a secure location. Every previous code becomes invalid at once. If you close the list without saving it, repeat the operation with a fresh authenticator code.
+
 ## Guide en français
 
-Après la connexion, ouvrez **Gérer les sessions**. Saisissez votre mot de passe, associez une application d’authentification puis confirmez avec le code à six chiffres. Conservez les huit codes de secours en lieu sûr, séparément de votre appareil. Chaque code est utilisable une seule fois. Attendez un nouveau code avant une nouvelle connexion. L’activation ou la désactivation déconnecte les autres appareils. En production, les administrateurs doivent garder la double authentification active et se connecter dans l’application avant d’ouvrir l’administration Django.
+Après la connexion, ouvrez **Appareils connectés**. Saisissez votre mot de passe, associez une application d’authentification puis confirmez avec le code à six chiffres. Conservez les huit codes de secours en lieu sûr, séparément de votre appareil. Chaque code est utilisable une seule fois. Attendez un nouveau code avant une nouvelle connexion. L’activation ou la désactivation déconnecte les autres appareils. En production, les administrateurs doivent garder la double authentification active et se connecter dans l’application avant d’ouvrir l’administration Django.
 
 Utilisez **Mot de passe oublié** pour recevoir les instructions si votre compte est éligible. Le lien expire après 30 minutes. Le changement de mot de passe ferme toutes les sessions et conserve la double authentification. La perte simultanée de l’application d’authentification et des codes de secours exige une procédure distincte de vérification d’identité.
+
+Pour **changer votre mot de passe** après la connexion, saisissez votre mot de passe actuel et un nouveau mot de passe distinct de 12 à 128 caractères. Si la double authentification est activée, ajoutez un code à six chiffres de votre application ou un code de secours inutilisé. Les autres appareils sont déconnectés et les liens de réinitialisation en cours deviennent invalides.
+
+Pour **renouveler les codes de secours**, saisissez votre mot de passe actuel et un nouveau code de vérification ou un code de secours inutilisé. Conservez immédiatement les huit nouveaux codes en lieu sûr. Tous les anciens codes sont invalidés et les autres appareils sont déconnectés. Si vous fermez la liste sans la sauvegarder, recommencez avec un nouveau code de votre application d’authentification.
+
+## Authenticated credential changes
+
+Both POST operations use the current session and require CSRF protection. Fetch a fresh CSRF token after success. The API rechecks the current session while holding the user row lock. It consumes the factor, changes credentials, rotates the session, revokes other sessions and records an audit event in one database transaction. A shared per-account limit covers eight factor operations per five minutes, including enrollment, recovery code renewal and authenticated password changes. Respect HTTP 429 and Retry-After. Do not retry a successful operation or cache the returned codes.
+
+- `/api/v1/auth/password/change/` accepts `password`, `new_password` and, for enrolled accounts, `code`. It returns HTTP 204. Password policy errors are reported under `new_password` before consuming a code.
+- `/api/v1/auth/mfa/recovery/` accepts `password` and `code` for an enrolled account. It returns HTTP 200 with a one-time `recovery_codes` array. The stored keyed digests replace the entire previous set. The authenticator pairing remains unchanged.
+
+Staff and superusers in production receive `mfa_required_by_policy` even after enrollment. They cannot turn off two-step verification. The Django administration links for changing one's own password lead to **Signed-in devices**. Administrative password changes for other users remain restricted to superusers.
 
 ## Deployment
 

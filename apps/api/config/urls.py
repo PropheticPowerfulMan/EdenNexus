@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/v1/campus/", include("campus.urls")),
     path("api/v1/assistants/", include("assistants.urls")),
     path("api/v1/teachers/", include("teachers.urls")),
+    path("api/v1/library/", include("library.urls")),
     path("admin/", admin.site.urls),
     path("api/v1/health/", HealthView.as_view()),
     path("api/v1/auth/csrf/", CSRFView.as_view()),

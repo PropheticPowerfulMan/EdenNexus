@@ -3,14 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { ShieldCheck } from "lucide-react";
+import { KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
 import { api, ApiError, type User } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { signalSessionChange } from "./account-recovery";
 import styles from "./account-protection.module.css";
 
 type Setup = { secret: string; otpauth_uri: string };
-type Step = "idle" | "start" | "verify" | "codes" | "disable";
+type Step = "idle" | "start" | "verify" | "codes" | "disable" | "renew" | "password";
 type Tr = (en: string, fr: string) => string;
 
 export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
@@ -46,10 +46,29 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
         show("verify");
         return;
       }
-      if (step === "verify") {
+      if (step === "password") {
+        const next = form.get("new_password");
+        if (next !== form.get("confirmation")) {
+          setError(tr("The passwords do not match.", "Les mots de passe ne correspondent pas."));
+          return;
+        }
+        if (next === password) {
+          setError(tr("Choose a different password.", "Choisissez un mot de passe différent."));
+          return;
+        }
+        await api("/auth/password/change/", {
+          method: "POST",
+          body: JSON.stringify({ password, new_password: next, ...(user.mfa_enabled ? {code} : {}) }),
+        });
+        close();
+        announce(tr(
+          "Password updated. All other devices have been signed out.",
+          "Mot de passe modifié. Les autres appareils ont été déconnectés.",
+        ));
+      } else if (step === "verify" || step === "renew") {
         const result = await api<{ recovery_codes: string[] }>(
-          "/auth/mfa/confirm/",
-          { method: "POST", body: JSON.stringify({ code }) },
+          step === "verify" ? "/auth/mfa/confirm/" : "/auth/mfa/recovery/",
+          { method: "POST", body: JSON.stringify(step === "verify" ? {code} : {password, code}) },
         );
         setup(null);
         save(result.recovery_codes);
@@ -69,8 +88,8 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
       } else return;
       client.setQueryData(["me"], {
         ...user,
-        mfa_enabled: step === "verify",
-        mfa_enrollment_required: false,
+        mfa_enabled: step === "password" ? user.mfa_enabled : step !== "disable",
+        mfa_enrollment_required: step === "password" && user.mfa_enrollment_required,
       });
       void client.invalidateQueries({ queryKey: ["sessions"] });
       void client.invalidateQueries({ queryKey: ["me"] });
@@ -86,6 +105,11 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
             ? tr(
                 "This action is restricted. Check your session and permissions.",
                 "Cette action est restreinte. Vérifiez votre session et vos droits.",
+              )
+            : step === "password"
+              ? tr(
+                "Check the current password and any verification code. Choose a strong new password unrelated to your name or email.",
+                "Vérifiez votre mot de passe actuel et le code éventuel. Choisissez un mot de passe robuste, sans lien avec votre nom ou votre adresse.",
               )
             : tr(
                 "Check your credentials and use a fresh code. If setup expired, start again.",
@@ -129,6 +153,10 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
                 )}
           </p>
           {notice && <p role="status">{notice}</p>}
+          <div className={styles.actions}>
+          {user.mfa_required_by_policy && user.mfa_enabled ? (
+            <p>{tr("Your role requires two-step verification.", "Votre rôle exige la vérification en deux étapes.")}</p>
+          ) : (
           <Button
             variant="outline"
             onClick={() => {
@@ -140,6 +168,18 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
               ? tr("Disable verification", "Désactiver la vérification")
               : tr("Set up verification", "Configurer la vérification")}
           </Button>
+          )}
+          {user.mfa_enabled && (
+            <Button variant="outline" onClick={() => { announce(""); show("renew"); }}>
+              <RefreshCw size={16} aria-hidden="true" />
+              {tr("Replace recovery codes", "Renouveler les codes de secours")}
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => { announce(""); show("password"); }}>
+            <KeyRound size={16} aria-hidden="true" />
+            {tr("Change password", "Changer le mot de passe")}
+          </Button>
+          </div>
         </>
       )}
       {step === "codes" ? (
@@ -164,6 +204,18 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
       ) : (
         step !== "idle" && (
           <form className="auth-form" onSubmit={submit} key={step}>
+            {step === "password" && (
+              <p>{tr(
+                "Use 12 to 128 characters. Changing your password signs out all other devices.",
+                "Utilisez de 12 à 128 caractères. Ce changement déconnectera les autres appareils.",
+              )}</p>
+            )}
+            {step === "renew" && (
+              <p>{tr(
+                "The old codes will stop working immediately. All other devices will be signed out.",
+                "Les anciens codes seront immédiatement invalidés et les autres appareils seront déconnectés.",
+              )}</p>
+            )}
             {step === "disable" && (
               <p>
                 {tr(
@@ -198,12 +250,25 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
                 <input
                   name="password"
                   type="password"
+                  autoFocus
                   required
                   autoComplete="current-password"
                 />
               </label>
             )}
-            {step !== "start" && (
+            {step === "password" && (
+              <>
+                <label>
+                  {tr("New password", "Nouveau mot de passe")}
+                  <input required name="new_password" type="password" autoComplete="new-password" minLength={12} maxLength={128} />
+                </label>
+                <label>
+                  {tr("Confirm new password", "Confirmer le nouveau mot de passe")}
+                  <input required name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={128} />
+                </label>
+              </>
+            )}
+            {step !== "start" && (step !== "password" || user.mfa_enabled) && (
               <label>
                 {step === "verify"
                   ? tr("Six-digit code", "Code à six chiffres")
@@ -228,7 +293,11 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
             )}
             <div className={styles.actions}>
               <Button type="submit" disabled={busy}>
-                {step === "start"
+                {step === "password"
+                  ? tr("Save new password", "Enregistrer le mot de passe")
+                  : step === "renew"
+                    ? tr("Confirm replacement", "Confirmer le renouvellement")
+                  : step === "start"
                   ? tr("Continue", "Continuer")
                   : step === "verify"
                     ? tr("Activate verification", "Activer la vérification")

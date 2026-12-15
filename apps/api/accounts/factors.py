@@ -95,11 +95,16 @@ def activate(user, session, code):
     if step is None:
         return None
     session.pop(PENDING, None)
-    raw = [base64.b32encode(secrets.token_bytes(10)).decode("ascii") for _ in range(8)]
     user.mfa_secret = encrypted_seed(user, seed)
     user.mfa_last_step = step
+    return replace_recovery_codes(user, extra_fields=("mfa_secret", "mfa_last_step"))
+
+
+def replace_recovery_codes(user, extra_fields=()):
+    """Replace all previous codes inside the caller's locked User transaction."""
+    raw = [base64.b32encode(secrets.token_bytes(10)).decode("ascii") for _ in range(8)]
     user.mfa_recovery_hashes = [recovery_hash(user, value) for value in raw]
-    user.save(update_fields=["mfa_secret", "mfa_last_step", "mfa_recovery_hashes"])
+    user.save(update_fields=["mfa_recovery_hashes", *extra_fields])
     return ["-".join(value[i:i + 4] for i in range(0, 16, 4)) for value in raw]
 
 

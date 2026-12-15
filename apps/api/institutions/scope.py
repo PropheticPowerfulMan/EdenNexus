@@ -2,47 +2,9 @@
 from contextlib import contextmanager
 
 from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
 from django.db import connection, transaction
 
-PROTECTED_TABLES = {
-    "institutions_institution", "institutions_membership",
-    "academy_course", "academy_lesson", "academy_enrollment", "academy_lessoncompletion",
-    "academy_certificate", "library_resource", "discipleship_privatejournal",
-    "campus_contribution", "campus_report", "campus_mute", "campus_invite",
-    "studio_practiceattempt", "studio_submission", "studio_question",
-}
-
-
-def check_runtime_role():
-    if connection.vendor != "postgresql":
-        raise ImproperlyConfigured("The tenant runtime requires PostgreSQL")
-    with connection.cursor() as cursor:
-        cursor.execute("""
-            SELECT c.relname
-              FROM pg_class c
-             WHERE c.relnamespace = 'public'::regnamespace
-               AND c.relname = ANY(%s)
-               AND row_security_active(c.oid)
-               AND (c.relname <> 'academy_course' OR EXISTS (
-                   SELECT 1 FROM pg_trigger t
-                   JOIN pg_proc f ON f.oid = t.tgfoid
-                   WHERE t.tgrelid = c.oid AND t.tgname = 'eden_enrolled_course_boundary'
-                     AND t.tgenabled IN ('O', 'A') AND f.prosecdef
-                     AND f.proowner = c.relowner
-               ))
-               AND has_table_privilege(c.oid, 'SELECT')
-               AND NOT has_schema_privilege(c.relnamespace, 'CREATE')
-               AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname IN ('eden_select', 'eden_all'))
-               AND NOT pg_has_role(current_user, c.relowner, 'MEMBER')
-               AND NOT has_table_privilege(c.oid, 'TRUNCATE')
-        """, [sorted(PROTECTED_TABLES)])
-        protected = {row[0] for row in cursor.fetchall()}
-    if protected != PROTECTED_TABLES:
-        raise ImproperlyConfigured(
-            "Unsafe runtime database role or missing PostgreSQL policies or course guard. "
-            "Run migrations as a separate owner and check_tenant_access as the web role."
-        )
+from .checks import PROTECTED_TABLES, check_runtime_role
 
 
 @contextmanager
@@ -111,7 +73,7 @@ class TenantScopeMiddleware:
             return self.get_response(request)
         with actor_scope(request.user):
             if not settings.DEVELOPMENT:
-                check_runtime_role()
+                check_runtime_role(deployment=False)
             response = self.get_response(request)
             if response.status_code >= 500:
                 transaction.set_rollback(True)

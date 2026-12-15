@@ -5,6 +5,7 @@ import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.db import connection
 from rest_framework.test import APIClient
 
@@ -71,13 +72,17 @@ def test_no_live_payment_paths(settings, buyer, params):
         with connection.cursor() as cursor:
             cursor.execute("SELECT current_database(), current_user")
             assert cursor.fetchone() == ("test_eden_ci", "eden_ci")
-            cursor.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO eden_runtime")
+            call_command("grant_runtime_access", role="eden_runtime")
             cursor.execute("SET LOCAL ROLE eden_runtime")
     settings.DEVELOPMENT = False
     assert buyer.get(BASE).status_code == 404
     assert buyer.post(BASE, params, format="json").status_code == 404
     assert simulate(buyer, key).status_code == 404
     assert APIClient().post(BASE + "webhook/", {}, format="json").status_code == 404
+    if os.environ.get("EDEN_POSTGRES_CHECKS") == "1":
+        # Only the test owner may inspect sandbox tables after the guarded requests.
+        with connection.cursor() as cursor:
+            cursor.execute("RESET ROLE")
     assert not SandboxSubscription.objects.exists()
 
 

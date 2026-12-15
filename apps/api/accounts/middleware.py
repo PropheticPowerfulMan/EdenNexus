@@ -1,12 +1,29 @@
 """Refuse stale, unindexed or password-only privileged sessions."""
+from django.conf import settings
 from django.contrib.auth import logout
-from django.http import JsonResponse
+from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 
 from .factors import VERIFIED
 from .models import AccountSession
 
 
+def password_change_in_app(request):
+    if request.method in ("GET", "HEAD"):
+        return HttpResponseRedirect(settings.EDEN_WEB_ORIGIN.rstrip("/") + "/sessions")
+    return HttpResponseForbidden(
+        "Use Signed-in devices in EDEN NEXUS. Utilisez Appareils connectés dans EDEN NEXUS.",
+        content_type="text/plain; charset=utf-8",
+    )
+
+
 class AccountSecurityMiddleware:
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        # The stock Django admin form cannot verify a second factor.
+        match = request.resolver_match
+        if match and match.view_name == "admin:password_change" and request.user.is_staff:
+            return password_change_in_app(request)
+        return None
+
     def __init__(self, get_response):
         self.get_response = get_response
 

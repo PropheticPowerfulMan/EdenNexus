@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management import call_command
 from django.db import DatabaseError, connection, transaction
 from rest_framework.test import APIClient
 
@@ -15,7 +16,7 @@ from institutions.models import Institution, Membership
 from institutions.scope import (
     actor_scope, bind_certificate, bind_membership, check_runtime_role,
 )
-from library.models import Resource
+from library.models import ReadingEntry, Resource
 
 pytestmark = [
     pytest.mark.skipif(os.environ.get("EDEN_POSTGRES_CHECKS") != "1",
@@ -30,9 +31,7 @@ def permissions_for_disposable_database(transactional_db):
     with connection.cursor() as cursor:
         cursor.execute("SELECT current_database(), current_user")
         assert cursor.fetchone() == ("test_eden_ci", "eden_ci")
-        # Exercise RLS even when the disposable role has all four DML grants.
-        cursor.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO eden_runtime")
-        cursor.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO eden_runtime")
+    call_command("grant_runtime_access", role="eden_runtime")
 
 
 @contextmanager
@@ -102,6 +101,73 @@ def test_direct_reads_writes_and_nested_transactions_are_scoped():
             assert not PrivateJournal.objects.exists()
         assert list(Course.objects.all()) == [free]
         assert not PrivateJournal.objects.exists()
+
+
+@pytest.mark.parametrize("change", [
+    "DROP POLICY eden_insert ON academy_enrollment",
+    "CREATE POLICY unexpected_policy ON academy_course FOR SELECT USING (true)",
+    "ALTER POLICY eden_select ON institutions_membership USING (true)",
+    "ALTER FUNCTION eden_member(uuid, boolean) SECURITY INVOKER",
+    "ALTER FUNCTION eden_member(uuid, boolean) RESET search_path",
+    "GRANT EXECUTE ON FUNCTION eden_actor() TO PUBLIC",
+    "ALTER TABLE academy_course DISABLE TRIGGER eden_enrolled_course_boundary",
+    "GRANT TRIGGER ON library_readingentry TO eden_runtime",
+    "GRANT UPDATE ON core_auditevent TO eden_runtime",
+    "GRANT UPDATE (action) ON core_auditevent TO eden_runtime",
+    "GRANT SELECT ON django_migrations TO eden_runtime",
+    "REVOKE INSERT ON core_auditevent FROM eden_runtime",
+    "REVOKE USAGE ON SEQUENCE core_auditevent_id_seq FROM eden_runtime",
+])
+def test_deployment_rejects_policy_or_grant_drift(change):
+    # Every change is isolated inside an owner transaction that rolls back.
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(change)
+            cursor.execute("SET LOCAL ROLE eden_runtime")
+        with pytest.raises(ImproperlyConfigured):
+            check_runtime_role()
+        transaction.set_rollback(True)
+
+
+def test_runtime_profile_is_repeatable_and_denies_owner_operations():
+    call_command("grant_runtime_access", role="eden_runtime")
+    with runtime(), connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT has_table_privilege('core_auditevent', 'INSERT'),
+                   has_table_privilege('core_auditevent', 'UPDATE, DELETE, TRUNCATE'),
+                   has_table_privilege('billing_checkout', 'SELECT, INSERT, UPDATE, DELETE'),
+                   has_table_privilege('django_migrations', 'SELECT, INSERT, UPDATE, DELETE'),
+                   has_schema_privilege('public', 'CREATE')
+        """)
+        assert cursor.fetchone() == (True, False, False, False, False)
+
+
+def test_private_reading_entries_require_owner_and_continuing_access():
+    member = tenant("first")
+    peer = user("classmate")
+    Membership.objects.create(user=peer, institution=member.institution)
+    resource = Resource.objects.create(institution=member.institution, published=True)
+    with runtime(), actor_scope(member.user):
+        entry = ReadingEntry.objects.create(user=member.user, resource=resource, annotation="private")
+        assert ReadingEntry.objects.get().annotation == "private"
+        assert ReadingEntry.objects.filter(pk=entry.pk).update(bookmarked=True) == 1
+        with pytest.raises(DatabaseError) as denied, transaction.atomic():
+            ReadingEntry.objects.filter(pk=entry.pk).update(user=peer)
+        assert denied.value.__cause__.sqlstate == "42501"
+    with runtime(), actor_scope(peer):
+        assert Resource.objects.filter(pk=resource.pk).exists()
+        assert not ReadingEntry.objects.exists()
+        assert not ReadingEntry.objects.filter(pk=entry.pk).delete()[0]
+    Membership.objects.filter(pk=member.pk).update(active=False)
+    with runtime(), actor_scope(member.user):
+        assert not ReadingEntry.objects.exists()
+    Membership.objects.filter(pk=member.pk).update(active=True)
+    Resource.objects.filter(pk=resource.pk).update(published=False)
+    with runtime(), actor_scope(member.user):
+        assert not ReadingEntry.objects.exists()
+    Resource.objects.filter(pk=resource.pk).update(published=True)
+    with runtime(), actor_scope(member.user):
+        assert ReadingEntry.objects.filter(pk=entry.pk).delete()[0] == 1
 
 
 def test_membership_suspension_and_selected_campus_are_enforced():

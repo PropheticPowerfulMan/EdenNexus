@@ -4,6 +4,7 @@ from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from .models import User
+from .middleware import password_change_in_app
 
 
 class EdenAdminAuthenticationForm(AdminAuthenticationForm):
@@ -56,6 +57,12 @@ class EdenGroupAdmin(IdentityAdminPolicy, GroupAdmin):
 
 @admin.register(User)
 class EdenUserAdmin(IdentityAdminPolicy, UserAdmin):
+    def user_change_password(self, request, id, form_url=""):
+        # A superuser editing their own record must use the same challenge.
+        if self.get_object(request, id) == request.user:
+            return password_change_in_app(request)
+        return super().user_change_password(request, id, form_url)
+
     fieldsets = UserAdmin.fieldsets + (
         ("EDEN NEXUS", {"fields": ("display_name", "locale", "private_profile")}),
     )

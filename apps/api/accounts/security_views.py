@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.crypto import constant_time_compare
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from drf_spectacular.types import OpenApiTypes
@@ -19,7 +20,7 @@ from core.models import AuditEvent
 from . import factors
 from .models import AccountSession, User
 from .serializers import (
-    CodeSerializer, CodesResponseSerializer, DisableSerializer, PasswordProofSerializer,
+    ChangePasswordSerializer, CodeSerializer, CodesResponseSerializer, DisableSerializer, PasswordProofSerializer,
     ResetConfirmSerializer, ResetRequestSerializer, SetupResponseSerializer,
 )
 from .tasks import account_stamp, deliver_reset, tokens
@@ -34,8 +35,8 @@ def locked_owner(request):
     return user
 
 
-def rejected(user):
-    AuditEvent.objects.create(actor=user, action="account.mfa_rejected")
+def rejected(user, action="account.mfa_rejected"):
+    AuditEvent.objects.create(actor=user, action=action)
     return Response({"detail": "Verification failed."}, status=400)
 
 
@@ -78,6 +79,54 @@ class Confirm(FactorView):
         return Response({"recovery_codes": codes})
 
 
+class RenewRecoveryCodes(FactorView):
+    @extend_schema(request=DisableSerializer, responses={
+        200: CodesResponseSerializer, 400: OpenApiTypes.OBJECT, 403: OpenApiTypes.OBJECT, 429: OpenApiTypes.OBJECT,
+    })
+    @transaction.atomic
+    def post(self, request):
+        form = DisableSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        user = locked_owner(request)
+        if not user.mfa_enabled or not user.check_password(data["password"]) or not factors.consume(user, data["code"]):
+            return rejected(user)
+        codes = factors.replace_recovery_codes(user)
+        factors.rotate(request, user)
+        AuditEvent.objects.create(actor=user, action="account.mfa_codes_renewed")
+        return Response({"recovery_codes": codes})
+
+
+class ChangePassword(FactorView):
+    @extend_schema(request=ChangePasswordSerializer, responses={
+        204: None, 400: OpenApiTypes.OBJECT, 403: OpenApiTypes.OBJECT, 429: OpenApiTypes.OBJECT,
+    })
+    @transaction.atomic
+    def post(self, request):
+        form = ChangePasswordSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        user = locked_owner(request)
+        new_password = data["new_password"]
+        # Policy feedback must not reveal whether the current password matched.
+        if constant_time_compare(data["password"], new_password):
+            return Response({"new_password": ["Choose a different password."]}, status=400)
+        try:
+            validate_password(new_password, user)
+        except ValidationError as error:
+            return Response({"new_password": error.messages}, status=400)
+        if not user.check_password(data["password"]):
+            return rejected(user, "account.password_change_rejected")
+        # Do not burn a one-time code when the candidate password fails validation.
+        if user.mfa_enabled and not factors.consume(user, data.get("code")):
+            return rejected(user)
+        user.set_password(new_password)
+        user.save(update_fields=["password"])
+        factors.rotate(request, user)
+        AuditEvent.objects.create(actor=user, action="account.password_changed")
+        return Response(status=204)
+
+
 class Disable(FactorView):
     @extend_schema(request=DisableSerializer, responses={204: None})
     @transaction.atomic
@@ -85,7 +134,7 @@ class Disable(FactorView):
         form = DisableSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         user = locked_owner(request)
-        if not settings.DEVELOPMENT and (user.is_staff or user.is_superuser):
+        if user.mfa_required_by_policy:
             raise PermissionDenied("Staff must keep two-step verification enabled.")
         data = form.validated_data
         if not user.check_password(data["password"]) or not factors.consume(user, data["code"]):

@@ -21,8 +21,12 @@ class User(AbstractUser):
         return bool(self.mfa_secret)
 
     @property
+    def mfa_required_by_policy(self):
+        return not settings.DEVELOPMENT and (self.is_staff or self.is_superuser)
+
+    @property
     def mfa_enrollment_required(self):
-        return not settings.DEVELOPMENT and (self.is_staff or self.is_superuser) and not self.mfa_enabled
+        return self.mfa_required_by_policy and not self.mfa_enabled
 
     class Meta(AbstractUser.Meta):
         constraints = [models.UniqueConstraint(Lower("email"), name="unique_user_email_lower")]

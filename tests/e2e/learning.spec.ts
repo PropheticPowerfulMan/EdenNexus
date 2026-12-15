@@ -605,6 +605,9 @@ test('a learner can revoke another session and keep the current one', async ({
     await expect(page.getByText('Sign-out confirmed.', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Active sessions \(1\)/ })).toBeVisible();
     expect((await device.request.get('/api/v1/auth/me/')).status()).toBe(403);
+    await device.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(device.getByRole('button', { name: 'Sign out', exact: true })).toBeHidden();
+    await expect(device.getByText(/Your session ended/)).toBeVisible();
     expect((await page.request.get('/api/v1/auth/me/')).status()).toBe(200);
   } finally {
     await other.close();

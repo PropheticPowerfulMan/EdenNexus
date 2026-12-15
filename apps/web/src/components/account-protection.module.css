@@ -30,6 +30,18 @@
 .heading h2 {
   font: 500 1.75rem/1.1 var(--serif);
 }
+.actions, .actions button {
+  max-width: 100%;
+}
+.actions button {
+  white-space: normal;
+  min-height: 44px;
+  height: auto;
+  text-align: left;
+}
+.actions button svg {
+  flex-shrink: 0;
+}
 .heading svg {
   color: var(--gold);
 }

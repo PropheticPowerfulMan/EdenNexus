@@ -183,6 +183,53 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/auth/mfa/recovery/:
+    post:
+      operationId: v1_auth_mfa_recovery_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disable'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Disable'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Disable'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodesResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/auth/mfa/setup/:
     post:
       operationId: v1_auth_mfa_setup_create
@@ -208,6 +255,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SetupResponse'
+          description: ''
+  /api/v1/auth/password/change/:
+    post:
+      operationId: v1_auth_password_change_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/auth/password/confirm/:
     post:
@@ -948,6 +1038,87 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/library/:
+    get:
+      operationId: v1_library_list
+      parameters:
+      - in: query
+        name: filter
+        schema:
+          type: string
+          enum:
+          - all
+          - notes
+          - saved
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookCardList'
+          description: ''
+  /api/v1/library/{resource_id}/:
+    get:
+      operationId: v1_library_retrieve
+      parameters:
+      - in: path
+        name: resource_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderState'
+          description: ''
+    patch:
+      operationId: v1_library_partial_update
+      parameters:
+      - in: path
+        name: resource_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEditEntry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEditEntry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEditEntry'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/resources/:
     get:
       operationId: v1_resources_list
@@ -1454,6 +1625,54 @@ components:
     BlankEnum:
       enum:
       - ''
+    BookCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        title_fr:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        description_fr:
+          type: string
+        license:
+          type: string
+          maxLength: 100
+        author:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        bookmarked:
+          type: boolean
+          readOnly: true
+        annotated:
+          type: boolean
+          readOnly: true
+        revision:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - annotated
+      - author
+      - bookmarked
+      - description
+      - description_fr
+      - id
+      - kind
+      - license
+      - revision
+      - title
+      - title_fr
     CategoryEnum:
       enum:
       - academy
@@ -1464,6 +1683,25 @@ components:
         * `academy` - Academy
         * `discipleship` - Discipleship
         * `heritage` - African heritage
+    ChangePassword:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+          minLength: 12
+        code:
+          type: string
+          writeOnly: true
+          maxLength: 32
+      required:
+      - new_password
+      - password
     CheckoutOutput:
       type: object
       properties:
@@ -1976,6 +2214,29 @@ components:
       description: |-
         * `paid` - paid
         * `failed` - failed
+    PaginatedBookCardList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookCard'
     PaginatedCourseList:
       type: object
       required:
@@ -2077,6 +2338,19 @@ components:
           maxLength: 128
       required:
       - password
+    PatchedEditEntry:
+      type: object
+      properties:
+        revision:
+          type: string
+          format: uuid
+          nullable: true
+        bookmarked:
+          type: boolean
+        annotation:
+          type: string
+          nullable: true
+          maxLength: 5000
     PatchedJournal:
       type: object
       properties:
@@ -2145,6 +2419,27 @@ components:
           minimum: 1
       required:
       - score
+    ReaderState:
+      type: object
+      properties:
+        resource:
+          allOf:
+          - $ref: '#/components/schemas/Resource'
+          readOnly: true
+        revision:
+          type: string
+          format: uuid
+          nullable: true
+        bookmarked:
+          type: boolean
+        annotation:
+          type: string
+          nullable: true
+      required:
+      - annotation
+      - bookmarked
+      - resource
+      - revision
     ReasonEnum:
       enum:
       - issued_in_error
@@ -2458,6 +2753,9 @@ components:
         mfa_enabled:
           type: boolean
           readOnly: true
+        mfa_required_by_policy:
+          type: boolean
+          readOnly: true
         mfa_enrollment_required:
           type: boolean
           readOnly: true
@@ -2468,6 +2766,7 @@ components:
       - locale
       - mfa_enabled
       - mfa_enrollment_required
+      - mfa_required_by_policy
   securitySchemes:
     cookieAuth:
       type: apiKey

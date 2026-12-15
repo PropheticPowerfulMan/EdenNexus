@@ -1,0 +1,45 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+async function audit(page: Page, step: string) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  // Report selectors and rules only. Never persist the page or its form data.
+  for (const issue of violations) {
+    const seen = new Set<string>();
+    for (const node of issue.nodes) {
+      const detail = node.failureSummary || '';
+      if (seen.has(detail)) continue;
+      seen.add(detail);
+      console.log('AXE', step, issue.id, node.target.join(' '), detail.replace(/\s+/g, ' ').slice(0, 275));
+    }
+  }
+  expect.soft(violations.map(result => result.id), step).toEqual([]);
+}
+
+test('accessibility of discovery, account dialog and bilingual library at two sizes', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
+  await audit(page, 'discovery');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await audit(page, 'sign-in');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.goto('/library');
+  await expect(page.getByRole('heading', { name: 'Historical source log' })).toBeVisible();
+  await audit(page, 'library');
+  await page.locator('#eden-sidebar [data-eden-setting="theme"]').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem('eden-locale', 'fr'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('main article').first()).toBeVisible();
+  await audit(page, 'mobile-fr-dark');
+  await page.goto('/manual');
+  await expect(page.locator('main a[download]').first()).toBeVisible();
+  await audit(page, 'manual-fr');
+});

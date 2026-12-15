@@ -123,6 +123,32 @@ def test_membership_suspension_and_selected_campus_are_enforced():
         assert not Contribution.objects.exists()
 
 
+def test_course_guard_sees_hidden_enrollments_without_exposing_them():
+    admin = tenant("first", "admin")
+    learner = user("learner")
+    Membership.objects.create(user=learner, institution=admin.institution, role="student")
+    private = course("enrolled", admin.institution)
+    previous = course("previous", admin.institution)
+    empty = course("empty", admin.institution)
+    Enrollment.objects.create(user=learner, course=private)
+    with runtime(), actor_scope(admin.user):
+        # The course editor does not bind a campus. Only the trigger can see this enrollment.
+        assert not Enrollment.objects.filter(course=private).exists()
+        target = Course.objects.filter(pk=private.pk)
+        assert target.update(title="Edited") == 1
+        assert Course.objects.filter(pk=empty.pk).update(prerequisite=previous) == 1
+        for changes in ({"institution_id": None}, {"prerequisite_id": previous.pk}):
+            with pytest.raises(DatabaseError) as denied, transaction.atomic():
+                target.update(**changes)
+            assert denied.value.__cause__.sqlstate == "23514"
+            assert denied.value.__cause__.diag.constraint_name == "eden_enrolled_course_boundary"
+        assert not Enrollment.objects.filter(course=private).exists()
+    private.refresh_from_db()
+    assert private.institution_id == admin.institution_id
+    assert private.prerequisite_id is None
+    assert private.title == "Edited"
+
+
 def test_verification_lookup_and_learning_records_remain_separate():
     learner, unrelated = tenant("learner"), tenant("other")
     free, private = course("free"), course("private", learner.institution)

@@ -78,7 +78,11 @@ for (const file of await readdir(out, { recursive: true })) {
     '<meta http-equiv="Content-Security-Policy" content="' +
     policy +
     '"><meta name="referrer" content="no-referrer">';
-  const result = source.replace(/<head>/i, (head) => head + meta);
+  // The encoding declaration must stay within the first 1024 bytes.
+  const result = source.replace(
+    /<head>(?:\s*<meta\s+charset=[^>]+>)?/i,
+    (head) => head + meta,
+  );
   if (result === source) throw new Error("Missing head in " + file);
   await writeFile(destination, result);
   secured++;

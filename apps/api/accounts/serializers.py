@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from rest_framework import serializers
+from . import registration
 
 
 class RegistrationSerializer(serializers.Serializer):
@@ -9,10 +10,12 @@ class RegistrationSerializer(serializers.Serializer):
     display_name = serializers.CharField(max_length=80, trim_whitespace=True)
     password = serializers.CharField(write_only=True, min_length=12, max_length=128, trim_whitespace=False)
     locale = serializers.ChoiceField(choices=["en", "fr"], default="en")
+    email_code = serializers.CharField(write_only=True, required=False, min_length=8, max_length=8,
+                                       trim_whitespace=False)
 
     def validate_email(self, value):
         value = value.strip().lower()
-        if get_user_model().objects.filter(email__iexact=value).exists():
+        if not registration.requires_confirmation() and get_user_model().objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("An account with these details cannot be created.")
         return value
 

@@ -125,3 +125,37 @@ test('CSRF-protected forgotten password form gives a generic response for an unk
   await dialog.getByRole('button', { name: 'Return to sign in' }).click();
   await expect(dialog.getByLabel('Password', { exact: true })).toBeVisible();
 });
+
+test('registration UI waits for email proof and keeps leading zeros in the verification code', async ({ page }) => {
+  // Test the production response contract without a real SMTP account.
+  // The Django tests exercise delivery and acceptance with the test outbox.
+  const attempts: (string | undefined)[] = [];
+  await page.route('**/api/v1/auth/register/', async route => {
+    const code = route.request().postDataJSON().email_code;
+    attempts.push(code);
+    await route.fulfill({
+      status: code ? 400 : 202,
+      json: { email_verification_required: true },
+    });
+  });
+  await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Create account', exact: true }).click();
+  await dialog.getByLabel('Full name', { exact: true }).fill('Registration learner');
+  const address = dialog.getByLabel('Email', { exact: true });
+  await address.fill('registration@example.test');
+  await enterPrivate(dialog.getByLabel('Password', { exact: true }), randomBytes(24).toString('hex'));
+  const send = dialog.locator('form button[type=submit]');
+  await submit(page, send, 'register', 202);
+  const field = dialog.getByLabel('Email verification code', { exact: true });
+  await expect(field).toBeVisible();
+  await expect(address).not.toBeEditable();
+  await field.fill('01234567');
+  await submit(page, send, 'register', 400);
+  await expect(dialog.getByRole('alert')).toContainText('Check your code');
+  await expect(field).toHaveValue('');
+  expect(attempts).toEqual([undefined, '01234567']);
+  await dialog.getByRole('button', { name: 'Change email or request a new code' }).click();
+  await expect(address).toBeEditable();
+  await expect(field).toBeHidden();
+});

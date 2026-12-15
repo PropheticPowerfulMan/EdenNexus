@@ -16,6 +16,12 @@ The development server uses in-memory mail when EMAIL_HOST is empty. Test cases 
 6. Run `python manage.py check --deploy` against the actual settings. Review HSTS with the domain owner before enabling preload. The CI script `python scripts/check_deploy.py` uses ephemeral inputs and tests configuration only. It does not contact a provider or attest to the deployment.
 7. Rehearse a rollout and restore on a clean environment. Confirm HTTPS, static assets, backup decryption, restricted database access, recovery mail delivery and access to administrative functions through an MFA-enrolled account. Disable release if those checks fail. A previous application release may require the new migrations to remain in place. Test rollback compatibility in staging before changing traffic.
 
+## Registration and administration
+
+Production self-registration requires a single-use code before creating a user. Keep the registration form open and enter all eight digits within ten minutes, using the same browser. For development testing, set `EDEN_VERIFY_REGISTRATION_EMAIL=true` and configure a test mailbox. The flag cannot turn production checks off. Existing accounts and accounts provisioned through administration still need a separate identity review before onboarding.
+
+Only superusers may modify users, credentials of other accounts or group permissions through Django administration. Assign explicit view permissions only where needed. Maintain a separate, monitored administrative account and protect backup codes independently of the authenticator.
+
 ## Rotate private journal keys
 
 Use the maintenance role and an encrypted, restore-tested backup. Place the new key in JOURNAL_ENCRYPTION_KEY and the old key in JOURNAL_PREVIOUS_KEYS. Separate additional read keys with commas. Coordinate writer cutover to avoid old processes reading data they cannot decrypt. Stop writes during the final verification.
@@ -30,11 +36,13 @@ The first command checks readability and counts stale rows. Only the second comm
 
 ## Remaining evidence
 
-The prototype still needs real provider certification, email ownership and age verification, passkeys, controlled media uploads with quarantine and scanning, private streaming, payment reconciliation, approved semantic retrieval, independent accessibility and security review, load measurement, monitoring and a live infrastructure restore drill. External model processing and live payments remain disabled. No production credentials are needed for CI.
+The prototype still needs real provider certification, live mail delivery checks, age verification, passkeys, controlled media uploads with quarantine and scanning, private streaming, payment reconciliation, approved semantic retrieval, independent accessibility and security review, load measurement, monitoring and a live infrastructure restore drill. External model processing and live payments remain disabled. No production credentials are needed for CI.
 
 See the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/), [OWASP account recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [OWASP MFA guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html).
 
 ## Guide rapide en français
+
+Lors d’une inscription en production, gardez la fenêtre ouverte. Saisissez dans le même navigateur les huit chiffres reçus par e-mail dans les dix minutes. Le compte est créé après validation. Un nouvel envoi remplace le code précédent.
 
 Sur la version connectée, ouvrez **Gérer les sessions**, puis **Configurer la vérification**. Confirmez votre mot de passe, scannez le QR avec votre application d’authentification et saisissez le code à six chiffres. Rangez les huit codes de secours séparément de votre téléphone. Chaque code est utilisable une seule fois. Pour récupérer le compte, utilisez **Mot de passe oublié ?**. Le lien reçu par e-mail reste valable 30 minutes et la double authentification reste active.
 

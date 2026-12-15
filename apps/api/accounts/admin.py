@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.admin.forms import AdminAuthenticationForm
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from .models import User
 
@@ -28,8 +29,33 @@ class EdenAdminAuthenticationForm(AdminAuthenticationForm):
 admin.site.login_form = EdenAdminAuthenticationForm
 
 
+class IdentityAdminPolicy:
+    """Keep password and privilege management outside delegated editorial roles."""
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_delete_permission(request, obj)
+
+    def has_view_permission(self, request, obj=None):
+        opts = self.model._meta
+        return request.user.has_perm(f"{opts.app_label}.view_{opts.model_name}")
+
+
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class EdenGroupAdmin(IdentityAdminPolicy, GroupAdmin):
+    pass
+
+
 @admin.register(User)
-class EdenUserAdmin(UserAdmin):
+class EdenUserAdmin(IdentityAdminPolicy, UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ("EDEN NEXUS", {"fields": ("display_name", "locale", "private_profile")}),
     )

@@ -97,6 +97,10 @@ CELERY_TASK_ALWAYS_EAGER = DEVELOPMENT and not REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+EDEN_VERIFY_REGISTRATION_EMAIL = not DEVELOPMENT or os.getenv(
+    "EDEN_VERIFY_REGISTRATION_EMAIL", "false"
+).lower() == "true"
 LOGGING = {
     "version": 1, "disable_existing_loggers": False,
     "formatters": {"json": {"()": "core.logging.JSONFormatter"}},

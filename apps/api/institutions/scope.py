@@ -24,6 +24,13 @@ def check_runtime_role():
              WHERE c.relnamespace = 'public'::regnamespace
                AND c.relname = ANY(%s)
                AND row_security_active(c.oid)
+               AND (c.relname <> 'academy_course' OR EXISTS (
+                   SELECT 1 FROM pg_trigger t
+                   JOIN pg_proc f ON f.oid = t.tgfoid
+                   WHERE t.tgrelid = c.oid AND t.tgname = 'eden_enrolled_course_boundary'
+                     AND t.tgenabled IN ('O', 'A') AND f.prosecdef
+                     AND f.proowner = c.relowner
+               ))
                AND has_table_privilege(c.oid, 'SELECT')
                AND NOT has_schema_privilege(c.relnamespace, 'CREATE')
                AND EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname IN ('eden_select', 'eden_all'))
@@ -33,7 +40,7 @@ def check_runtime_role():
         protected = {row[0] for row in cursor.fetchall()}
     if protected != PROTECTED_TABLES:
         raise ImproperlyConfigured(
-            "Unsafe runtime database role or missing PostgreSQL policies. "
+            "Unsafe runtime database role or missing PostgreSQL policies or course guard. "
             "Run migrations as a separate owner and check_tenant_access as the web role."
         )
 

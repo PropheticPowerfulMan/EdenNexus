@@ -24,7 +24,7 @@ The account module now includes TOTP, recovery codes, a password recovery worker
 
 ## Original backlog for reference
 
-1. Verified email, recovery, MFA/WebAuthn, shared throttling, session migration and expanded sensitive audit events.
+1. Validate registration email, recovery delivery, TOTP and shared limits with real infrastructure. Add WebAuthn and review privileged audit events and legacy account ownership.
 2. Full assignment marking, exams, prerequisites, learning paths and certificate revocation.
 3. Private object storage, upload quarantine, malware scanning and authorized delivery.
 4. PostgreSQL tenant policy, direct database-path tests and representative query analysis.

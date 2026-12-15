@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from core.models import AuditEvent
-from . import factors
+from . import factors, registration
 from .serializers import RegistrationSerializer, LoginSerializer, UserSerializer
 
 
@@ -31,16 +31,33 @@ class RegisterView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
-    @extend_schema(request=RegistrationSerializer, responses={201: UserSerializer})
+    @extend_schema(request=RegistrationSerializer, responses={
+        201: UserSerializer, 202: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT, 503: OpenApiTypes.OBJECT,
+    })
     def post(self, request):
         serializer = RegistrationSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        gated = registration.requires_confirmation()
+        challenge = {"email_verification_required": True}
+        if not serializer.is_valid():
+            if gated and "email_code" in serializer.errors:
+                return Response(challenge, status=400)
+            return Response(serializer.errors, status=400)
         values = serializer.validated_data
+        values.pop("email_code", None)
+        if gated:
+            if "email_code" not in request.data:
+                if not registration.issue(request.session, values["email"]):
+                    return Response({"detail": "Registration temporarily unavailable."}, status=503)
+                return Response(challenge, status=202)
+            if not registration.verify(request.session, values["email"], request.data["email_code"]):
+                return Response(challenge, status=400)
         try:
             with transaction.atomic():
                 user = get_user_model().objects.create_user(username=str(uuid.uuid4()), **values)
                 AuditEvent.objects.create(actor=user, action="account.register")
         except IntegrityError:
+            if gated:
+                return Response(challenge, status=400)
             return Response({"detail": "An account with these details cannot be created."}, status=400)
         login(request, user)
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)

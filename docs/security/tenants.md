@@ -12,6 +12,8 @@ Run migrations, private imports, bootstrapping and encrypted backup or restore t
 
 ## Boundary
 
+Migration `institutions/0003_enrolled_course_boundary` installs a PostgreSQL trigger that rejects changes to the institution or prerequisite of a course with enrollments. It also covers bulk updates and editors whose session cannot read other learners' records. Title edits and prerequisite changes on empty courses remain possible. The trigger runs under the migration owner with a fixed search path and returns no learner details. Preserve that ownership when restoring the database. The runtime check also requires the enabled trigger and its owner privileges.
+
 The authenticated user comes from Django's validated session. Transaction-local settings in [scope.py](../../apps/api/institutions/scope.py) associate database activity with that user. Campus actions bind the selected institution after membership verification. An invitation is matched by digest. Verification is bound to an exact certificate UUID and a published course. Private courses additionally require active membership. The verification view returns only public certificate fields. Enrollment IDs and student identities must stay out of that response.
 
 The database filters institutional courses, lessons, learning records, studio work, library items, membership and board data, and owner-only journals. The API is still responsible for editorial status, roles, revocations, moderation, and the limited fields returned to each person. Catalog queries may read the actor's active memberships across several institutions. Campus boards require a selected institution. Private journals have no staff exception.

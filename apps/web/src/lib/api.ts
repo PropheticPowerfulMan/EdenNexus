@@ -80,6 +80,7 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public requiresCode = false,
+    public requiresEmailCode = false,
   ) {
     super(message);
   }
@@ -165,6 +166,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
           "Request failed / La demande a échoué",
       ),
       data.mfa_required === true,
+      data.email_verification_required === true,
     );
   }
   if (res.status === 204) return undefined as T;

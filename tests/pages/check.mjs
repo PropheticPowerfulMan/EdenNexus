@@ -79,7 +79,13 @@ await page.exposeFunction("edenReportPolicyViolation", (directive) => {
 });
 await page.addInitScript(() => {
   window.addEventListener("securitypolicyviolation", (event) => {
-    window.edenReportPolicyViolation(event.effectiveDirective);
+    window.edenReportPolicyViolation({
+      directive: event.effectiveDirective,
+      blocked: event.blockedURI,
+      source: event.sourceFile,
+      line: event.lineNumber,
+      column: event.columnNumber,
+    });
   });
 });
 page.on("response", (r) => {

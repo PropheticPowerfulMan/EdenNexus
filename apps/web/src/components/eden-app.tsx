@@ -1233,6 +1233,9 @@ function Discover({
   );
 }
 
+// Validation must never probe dynamic code generation on CSP-protected pages.
+z.config({ jitless: true });
+
 function AuthDialog({
   open,
   onClose,
@@ -1248,6 +1251,7 @@ function AuthDialog({
 }) {
   const [create, setCreate] = useState(false),
     [code, setCode] = useState<string | null>(null),
+    [emailCode, setEmailCode] = useState<string | null>(null),
     [error, setError] = useState("");
   const qc = useQueryClient();
   const schema = z.object({
@@ -1281,6 +1285,7 @@ function AuthDialog({
     // Reset before the new fields appear so fast input cannot be cleared later.
     reset();
     setCode(null);
+    setEmailCode(null);
     setError("");
     setCreate(!create);
   }
@@ -1291,7 +1296,7 @@ function AuthDialog({
       return;
     }
     try {
-      const signedIn = await api<User>(
+      const signedIn = await api<User | { email_verification_required: true }>(
         create ? "/auth/register/" : "/auth/login/",
         {
           method: "POST",
@@ -1299,15 +1304,30 @@ function AuthDialog({
             ...data,
             locale,
             ...(code !== null ? { code: code.trim() } : {}),
+            ...(create && emailCode !== null ? { email_code: emailCode } : {}),
           }),
         },
       );
+      if ("email_verification_required" in signedIn) {
+        setEmailCode("");
+        return;
+      }
       signalSessionChange();
       qc.setQueryData(["me"], signedIn);
       await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       onClose();
       reset();
     } catch (e) {
+      if (create && e instanceof ApiError && e.requiresEmailCode) {
+        setError(
+          tr(
+            "Check your code. If it has expired, request a new one.",
+            "Vérifiez le code. S’il a expiré, demandez-en un nouveau.",
+          ),
+        );
+        setEmailCode("");
+        return;
+      }
       if (!create && e instanceof ApiError && e.requiresCode) {
         if (code !== null)
           setError(
@@ -1359,7 +1379,12 @@ function AuthDialog({
             )}
             <label>
               {tr("Email", "E-mail")}
-              <input type="email" autoComplete="email" {...field("email")} />
+              <input
+                type="email"
+                autoComplete="email"
+                readOnly={emailCode !== null}
+                {...field("email")}
+              />
               {errors.email && (
                 <small role="alert">{errors.email.message}</small>
               )}
@@ -1375,6 +1400,47 @@ function AuthDialog({
                 <small role="alert">{errors.password.message}</small>
               )}
             </label>
+            {create && emailCode !== null && (
+              <>
+                <p role="status" className="form-help" id="email-code-help">
+                  {tr(
+                    "If this address is eligible, you’ll receive an eight-digit code. Enter it here within 10 minutes. If you already have an account, sign in.",
+                    "Si cette adresse est disponible, vous recevrez un code à huit chiffres. Saisissez-le ici dans les 10 minutes. Si vous avez déjà un compte, connectez-vous.",
+                  )}
+                </p>
+                <label>
+                  {tr("Email verification code", "Code reçu par e-mail")}
+                  <input
+                    required
+                    autoFocus
+                    autoComplete="one-time-code"
+                    aria-describedby="email-code-help"
+                    inputMode="numeric"
+                    pattern="[0-9]{8}"
+                    maxLength={8}
+                    value={emailCode}
+                    onChange={(event) =>
+                      setEmailCode(event.target.value.replace(/\D/g, ""))
+                    }
+                  />
+                </label>
+                <p className="auth-switch">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setError("");
+                      setEmailCode(null);
+                    }}
+                  >
+                    {tr(
+                      "Change email or request a new code",
+                      "Modifier l’adresse ou demander un autre code",
+                    )}
+                  </button>
+                </p>
+              </>
+            )}
             {!create && code !== null && (
               <label>
                 {tr(
@@ -1392,7 +1458,7 @@ function AuthDialog({
                 />
               </label>
             )}
-            {create && (
+            {create && emailCode === null && (
               <p className="form-help">
                 {tr(
                   "Use 12+ characters. This development edition is for adults 18 and over. Use fictional data only.",
@@ -1408,9 +1474,14 @@ function AuthDialog({
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? tr("Please wait…", "Veuillez patienter…")
-                : create
-                  ? tr("Create account", "Créer un compte")
-                  : tr("Sign in", "Se connecter")}
+                : create && emailCode !== null
+                  ? tr(
+                      "Verify and create account",
+                      "Vérifier et créer le compte",
+                    )
+                  : create
+                    ? tr("Create account", "Créer un compte")
+                    : tr("Sign in", "Se connecter")}
               <ArrowRight size={16} />
             </Button>
           </form>
@@ -1425,7 +1496,7 @@ function AuthDialog({
             {create
               ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
               : tr("New to Eden Nexus?", "Nouveau sur Eden Nexus ?")}{" "}
-            <button type="button" onClick={changeMode}>
+            <button type="button" disabled={isSubmitting} onClick={changeMode}>
               {create
                 ? tr("Sign in", "Se connecter")
                 : tr("Create account", "Créer un compte")}

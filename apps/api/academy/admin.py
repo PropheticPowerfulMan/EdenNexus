@@ -1,6 +1,9 @@
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.db import IntegrityError
 from django.db.models import Q
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 from django.utils.html import format_html
 from .models import Course, Lesson, Enrollment, Certificate
 
@@ -26,6 +29,20 @@ class CourseAdmin(admin.ModelAdmin):
     list_filter = ["status", "category", ("institution", admin.RelatedOnlyFieldListFilter)]
     search_fields = ["title", "title_fr"]
     inlines = [LessonInline]
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except IntegrityError as exc:
+            # The enrollment may be hidden by RLS, or have arrived since form validation.
+            diag = getattr(exc.__cause__, "diag", None)
+            if not object_id or getattr(diag, "constraint_name", None) != "eden_enrolled_course_boundary":
+                raise
+            self.message_user(
+                request, "Changes discarded. An enrolled course cannot change institution or prerequisite.",
+                messages.ERROR,
+            )
+            return HttpResponseRedirect(reverse("admin:academy_course_change", args=[object_id]))
 
     def get_queryset(self, request):
         return managed_courses(request)

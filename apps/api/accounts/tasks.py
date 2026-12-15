@@ -15,6 +15,17 @@ from .models import User
 logger = logging.getLogger(__name__)
 
 
+@shared_task(ignore_result=True)
+def deliver_registration(ticket):
+    from .registration import deliver
+
+    try:
+        deliver(ticket)
+    except Exception:
+        # SMTP and database errors may expose the destination or content.
+        logger.error("Registration mail delivery failed")
+
+
 class ResetToken(PasswordResetTokenGenerator):
     def _make_hash_value(self, user, timestamp):
         return super()._make_hash_value(user, timestamp) + ":" + user.mfa_secret

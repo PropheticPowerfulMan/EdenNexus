@@ -13,7 +13,7 @@ Use the panel icon to retract the sidebar or reopen it. See [navigation, theme a
 
 ## Security and learning update
 
-The connected app supports authenticator setup under **Signed-in devices**, one-use recovery codes and password recovery. Staff must enroll before accessing production administration. The classroom release adds prerequisite checks and certificate revocation. Public Pages includes bilingual learning paths and a script policy generated from the exported HTML. It accepts no account credentials.
+The connected app checks email ownership before production self-registration. It supports authenticator setup under **Signed-in devices**, one-use recovery codes and password recovery. Staff must enroll before accessing production administration. The classroom release adds prerequisite checks and certificate revocation. Public Pages includes bilingual learning paths and a script policy generated from the exported HTML. It accepts no account credentials.
 
 Read the [deployment and key rotation guide](docs/operations/service-readiness.md), [account controls](docs/security/identity.md) and [database isolation guide](docs/security/tenants.md) before configuring services. Use a separate database owner for migrations and the restricted runtime role for requests. The development Compose file is for local demonstrations.
 
@@ -28,7 +28,7 @@ This is a bilingual development build for local use with fictional adult account
 | Discipleship | Courses and encrypted, owner-only journals | Use fictional content. No age verification, pastoral care or mentorship infrastructure |
 | African heritage | Filter by date, browse three research prompts and three cited readings in both languages | Expert review pending. No historical boundaries or archive licensing claims |
 | Media | [Three audio lessons in two languages](docs/media.md), transcript, speed, explicit offline saving | Public originals only. No protected video or adaptive delivery |
-| Connect and Institutions | [Single-use campus invitations, membership roles, moderation and course totals](docs/campus.md) | No direct messaging. No independently verified child safeguarding or PostgreSQL row policies |
+| Connect and Institutions | [Single-use campus invitations, membership roles, moderation and course totals](docs/campus.md), [PostgreSQL access policies](docs/security/tenants.md) | No direct messaging. Child safeguarding and real deployment permissions still need independent verification. |
 | Assistants | [Eight modes for approved-source retrieval](docs/assistants.md), citations, bilingual comparison, daily quota | Local search without a generative model, embeddings or third-party calls |
 | Membership | [Signed sandbox billing simulation](docs/billing.md) for cards and mobile money | No funds, paid privileges or production accounts |
 | Administration | Django staff management at /admin/ on the API origin, explicit review permissions, audit events | Operations dashboard, production access review and disaster recovery exercises remain open |

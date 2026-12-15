@@ -1,9 +1,11 @@
 import json
+import os
 import time
 import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection
 from rest_framework.test import APIClient
 
 from core.models import AuditEvent
@@ -62,6 +64,15 @@ def event(buyer, params):
 
 def test_no_live_payment_paths(settings, buyer, params):
     key = start(buyer, params)
+    if os.environ.get("EDEN_POSTGRES_CHECKS") == "1":
+        # Production requests reject the schema owner. Use the CI web role
+        # inside pytest-django's rolled-back test transaction.
+        assert connection.vendor == "postgresql" and connection.in_atomic_block
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT current_database(), current_user")
+            assert cursor.fetchone() == ("test_eden_ci", "eden_ci")
+            cursor.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO eden_runtime")
+            cursor.execute("SET LOCAL ROLE eden_runtime")
     settings.DEVELOPMENT = False
     assert buyer.get(BASE).status_code == 404
     assert buyer.post(BASE, params, format="json").status_code == 404

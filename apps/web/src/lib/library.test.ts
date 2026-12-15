@@ -27,7 +27,7 @@ describe("library discovery and bibliography", () => {
   });
   it("keeps metadata on one line and omits missing fields", () => {
     const result = citationRIS(
-      { id: "demo", title: "Book\nAU  - Spurious" },
+      { id: "demo", title: "Book\nAU  - Spurious", title_fr: "" },
       "fr",
     );
     expect(result).toContain("\r\nLA  - en");

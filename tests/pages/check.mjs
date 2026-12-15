@@ -74,6 +74,14 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 const faults = [];
+await page.exposeFunction("edenReportPolicyViolation", (directive) => {
+  faults.push(["CSP", directive]);
+});
+await page.addInitScript(() => {
+  window.addEventListener("securitypolicyviolation", (event) => {
+    window.edenReportPolicyViolation(event.effectiveDirective);
+  });
+});
 page.on("response", (r) => {
   if (r.status() >= 400) faults.push([r.status(), r.url()]);
 });
@@ -101,6 +109,14 @@ try {
     page.getByRole("link", { name: "Learning how to learn", exact: true }),
   ).toBeVisible();
   console.log("Catalogue OK", base);
+  const policy = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute("content");
+  assert.match(policy, /script-src 'self' 'sha256-/);
+  assert.doesNotMatch(
+    policy.split(";").find((rule) => rule.trim().startsWith("script-src ")),
+    /unsafe-/,
+  );
   const routePayload = await context.request.get(base + "manual.txt");
   assert.equal(routePayload.status(), 200);
   assert.equal(

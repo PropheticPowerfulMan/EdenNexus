@@ -20,6 +20,7 @@ $envText = Get-Content -LiteralPath (Join-Path $repoPath '.env.example') -Raw
 $envText = $envText.Replace('DJANGO_SECRET_KEY=', ('DJANGO_SECRET_KEY=' + (New-LocalSecret)))
 $envText = $envText.Replace('POSTGRES_PASSWORD=', ('POSTGRES_PASSWORD=' + (New-LocalSecret)))
 $envText = $envText.Replace('JOURNAL_ENCRYPTION_KEY=', ('JOURNAL_ENCRYPTION_KEY=' + (New-JournalKey)))
+$envText = $envText.Replace('EDEN_MFA_KEY=', ('EDEN_MFA_KEY=' + (New-JournalKey)))
 [System.IO.File]::WriteAllText($envPath, $envText, (New-Object System.Text.UTF8Encoding $false))
 Write-Output 'Created .env with independent local secrets. Keep this file private.'
 

@@ -13,6 +13,17 @@
         "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
         "image_key": "learning",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": true,
+          "next": [
+            {
+              "slug": "the-art-of-teaching",
+              "title": "The art of purposeful teaching",
+              "title_fr": "L'art d'enseigner avec intention"
+            }
+          ],
+          "prerequisite": null
+        },
         "lessons": [
           {
             "body": "Learning begins with a useful question. Choose a topic that matters to you and write one question you want to answer. List what you already know and separate it from what you assume. This makes your study goal concrete.\n\nPractice: write a question about a subject you are studying, then explain why the answer would be useful. Save the question in your own notes. This demonstration lesson offers a learning activity, not a graded academic qualification.",
@@ -56,6 +67,15 @@
         "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
         "image_key": "teaching",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": false,
+          "next": [],
+          "prerequisite": {
+            "slug": "learning-how-to-learn",
+            "title": "Learning how to learn",
+            "title_fr": "Apprendre à apprendre"
+          }
+        },
         "lessons": [
           {
             "body": "Describe what a learner should be able to do after your lesson. Prefer observable actions such as explain, compare or create. Match the scope to the time available.\n\nPractice: replace 'understand the topic' with a specific action and a simple way for the learner to demonstrate it.",
@@ -99,6 +119,17 @@
         "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
         "image_key": "faith",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": true,
+          "next": [
+            {
+              "slug": "reading-the-bible-with-context",
+              "title": "Reading the Bible with context",
+              "title_fr": "Lire la Bible dans son contexte"
+            }
+          ],
+          "prerequisite": null
+        },
         "lessons": [
           {
             "body": "Christian discipleship includes learning, prayer, community and service. Christians express these practices in different traditions. This course introduces reflective activities without claiming to assess anyone's relationship with God.\n\nReflection: what do humility, curiosity and care for others look like in your learning?",
@@ -142,6 +173,15 @@
         "id": "bc9d7345-e936-5371-a793-d08c168b4927",
         "image_key": "scripture",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": false,
+          "next": [],
+          "prerequisite": {
+            "slug": "foundations-of-faith",
+            "title": "Foundations of faith & everyday life",
+            "title_fr": "Fondements de la foi et vie quotidienne"
+          }
+        },
         "lessons": [
           {
             "body": "Notice repeated words, speakers and literary structure before deciding what a passage means. Write down what the text says separately from what you infer.\n\nPractice: use a legally available Bible translation of your choice and list three observations from a short passage.",
@@ -177,6 +217,17 @@
         "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
         "image_key": "heritage",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": true,
+          "next": [
+            {
+              "slug": "kingdom-of-kongo",
+              "title": "Researching the Kingdom of Kongo",
+              "title_fr": "Étudier le royaume du Kongo"
+            }
+          ],
+          "prerequisite": null
+        },
         "lessons": [
           {
             "body": "Africa's histories are diverse. A responsible introduction avoids treating a continent as one culture or one timeless story. Begin with a particular place, period and historical question.\n\nPractice: choose a research question and identify whose perspectives might be missing. This is a demonstration research-methods lesson, not an expert-reviewed historical article.",
@@ -220,6 +271,15 @@
         "id": "a063c26c-4bc5-5186-a087-24758960cb05",
         "image_key": "kongo",
         "instructor_name": "EDEN demonstration faculty · fictional",
+        "learning_path": {
+          "eligible": false,
+          "next": [],
+          "prerequisite": {
+            "slug": "exploring-african-heritage",
+            "title": "Exploring African heritage",
+            "title_fr": "Explorer les patrimoines africains"
+          }
+        },
         "lessons": [
           {
             "body": "The Kingdom of Kongo is the theme for this demonstration exercise. Before writing an account, define a time period and compare scholarly work, archival material and oral tradition. The exercise does not supply invented historical evidence.\n\nPractice: formulate a question about political organization, language or cultural exchange and list the kinds of evidence you would seek.",
@@ -257,6 +317,17 @@
     "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
     "image_key": "heritage",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": true,
+      "next": [
+        {
+          "slug": "kingdom-of-kongo",
+          "title": "Researching the Kingdom of Kongo",
+          "title_fr": "Étudier le royaume du Kongo"
+        }
+      ],
+      "prerequisite": null
+    },
     "lessons": [
       {
         "body": "Africa's histories are diverse. A responsible introduction avoids treating a continent as one culture or one timeless story. Begin with a particular place, period and historical question.\n\nPractice: choose a research question and identify whose perspectives might be missing. This is a demonstration research-methods lesson, not an expert-reviewed historical article.",
@@ -300,6 +371,17 @@
     "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
     "image_key": "faith",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": true,
+      "next": [
+        {
+          "slug": "reading-the-bible-with-context",
+          "title": "Reading the Bible with context",
+          "title_fr": "Lire la Bible dans son contexte"
+        }
+      ],
+      "prerequisite": null
+    },
     "lessons": [
       {
         "body": "Christian discipleship includes learning, prayer, community and service. Christians express these practices in different traditions. This course introduces reflective activities without claiming to assess anyone's relationship with God.\n\nReflection: what do humility, curiosity and care for others look like in your learning?",
@@ -343,6 +425,15 @@
     "id": "a063c26c-4bc5-5186-a087-24758960cb05",
     "image_key": "kongo",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": false,
+      "next": [],
+      "prerequisite": {
+        "slug": "exploring-african-heritage",
+        "title": "Exploring African heritage",
+        "title_fr": "Explorer les patrimoines africains"
+      }
+    },
     "lessons": [
       {
         "body": "The Kingdom of Kongo is the theme for this demonstration exercise. Before writing an account, define a time period and compare scholarly work, archival material and oral tradition. The exercise does not supply invented historical evidence.\n\nPractice: formulate a question about political organization, language or cultural exchange and list the kinds of evidence you would seek.",
@@ -378,6 +469,17 @@
     "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
     "image_key": "learning",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": true,
+      "next": [
+        {
+          "slug": "the-art-of-teaching",
+          "title": "The art of purposeful teaching",
+          "title_fr": "L'art d'enseigner avec intention"
+        }
+      ],
+      "prerequisite": null
+    },
     "lessons": [
       {
         "body": "Learning begins with a useful question. Choose a topic that matters to you and write one question you want to answer. List what you already know and separate it from what you assume. This makes your study goal concrete.\n\nPractice: write a question about a subject you are studying, then explain why the answer would be useful. Save the question in your own notes. This demonstration lesson offers a learning activity, not a graded academic qualification.",
@@ -421,6 +523,15 @@
     "id": "bc9d7345-e936-5371-a793-d08c168b4927",
     "image_key": "scripture",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": false,
+      "next": [],
+      "prerequisite": {
+        "slug": "foundations-of-faith",
+        "title": "Foundations of faith & everyday life",
+        "title_fr": "Fondements de la foi et vie quotidienne"
+      }
+    },
     "lessons": [
       {
         "body": "Notice repeated words, speakers and literary structure before deciding what a passage means. Write down what the text says separately from what you infer.\n\nPractice: use a legally available Bible translation of your choice and list three observations from a short passage.",
@@ -456,6 +567,15 @@
     "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
     "image_key": "teaching",
     "instructor_name": "EDEN demonstration faculty · fictional",
+    "learning_path": {
+      "eligible": false,
+      "next": [],
+      "prerequisite": {
+        "slug": "learning-how-to-learn",
+        "title": "Learning how to learn",
+        "title_fr": "Apprendre à apprendre"
+      }
+    },
     "lessons": [
       {
         "body": "Describe what a learner should be able to do after your lesson. Prefer observable actions such as explain, compare or create. Match the scope to the time available.\n\nPractice: replace 'understand the topic' with a specific action and a simple way for the learner to demonstrate it.",

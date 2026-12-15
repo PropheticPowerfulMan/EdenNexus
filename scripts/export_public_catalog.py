@@ -19,7 +19,7 @@ OUTPUT = ROOT / "apps/web/public/catalog.json"
 PAGE = "count next previous results"
 COURSE = (
     "id slug title title_fr summary summary_fr category level duration_minutes "
-    "instructor_name image_key lessons enrolled completed_lesson_ids progress certificate_id"
+    "instructor_name image_key lessons enrolled completed_lesson_ids progress certificate_id learning_path"
 )
 LESSON = "id title title_fr body body_fr position"
 RESOURCE = "id title title_fr description description_fr kind body body_fr license author"
@@ -38,7 +38,7 @@ def check_fields(obj, names):
     # Fail closed if the API starts returning additional fields, including nested data.
     require(isinstance(obj, dict) and set(obj) == set(names.split()), "Review the public API fields")
     for key, value in obj.items():
-        if key not in ("lessons", "completed_lesson_ids", "results"):
+        if key not in ("lessons", "completed_lesson_ids", "results", "learning_path"):
             require(not isinstance(value, (list, dict)), "Unexpected nested data")
 
 
@@ -138,6 +138,14 @@ def export():
         check_fields(course, COURSE)
         slug = course["slug"]
         require(re.fullmatch(r"[-a-zA-Z0-9_]+", slug), "Unexpected course slug")
+        path = course["learning_path"]
+        require(isinstance(path, dict) and set(path) == {"eligible", "prerequisite", "next"},
+                "Unexpected path fields")
+        require(path["eligible"] is (path["prerequisite"] is None) and isinstance(path["next"], list),
+                "Unexpected learner credentials")
+        for step in path["next"] + ([] if path["prerequisite"] is None else [path["prerequisite"]]):
+            check_fields(step, "slug title title_fr")
+            require(re.fullmatch(r"[-a-zA-Z0-9_]+", step["slug"]), "Invalid path destination")
         require(
             course["enrolled"] is False and course["completed_lesson_ids"] == []
             and course["progress"] == 0 and course["certificate_id"] is None,
@@ -150,6 +158,13 @@ def export():
             check_fields(lesson, LESSON)
             lesson["id"] = static_id(f"courses/{slug}/lessons/{lesson['position']}")
         catalog[detail] = course
+
+    for route_key, item in catalog.items():
+        if route_key.startswith("/courses/") and "learning_path" in item:
+            path = item["learning_path"]
+            for step in path["next"] + ([] if path["prerequisite"] is None else [path["prerequisite"]]):
+                target = catalog.get("/courses/" + step["slug"] + "/")
+                require(target and all(target[k] == v for k, v in step.items()), "Unexpected path destination")
 
     for reading in pages(catalog, "/heritage/"):
         check_fields(reading, HERITAGE)

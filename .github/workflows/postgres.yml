@@ -71,6 +71,8 @@ jobs:
           docker exec -i -e EDEN_APP_PASSWORD "$PG_SERVICE" psql -X -U eden_bootstrap -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           \getenv role_pass EDEN_APP_PASSWORD
           CREATE ROLE eden_ci LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD :'role_pass';
+          CREATE ROLE eden_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+          GRANT eden_runtime TO eden_ci;
           ALTER ROLE eden_ci SET lock_timeout = '10s';
           ALTER ROLE eden_ci SET statement_timeout = '60s';
           CREATE DATABASE eden_ci OWNER eden_ci;
@@ -102,3 +104,6 @@ jobs:
           python scripts/verify_postgres_restore.py verify > "$scratch/restored"
           diff -u "$scratch/expected" "$scratch/restored"
           tail -n 1 "$scratch/restored"
+          docker exec "$PG_SERVICE" psql -X -U eden_bootstrap -d eden_restore -v ON_ERROR_STOP=1 \
+            -c 'GRANT SELECT ON ALL TABLES IN SCHEMA public TO eden_runtime'
+          PGOPTIONS='-c role=eden_runtime' python apps/api/manage.py check_tenant_access

@@ -26,14 +26,48 @@ class RegistrationSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField()
+    email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+    code = serializers.CharField(write_only=True, max_length=32, required=False, allow_blank=True)
 
 
 class UserSerializer(serializers.ModelSerializer):
     locale = serializers.ChoiceField(choices=["en", "fr"], read_only=True)
+    mfa_enabled = serializers.BooleanField(read_only=True)
+    mfa_enrollment_required = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = get_user_model()
-        fields = ["id", "email", "display_name", "locale", "private_profile"]
+        fields = ["id", "email", "display_name", "locale", "private_profile", "mfa_enabled",
+                  "mfa_enrollment_required"]
+
+
+class PasswordProofSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+
+
+class CodeSerializer(serializers.Serializer):
+    code = serializers.CharField(write_only=True, max_length=32)
+
+
+class DisableSerializer(PasswordProofSerializer, CodeSerializer):
+    pass
+
+
+class ResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class ResetConfirmSerializer(PasswordProofSerializer):
+    uid = serializers.UUIDField()
+    token = serializers.CharField(write_only=True, max_length=128)
+
+
+class SetupResponseSerializer(serializers.Serializer):
+    secret = serializers.CharField()
+    otpauth_uri = serializers.CharField()
+
+
+class CodesResponseSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
 

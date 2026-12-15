@@ -104,6 +104,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/auth/logout/:
     post:
       operationId: v1_auth_logout_create
@@ -127,6 +134,131 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/mfa/confirm/:
+    post:
+      operationId: v1_auth_mfa_confirm_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Code'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Code'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Code'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodesResponse'
+          description: ''
+  /api/v1/auth/mfa/disable/:
+    post:
+      operationId: v1_auth_mfa_disable_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disable'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Disable'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Disable'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/mfa/setup/:
+    post:
+      operationId: v1_auth_mfa_setup_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordProof'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordProof'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordProof'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupResponse'
+          description: ''
+  /api/v1/auth/password/confirm/:
+    post:
+      operationId: v1_auth_password_confirm_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetConfirm'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: v1_auth_password_reset_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/auth/register/:
     post:
@@ -479,6 +611,35 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+    post:
+      operationId: v1_certificates_create
+      parameters:
+      - in: path
+        name: certificate_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevocationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RevocationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RevocationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/courses/:
     get:
       operationId: v1_courses_list
@@ -1323,6 +1484,24 @@ components:
       - id
       - payment_method
       - plan
+    Code:
+      type: object
+      properties:
+        code:
+          type: string
+          writeOnly: true
+          maxLength: 32
+      required:
+      - code
+    CodesResponse:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
     CouponEnum:
       enum:
       - EDEN-DEMO
@@ -1386,6 +1565,10 @@ components:
           type: string
           nullable: true
           readOnly: true
+        learning_path:
+          type: object
+          additionalProperties: {}
+          readOnly: true
       required:
       - category
       - certificate_id
@@ -1393,6 +1576,7 @@ components:
       - enrolled
       - id
       - instructor_name
+      - learning_path
       - lessons
       - progress
       - slug
@@ -1423,6 +1607,20 @@ components:
         * `publish` - publish
         * `return` - return
         * `archive` - archive
+    Disable:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        code:
+          type: string
+          writeOnly: true
+          maxLength: 32
+      required:
+      - code
+      - password
     Draft:
       type: object
       properties:
@@ -1698,10 +1896,15 @@ components:
         email:
           type: string
           format: email
+          maxLength: 254
         password:
           type: string
           writeOnly: true
           maxLength: 128
+        code:
+          type: string
+          writeOnly: true
+          maxLength: 32
       required:
       - email
       - password
@@ -1844,6 +2047,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Resource'
+    PasswordProof:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - password
     PatchedJournal:
       type: object
       properties:
@@ -1912,6 +2124,14 @@ components:
           minimum: 1
       required:
       - score
+    ReasonEnum:
+      enum:
+      - issued_in_error
+      - integrity
+      type: string
+      description: |-
+        * `issued_in_error` - issued_in_error
+        * `integrity` - integrity
     Registration:
       type: object
       properties:
@@ -1943,6 +2163,33 @@ components:
           maxLength: 500
       required:
       - reason
+    ResetConfirm:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        uid:
+          type: string
+          format: uuid
+        token:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - password
+      - token
+      - uid
+    ResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
     ResolutionInput:
       type: object
       properties:
@@ -2096,6 +2343,13 @@ components:
         * `rejected` - Rejected
         * `replaced` - Replaced
         * `withdrawn` - Withdrawn
+    RevocationInput:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+      required:
+      - reason
     RoleEnum:
       enum:
       - student
@@ -2128,6 +2382,16 @@ components:
       - locale
       - mode
       - query
+    SetupResponse:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+      required:
+      - otpauth_uri
+      - secret
     Simulation:
       type: object
       properties:
@@ -2165,11 +2429,19 @@ components:
           readOnly: true
         private_profile:
           type: boolean
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        mfa_enrollment_required:
+          type: boolean
+          readOnly: true
       required:
       - display_name
       - email
       - id
       - locale
+      - mfa_enabled
+      - mfa_enrollment_required
   securitySchemes:
     cookieAuth:
       type: apiKey

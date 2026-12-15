@@ -13,6 +13,7 @@ import { api, type Locale, type Page, type User } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import css from "./sessions.module.css";
+import { AccountProtection } from "./account-protection";
 
 type Translate = (en: string, fr: string) => string;
 type Props = { locale: Locale; tr: Translate; user?: User; onAuth: () => void };
@@ -86,6 +87,7 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
           )}
         </p>
       </div>
+      {user && <AccountProtection user={user} tr={tr} />}
       {!user && (
         <Button onClick={onAuth}>
           {tr(

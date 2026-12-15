@@ -11,6 +11,12 @@ An education, discipleship and African heritage ecosystem built as a Next.js/Dja
 
 Use the panel icon to retract the sidebar or reopen it. See [navigation, theme and data-saving controls](docs/testing/display-controls.md). Use the install control in the sign-in dialog or the manual page. The reader has 18 pages per edition, chapter selection, language switching, text mode, keyboard navigation and zoom. GitHub Pages delivers the anonymous catalogue, audio and guides. The connected application needs Django for accounts, private data and progress. See [deployment and verification](docs/operations/github-pages.md).
 
+## Security and learning update
+
+The connected app supports authenticator setup under **Signed-in devices**, one-use recovery codes and password recovery. Staff must enroll before accessing production administration. The classroom release adds prerequisite checks and certificate revocation. Public Pages includes bilingual learning paths and a script policy generated from the exported HTML. It accepts no account credentials.
+
+Read the [deployment and key rotation guide](docs/operations/service-readiness.md), [account controls](docs/security/identity.md) and [database isolation guide](docs/security/tenants.md) before configuring services. Use a separate database owner for migrations and the restricted runtime role for requests. The development Compose file is for local demonstrations.
+
 ## Current milestone
 
 This is a bilingual development build for local use with fictional adult accounts. It uses a Django modular monolith and a Next.js App Router client. The PostgreSQL deployment and external integrations have not been qualified for production.

@@ -1,15 +1,22 @@
 import base64
 import hashlib
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, MultiFernet
 from django.conf import settings
 from django.db import models
 
 
-def journal_cipher():
+def journal_keys():
     key = settings.JOURNAL_ENCRYPTION_KEY
     if not key:
+        if not settings.DEVELOPMENT:
+            raise RuntimeError("Missing journal key")
         key = base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest())
-    return Fernet(key)
+    return [Fernet(key), *(Fernet(k) for k in settings.JOURNAL_PREVIOUS_KEYS)]
+
+
+def journal_cipher():
+    # Only the first key encrypts new entries. Retired keys are read-only.
+    return MultiFernet(journal_keys())
 
 
 class EncryptedTextField(models.TextField):

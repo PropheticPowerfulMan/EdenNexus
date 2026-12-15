@@ -18,7 +18,11 @@ The first increment connects accounts to course discovery, enrollment, lesson co
 
 Use the [acceptance matrix](../testing/acceptance-matrix.md) to distinguish these workflows from pending features. The complete production environment, independent accessibility verification, real integrations and restore evidence remain release gates.
 
-## Next increments
+## Subsequent implementation
+
+The account module now includes TOTP, recovery codes, a password recovery worker and tracked-session enforcement. Academy adds course links, prerequisite checks and credential revocation. PostgreSQL policies use a dedicated runtime role and actor-scoped transactions. [Deployment procedure and remaining gates](../operations/service-readiness.md).
+
+## Original backlog for reference
 
 1. Verified email, recovery, MFA/WebAuthn, shared throttling, session migration and expanded sensitive audit events.
 2. Full assignment marking, exams, prerequisites, learning paths and certificate revocation.

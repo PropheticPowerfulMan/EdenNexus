@@ -4,11 +4,15 @@ from django.shortcuts import get_object_or_404
 from django.http import Http404
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.types import OpenApiTypes
-from rest_framework import generics
+from rest_framework import generics, serializers
+from rest_framework.exceptions import PermissionDenied
+from django.utils import timezone
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from academy.models import Course, Enrollment, Lesson, LessonCompletion, Certificate
+from academy.paths import with_paths, require_previous
+from institutions.scope import bind_certificate
 from library.models import Resource
 from heritage.models import HistoricalArticle
 from discipleship.models import PrivateJournal
@@ -25,7 +29,8 @@ def tenant_filter(request):
 
 def visible_courses(request):
     enrollments = Enrollment.objects.filter(user=request.user).prefetch_related("completions").select_related("certificate") if request.user.is_authenticated else Enrollment.objects.none()
-    return Course.objects.filter(tenant_filter(request), status=Course.Status.PUBLISHED).prefetch_related(
+    published = Course.objects.filter(tenant_filter(request), status=Course.Status.PUBLISHED)
+    return with_paths(published, request.user).prefetch_related(
         "lessons", Prefetch("enrollments", queryset=enrollments)
     )
 
@@ -67,8 +72,9 @@ class CourseDetailView(generics.RetrieveAPIView):
 class EnrollView(APIView):
     @extend_schema(request=None, responses=CourseSerializer)
     def post(self, request, slug):
-        course = get_object_or_404(visible_courses(request), slug=slug)
         with transaction.atomic():
+            course = get_object_or_404(visible_courses(request).select_for_update(of=("self",)), slug=slug)
+            require_previous(course, request.user)
             enrollment, created = Enrollment.objects.get_or_create(user=request.user, course=course)
             if created:
                 AuditEvent.objects.create(actor=request.user, action="course.enroll", object_id=str(course.id))
@@ -83,6 +89,7 @@ class CompleteLessonView(APIView):
         lesson = get_object_or_404(Lesson, pk=lesson_id, course=course)
         with transaction.atomic():
             enrollment = get_object_or_404(Enrollment.objects.select_for_update(), user=request.user, course=course)
+            require_previous(course, request.user)
             completion, created = LessonCompletion.objects.get_or_create(enrollment=enrollment, lesson=lesson)
             if created:
                 AuditEvent.objects.create(actor=request.user, action="lesson.complete", object_id=str(lesson.id))
@@ -104,19 +111,64 @@ class LearningView(APIView):
         return Response({"enrollments": enrollments, "completed_lessons": sum(len(v["completed_lesson_ids"]) for v in values), "certificates": sum(bool(v["certificate_id"]) for v in values)})
 
 
+class RevocationInput(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=["issued_in_error", "integrity"])
+
+
 class CertificateView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
-    def get(self, request, certificate_id):
-        certificate = get_object_or_404(Certificate.objects.select_related("enrollment__course"), pk=certificate_id)
+    def certificate(self, request, certificate_id, lock=False):
+        bind_certificate(certificate_id)
+        rows = Certificate.objects.select_related("enrollment__course").filter(
+            enrollment__course__status=Course.Status.PUBLISHED
+        )
+        if lock:
+            rows = rows.select_for_update(of=("self",))
+        certificate = get_object_or_404(rows, pk=certificate_id)
         institution_id = certificate.enrollment.course.institution_id
         if institution_id and (not request.user.is_authenticated or not request.user.memberships.filter(institution_id=institution_id, active=True).exists()):
             raise Http404
+        return certificate
+
+    def can_revoke(self, user, certificate):
+        institution = certificate.enrollment.course.institution_id
+        return bool(user.is_staff and user.pk != certificate.enrollment.user_id
+                    and user.has_perm("academy.revoke_certificate") and (
+                        not institution or user.memberships.filter(
+                            institution_id=institution, active=True, role="admin",
+                        ).exists()
+                    ))
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @transaction.atomic
+    def get(self, request, certificate_id):
+        certificate = self.certificate(request, certificate_id)
+        if certificate.revoked_at:
+            return Response({"verification_id": str(certificate.id), "valid": False, "status": "revoked"})
         return Response({"verification_id": str(certificate.id), "course_title": certificate.course_title,
                          "course_title_fr": certificate.course_title_fr, "issued_at": certificate.issued_at,
+                         "can_revoke": self.can_revoke(request.user, certificate),
                          "valid": True, "type": "Course completion", "issuer": "EDEN NEXUS",
                          "notice": "Demonstration learning certificate; not an accredited qualification. Learner identity is private."})
+
+    @extend_schema(request=RevocationInput, responses={204: None})
+    @transaction.atomic
+    def post(self, request, certificate_id):
+        if not request.user.is_staff or not request.user.has_perm("academy.revoke_certificate"):
+            raise PermissionDenied()
+        certificate = self.certificate(request, certificate_id, lock=True)
+        if not self.can_revoke(request.user, certificate):
+            raise PermissionDenied()
+        form = RevocationInput(data=request.data)
+        form.is_valid(raise_exception=True)
+        if not certificate.revoked_at:
+            certificate.revoked_at = timezone.now()
+            certificate.revoked_by = request.user
+            certificate.revocation_reason = form.validated_data["reason"]
+            certificate.save(update_fields=["revoked_at", "revoked_by", "revocation_reason"])
+            AuditEvent.objects.create(actor=request.user, action="certificate.revoke", object_id=str(certificate.id))
+        return Response(status=204)
 
 
 class ResourceListView(generics.ListAPIView):

@@ -8,6 +8,7 @@ from core.views import (HealthView, CourseListView, CourseDetailView, EnrollView
                         JournalListView, JournalDetailView, APIGuideView)
 
 urlpatterns = [
+    path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/sessions/", SessionListView.as_view()),
     path("api/v1/sessions/others/", RevokeOthersView.as_view()),
     path("api/v1/sessions/<uuid:pk>/revoke/", RevokeView.as_view()),

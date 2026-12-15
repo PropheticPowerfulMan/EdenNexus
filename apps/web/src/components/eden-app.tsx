@@ -1,6 +1,13 @@
 "use client";
 import { DesktopMenuToggle, DisplayControls } from "./display-controls";
 import { InstallApp, useInstallPrompt } from "./install-app";
+import {
+  RecoveryDialog,
+  readResetLink,
+  signalSessionChange,
+  localTab,
+} from "./account-recovery";
+import { CoursePath } from "./course-path";
 import { publicPath, isPages } from "@/lib/base-path";
 import { QRCodeSVG } from "qrcode.react";
 import { Headphones, School, CreditCard } from "lucide-react";
@@ -58,6 +65,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
   api,
+  ApiError,
   localize,
   courseTone,
   type Locale,
@@ -181,6 +189,7 @@ function Workspace() {
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
     [authOpen, setAuthOpen] = useState(false),
+    [recovery, setRecovery] = useState<string | null>(null),
     [search, setSearch] = useState(""),
     [offline, setOffline] = useState(false),
     [notice, setNotice] = useState("");
@@ -192,6 +201,36 @@ function Workspace() {
     retry: false,
   });
   const user = me.data;
+  useEffect(() => {
+    if (isPages) return;
+    const readLink = () => {
+      const link = readResetLink();
+      if (link) {
+        setAuthOpen(false);
+        setRecovery(link);
+      }
+    };
+    readLink();
+    window.addEventListener("hashchange", readLink);
+    const channel =
+      typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("eden-session")
+        : null;
+    if (channel)
+      channel.onmessage = (event) => {
+        if (event.data === localTab || typeof event.data !== "string") return;
+        qc.clear();
+        window.location.reload();
+      };
+    return () => {
+      channel?.close();
+      window.removeEventListener("hashchange", readLink);
+    };
+  }, [qc]);
+  useEffect(() => {
+    if (user?.mfa_enrollment_required && pathname !== "/sessions")
+      router.replace("/sessions");
+  }, [user, pathname, router]);
   const mobileOpener = useRef<HTMLButtonElement>(null);
   const mobileCloser = useRef<HTMLButtonElement>(null);
   function closeMenu() {
@@ -260,6 +299,7 @@ function Workspace() {
   async function logout() {
     try {
       await api("/auth/logout/", { method: "POST", body: "{}" });
+      signalSessionChange();
       await qc.cancelQueries();
       qc.setQueryData(["me"], null);
       qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
@@ -686,7 +726,12 @@ function Workspace() {
             </section>
           )}
           {certificatePath && !isPages && (
-            <CertificatePage id={pathname.split("/")[2]} {...{ locale, tr }} />
+            <CertificatePage
+              key={user?.id || "guest"}
+              id={pathname.split("/")[2]}
+              userId={user?.id}
+              {...{ locale, tr }}
+            />
           )}
         </main>
         <footer className="footer">
@@ -711,7 +756,23 @@ function Workspace() {
         <AuthDialog
           open={authOpen}
           onClose={() => setAuthOpen(false)}
+          onRecover={() => {
+            setAuthOpen(false);
+            setRecovery("");
+          }}
           {...{ tr, locale }}
+        />
+      )}
+      {!isPages && recovery !== null && (
+        <RecoveryDialog
+          key={recovery}
+          token={recovery}
+          tr={tr}
+          onClose={() => setRecovery(null)}
+          onLogin={() => {
+            setRecovery(null);
+            setAuthOpen(true);
+          }}
         />
       )}
     </div>
@@ -1175,15 +1236,18 @@ function Discover({
 function AuthDialog({
   open,
   onClose,
+  onRecover,
   tr,
   locale,
 }: {
   open: boolean;
   onClose: () => void;
+  onRecover: () => void;
   tr: Tr;
   locale: Locale;
 }) {
   const [create, setCreate] = useState(false),
+    [code, setCode] = useState<string | null>(null),
     [error, setError] = useState("");
   const qc = useQueryClient();
   const schema = z.object({
@@ -1216,6 +1280,7 @@ function AuthDialog({
   function changeMode() {
     // Reset before the new fields appear so fast input cannot be cleared later.
     reset();
+    setCode(null);
     setError("");
     setCreate(!create);
   }
@@ -1228,13 +1293,32 @@ function AuthDialog({
     try {
       const signedIn = await api<User>(
         create ? "/auth/register/" : "/auth/login/",
-        { method: "POST", body: JSON.stringify({ ...data, locale }) },
+        {
+          method: "POST",
+          body: JSON.stringify({
+            ...data,
+            locale,
+            ...(code !== null ? { code: code.trim() } : {}),
+          }),
+        },
       );
+      signalSessionChange();
       qc.setQueryData(["me"], signedIn);
       await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       onClose();
       reset();
     } catch (e) {
+      if (!create && e instanceof ApiError && e.requiresCode) {
+        if (code !== null)
+          setError(
+            tr(
+              "Check the code and try again.",
+              "Vérifiez le code et réessayez.",
+            ),
+          );
+        setCode("");
+        return;
+      }
       setError((e as Error).message);
     }
   }
@@ -1291,6 +1375,23 @@ function AuthDialog({
                 <small role="alert">{errors.password.message}</small>
               )}
             </label>
+            {!create && code !== null && (
+              <label>
+                {tr(
+                  "Authenticator or recovery code",
+                  "Code d’authentification ou de secours",
+                )}
+                <input
+                  required
+                  autoFocus
+                  autoComplete="one-time-code"
+                  spellCheck={false}
+                  value={code}
+                  maxLength={64}
+                  onChange={(event) => setCode(event.target.value)}
+                />
+              </label>
+            )}
             {create && (
               <p className="form-help">
                 {tr(
@@ -1313,6 +1414,13 @@ function AuthDialog({
               <ArrowRight size={16} />
             </Button>
           </form>
+          {!create && (
+            <p className="auth-switch">
+              <button type="button" disabled={isSubmitting} onClick={onRecover}>
+                {tr("Forgot password?", "Mot de passe oublié ?")}
+              </button>
+            </p>
+          )}
           <p className="auth-switch">
             {create
               ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
@@ -1565,25 +1673,29 @@ function CoursePage({
     const position = Number(
       new URLSearchParams(window.location.search).get("lesson"),
     );
-    if (Number.isSafeInteger(position) && position > 0)
-      setSelected(position - 1);
+    setSelected(
+      Number.isSafeInteger(position) && position > 0 ? position - 1 : 0,
+    );
+    setError("");
   }, [slug]);
   const course = useQuery({
     queryKey: ["course", slug, user?.id],
     queryFn: () => api<Course>("/courses/" + slug + "/"),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
   const mutation = useMutation({
     mutationFn: async (path: string) =>
       api(path, { method: "POST", body: "{}" }),
     onSuccess: async () => {
       setError("");
-      await qc.invalidateQueries({ queryKey: ["course", slug] });
+      await qc.invalidateQueries({ queryKey: ["course"] });
       await qc.invalidateQueries({ queryKey: ["learning"] });
     },
     onError: (e) => setError((e as Error).message),
   });
   const c = course.data;
-  if (!c)
+  if (!c || course.isError)
     return (
       <State
         loading={course.isLoading}
@@ -1627,8 +1739,10 @@ function CoursePage({
         </div>
         <img src={publicPath("/art-" + courseTone(c) + ".svg")} alt="" />
       </section>
+      <CoursePath course={c} locale={locale} tr={tr} signedIn={Boolean(user)} />
       {!c.enrolled ? (
-        !isPages && (
+        !isPages &&
+        (!user || c.learning_path?.eligible !== false) && (
           <div className="enrollment-banner">
             <div>
               <h2>
@@ -1738,7 +1852,12 @@ function CoursePage({
                     <p key={i}>{p}</p>
                   ))}
               </div>
-              {c.enrolled ? (
+              {c.learning_path?.eligible === false ? (
+                <p className="lesson-preview">
+                  <BookOpen size={16} />
+                  {tr("Open for reading.", "Lecture libre.")}
+                </p>
+              ) : c.enrolled ? (
                 <div className="lesson-complete">
                   <Button
                     disabled={mutation.isPending || done.includes(lesson.id)}
@@ -1798,7 +1917,9 @@ function CoursePage({
           )}
         </article>
       </div>
-      {c.enrolled && <PracticeQuiz {...{ slug, locale, tr }} />}
+      {c.enrolled && c.learning_path?.eligible !== false && (
+        <PracticeQuiz {...{ slug, locale, tr }} />
+      )}
     </>
   );
 }
@@ -2270,32 +2391,67 @@ function JournalPage({
   );
 }
 function CertificatePage({
+  userId,
   id,
   locale,
   tr,
 }: {
+  userId?: string;
   id: string;
   locale: Locale;
   tr: Tr;
 }) {
+  const [confirm, setConfirm] = useState(false);
+  const qc = useQueryClient();
   const cert = useQuery({
-    queryKey: ["certificate", id],
+    queryKey: ["certificate", id, userId],
     queryFn: () =>
       api<{
         course_title: string;
         course_title_fr?: string;
         issued_at: string;
         verification_id: string;
+        valid: boolean;
+        can_revoke?: boolean;
       }>("/certificates/" + id + "/"),
     retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
   });
-  if (!cert.data)
+  const revoke = useMutation({
+    mutationFn: (reason: string) =>
+      api<void>("/certificates/" + id + "/", {
+        method: "POST",
+        body: JSON.stringify({ reason }),
+      }),
+    onSuccess: async () => {
+      setConfirm(false);
+      await Promise.all(
+        ["course", "learning", "certificate"].map((key) =>
+          qc.invalidateQueries({ queryKey: [key] }),
+        ),
+      );
+    },
+  });
+  if (!cert.data || cert.isError)
     return (
       <State
         loading={cert.isLoading}
         error={cert.error}
         tr={tr}
         onRetry={() => cert.refetch()}
+      />
+    );
+  if (!cert.data.valid)
+    return (
+      <PageTitle
+        eyebrow={tr("VERIFICATION", "VÉRIFICATION")}
+        title={tr("Certificate revoked", "Certificat révoqué")}
+        description={tr(
+          "This certificate is no longer valid. Contact the issuing institution for assistance.",
+          "Ce certificat n’est plus valide. Contactez l’établissement émetteur pour obtenir de l’aide.",
+        )}
       />
     );
   return (
@@ -2354,6 +2510,17 @@ function CertificatePage({
         </small>
       </section>
       <div className="certificate-actions">
+        {cert.data.can_revoke && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              revoke.reset();
+              setConfirm(true);
+            }}
+          >
+            {tr("Revoke certificate", "Révoquer le certificat")}
+          </Button>
+        )}
         <Button variant="outline" onClick={() => window.print()}>
           <Download size={16} />
           {tr("Print certificate", "Imprimer le certificat")}
@@ -2365,6 +2532,60 @@ function CertificatePage({
           </Link>
         </Button>
       </div>
+      {cert.data.can_revoke && (
+        <Dialog
+          open={confirm}
+          onOpenChange={setConfirm}
+          title={tr("Revoke this certificate?", "Révoquer ce certificat ?")}
+          description={tr(
+            "This is permanent. The certificate will stop validating and will no longer unlock other courses.",
+            "Cette décision est définitive. Le certificat ne sera plus valide et ne donnera plus accès aux cours suivants.",
+          )}
+        >
+          <form
+            className="auth-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              revoke.mutate(
+                String(new FormData(event.currentTarget).get("reason")),
+              );
+            }}
+          >
+            <label>
+              {tr("Reason", "Motif")}
+              <select name="reason" defaultValue="" required>
+                <option value="" disabled>
+                  {tr("Choose a reason", "Choisissez un motif")}
+                </option>
+                <option value="issued_in_error">
+                  {tr("Issued in error", "Émission par erreur")}
+                </option>
+                <option value="integrity">
+                  {tr("Academic integrity", "Intégrité académique")}
+                </option>
+              </select>
+            </label>
+            {revoke.isError && (
+              <p role="alert">
+                {tr(
+                  "Unable to revoke the certificate.",
+                  "Impossible de révoquer le certificat.",
+                )}
+              </p>
+            )}
+            <Button type="submit" disabled={revoke.isPending}>
+              {tr("Confirm revocation", "Confirmer la révocation")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirm(false)}
+            >
+              {tr("Cancel", "Annuler")}
+            </Button>
+          </form>
+        </Dialog>
+      )}
     </>
   );
 }

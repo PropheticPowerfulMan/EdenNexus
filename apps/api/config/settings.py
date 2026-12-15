@@ -23,10 +23,14 @@ INSTALLED_APPS = [
     "academy", "library", "heritage", "discipleship", "core", "teachers", "studio", "billing", "campus", "assistants",
 ]
 MIDDLEWARE = [
+    "core.middleware.SecurityHeadersMiddleware",
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware", "core.middleware.SecurityHeadersMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.AccountSecurityMiddleware",
+    "institutions.scope.TenantScopeMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True,
@@ -118,3 +122,12 @@ if not DEVELOPMENT:
         raise RuntimeError("Production requires explicit HTTPS CSRF_TRUSTED_ORIGINS")
     if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
         raise RuntimeError("Production requires PostgreSQL")
+
+from .runtime import runtime_settings
+
+globals().update(runtime_settings(DEVELOPMENT, SECRET_KEY, JOURNAL_ENCRYPTION_KEY,
+                                  ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, REDIS_URL))
+LOGGING["loggers"] = {
+    name: {"handlers": ["console"], "level": "INFO", "propagate": False}
+    for name in ("django", "django.server", "celery")
+}

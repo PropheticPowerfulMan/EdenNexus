@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 from academy.models import Course, Enrollment
 from core.models import AuditEvent
 from institutions.models import Membership
+from institutions.scope import bind_invitation, bind_membership
 from .models import Contribution, Invite, Mute, Report
 
 
@@ -38,10 +39,14 @@ class RoleForm(serializers.Serializer):
 
 
 def membership(request, pk, admin=False):
-    entry = get_object_or_404(Membership.objects.select_related("institution"), institution_id=pk,
-                              active=True, user=request.user)
+    members = Membership.objects.select_related("institution")
+    if request.method == "POST":
+        # Hold the authorizing membership until the write and audit are complete.
+        members = members.select_for_update(of=("self",))
+    entry = get_object_or_404(members, institution_id=pk, active=True, user=request.user, user__is_active=True)
     if admin and entry.role != "admin":
         raise PermissionDenied()
+    bind_membership(entry)
     return entry
 
 
@@ -76,9 +81,11 @@ class Redeem(APIView):
     def post(self, request):
         form = JoinForm(data=request.data)
         form.is_valid(raise_exception=True)
+        digest = hashlib.sha256(form.validated_data["code"].encode()).hexdigest()
+        bind_invitation(digest)
         invitation = get_object_or_404(Invite.objects.select_for_update(), consumed_at=None,
-            valid_until__gt=timezone.now(), digest=hashlib.sha256(form.validated_data["code"].encode()).hexdigest())
-        if not Membership.objects.filter(user=invitation.issuer, user__is_active=True,
+            valid_until__gt=timezone.now(), digest=digest)
+        if not Membership.objects.select_for_update(of=("self",)).filter(user_id=invitation.issuer_id, user__is_active=True,
                 role="admin", institution=invitation.institution, active=True).exists():
             raise PermissionDenied()
         member, created = Membership.objects.get_or_create(user=request.user,
@@ -112,6 +119,7 @@ class ManageMember(APIView):
 
 class Board(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
+    @transaction.atomic
     def get(self, request, pk):
         actor = membership(request, pk)
         admin = actor.role == "admin"
@@ -133,7 +141,8 @@ class Board(APIView):
             courses = Course.objects.filter(institution_id=pk, status="published")
             enrolled = Enrollment.objects.filter(course__in=courses, user__in=members.values("user"))
             result["metrics"] = {"members": members.count(), "courses": courses.count(),
-                "enrollments": enrolled.count(), "completions": enrolled.filter(certificate__isnull=False).count()}
+                "enrollments": enrolled.count(), "completions": enrolled.filter(
+                    certificate__isnull=False, certificate__revoked_at__isnull=True).count()}
         return Response(result)
 
     @extend_schema(request=PostForm, responses=OpenApiTypes.OBJECT)
@@ -155,7 +164,7 @@ class Action(APIView):
         form = ActionForm(data=request.data)
         form.is_valid(raise_exception=True)
         op = form.validated_data["action"]
-        posts = Contribution.objects.select_for_update().filter(membership__institution_id=pk,
+        posts = Contribution.objects.select_for_update(of=("self",)).filter(membership__institution_id=pk,
             membership__active=True, membership__user__is_active=True)
         if op in ("mute", "report"):
             posts = posts.filter(state="visible").exclude(membership=member)
@@ -178,6 +187,7 @@ class Action(APIView):
             post.state = "visible"
         else:
             post.state = "hidden"
-        post.save(update_fields=["state"])
+        if op != "mute":
+            post.save(update_fields=["state"])
         audit(request, op, post)
         return Response({"state": post.state})

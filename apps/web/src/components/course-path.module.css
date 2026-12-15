@@ -1,0 +1,56 @@
+.path {
+  margin: 20px 0;
+  padding: clamp(16px, 2.2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.path h2,
+.path span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.path h2 {
+  font: 600 1rem var(--sans);
+}
+.path ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.path li > * {
+  display: block;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.path span {
+  margin-bottom: 5px;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.path li[aria-current] > div {
+  background: #123d30;
+  color: #fff;
+  box-shadow: inset 4px 0 #c9a45c;
+}
+.path li[aria-current] span {
+  color: #f0d69d;
+}
+.path a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  border-color: #c9a45c;
+}
+.path p {
+  margin-top: 12px;
+  font-size: 0.88rem;
+}

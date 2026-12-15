@@ -1,4 +1,5 @@
 import uuid
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.functions import Lower
@@ -10,6 +11,18 @@ class User(AbstractUser):
     display_name = models.CharField(max_length=80)
     locale = models.CharField(max_length=2, choices=[("en", "English"), ("fr", "Français")], default="en")
     private_profile = models.BooleanField(default=True)
+    # Pending enrollment exists only in the requesting session, encrypted.
+    mfa_secret = models.TextField(blank=True, editable=False)
+    mfa_last_step = models.BigIntegerField(default=-1, editable=False)
+    mfa_recovery_hashes = models.JSONField(default=list, editable=False)
+
+    @property
+    def mfa_enabled(self):
+        return bool(self.mfa_secret)
+
+    @property
+    def mfa_enrollment_required(self):
+        return not settings.DEVELOPMENT and (self.is_staff or self.is_superuser) and not self.mfa_enabled
 
     class Meta(AbstractUser.Meta):
         constraints = [models.UniqueConstraint(Lower("email"), name="unique_user_email_lower")]

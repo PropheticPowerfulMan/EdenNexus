@@ -1,0 +1,62 @@
+.card {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin: 22px 0;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+.card form {
+  width: min(100%, 460px);
+  min-width: 0;
+  margin: 0;
+}
+.heading,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.heading h2 {
+  font: 500 1.75rem/1.1 var(--serif);
+}
+.heading svg {
+  color: var(--gold);
+}
+.heading strong {
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 6px 12px;
+  background: var(--soft);
+}
+.key,
+.codes {
+  background: var(--soft);
+  padding: 14px 18px;
+  border-radius: 10px;
+  user-select: all;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  width: min(100%, 500px);
+  gap: 12px;
+  list-style: none;
+}
+@media print {
+  .card {
+    display: none;
+  }
+}

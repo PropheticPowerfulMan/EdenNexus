@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from academy.models import Course, Certificate
+from academy.paths import describe_path
 from library.models import Resource
 from heritage.models import HistoricalArticle
 from discipleship.models import PrivateJournal
@@ -11,12 +12,16 @@ class CourseSerializer(serializers.ModelSerializer):
     completed_lesson_ids = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     certificate_id = serializers.SerializerMethodField()
+    learning_path = serializers.SerializerMethodField()
+
+    def get_learning_path(self, course) -> dict:
+        return describe_path(course)
 
     class Meta:
         model = Course
         fields = ["id", "slug", "title", "title_fr", "summary", "summary_fr", "category", "level",
                   "duration_minutes", "instructor_name", "image_key", "lessons", "enrolled",
-                  "completed_lesson_ids", "progress", "certificate_id"]
+                  "completed_lesson_ids", "progress", "certificate_id", "learning_path"]
 
     def enrollment(self, course):
         user = self.context["request"].user
@@ -42,7 +47,7 @@ class CourseSerializer(serializers.ModelSerializer):
     def get_certificate_id(self, course) -> str | None:
         enrollment = self.enrollment(course)
         try:
-            return str(enrollment.certificate.id) if enrollment else None
+            return str(enrollment.certificate.id) if enrollment and not enrollment.certificate.revoked_at else None
         except Certificate.DoesNotExist:
             return None
 

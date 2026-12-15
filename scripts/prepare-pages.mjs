@@ -1,6 +1,7 @@
 // Some Next.js exports nest route payloads while the browser requests dotted
 // segment names. Keep the originals and provide equivalent names on static hosts.
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 const out = fileURLToPath(new URL("../apps/web/out/", import.meta.url));
@@ -33,3 +34,53 @@ for (const name of await readdir(out, { recursive: true })) {
   }
 }
 console.log("Static route aliases added:", count);
+
+// Pages cannot set per-response CSP headers. Hash inline Next.js bootstrap
+// scripts in the final HTML and restrict all other assets to this project.
+let secured = 0;
+for (const file of await readdir(out, { recursive: true })) {
+  if (!file.endsWith(".html")) continue;
+  const destination = join(out, file);
+  const source = await readFile(destination, "utf8");
+  if (source.includes('http-equiv="Content-Security-Policy"')) continue;
+  const hashes = new Set();
+  for (const match of source.matchAll(
+    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+  )) {
+    const src = match[1].match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+    if (src) {
+      if (!src[1].startsWith("/EdenNexus/_next/") && src[1] !== "./offline.js")
+        throw new Error("Unapproved public script in " + file);
+      continue;
+    }
+    const code = match[2].replace(/\r\n?/g, "\n");
+    if (code.trim())
+      hashes.add(
+        "'sha256-" + createHash("sha256").update(code).digest("base64") + "'",
+      );
+  }
+  const policy = [
+    "default-src 'none'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "form-action 'none'",
+    "script-src 'self' " + [...hashes].join(" "),
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
+    "img-src 'self' data: blob:",
+    "connect-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "media-src 'self' blob:",
+  ].join("; ");
+  const meta =
+    '<meta http-equiv="Content-Security-Policy" content="' +
+    policy +
+    '"><meta name="referrer" content="no-referrer">';
+  const result = source.replace(/<head>/i, (head) => head + meta);
+  if (result === source) throw new Error("Missing head in " + file);
+  await writeFile(destination, result);
+  secured++;
+}
+console.log("Static documents with script policies:", secured);

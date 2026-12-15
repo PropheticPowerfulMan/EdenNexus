@@ -1,0 +1,127 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { createHmac, randomBytes } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+// The page temporarily shows a pairing secret and eight recovery codes.
+test.use({ trace: 'off', screenshot: 'off', video: 'off' });
+
+test.beforeEach(async ({ baseURL, page }) => {
+  const target = new URL(baseURL!);
+  if (target.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(target.hostname)) {
+    throw new Error('Account tests require a disposable loopback Django instance.');
+  }
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true }).first()).toBeVisible();
+});
+
+// Avoid including passwords and codes in Playwright fill-step titles.
+async function enterPrivate(field: Locator, value: string) {
+  await expect(field).toBeEditable();
+  await field.evaluate((element, text) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (!(element instanceof HTMLInputElement) || !setter) throw new Error('Missing input field');
+    setter.call(element, text);
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  }, value);
+}
+
+function authenticatorCode(secret: string) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  if (!/^[A-Z2-7]{32}$/.test(secret)) throw new Error('Invalid pairing key format');
+  const bits = Array.from(secret, letter => alphabet.indexOf(letter).toString(2).padStart(5, '0')).join('');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map(byte => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const mac = createHmac('sha1', key).update(counter).digest();
+  const number = mac.readUInt32BE(mac[mac.length - 1] & 15) & 0x7fffffff;
+  return String(number % 1000000).padStart(6, '0');
+}
+
+async function submit(page: Page, button: Locator, path: string, expectedStatus: number) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const [reply] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname === '/api/v1/auth/' + path + '/',
+      ),
+      button.click(),
+    ]);
+    expect(Boolean(await reply.request().headerValue('x-csrftoken'))).toBe(true);
+    // Earlier tests share the loopback IP. Respect the server's short throttle
+    // interval if the suite has already used its registration/login allowance.
+    if (attempt === 0 && reply.status() === 429 && ['login', 'register'].includes(path)) {
+      const seconds = Number(reply.headers()['retry-after']);
+      if (seconds > 0 && seconds <= 60) {
+        await sleep((seconds + 1) * 1000);
+        continue;
+      }
+    }
+    expect(reply.status(), 'Unexpected response for ' + path).toBe(expectedStatus);
+    return;
+  }
+}
+
+test('enroll an authenticator, sign in with a recovery code and reject reuse before deactivation', async ({ page }) => {
+  test.setTimeout(240_000);
+  const email = 'auth-' + randomBytes(12).toString('hex') + '@example.test';
+  const password = randomBytes(24).toString('hex') + 'Aa!';
+  const open = page.getByRole('button', { name: 'Sign in', exact: true }).first();
+  const dialog = page.getByRole('dialog');
+  const card = page.getByRole('region', { name: 'Two-step verification', exact: true });
+  const button = (name: string) => card.getByRole('button', { name, exact: true });
+  await open.click();
+  await dialog.getByRole('button', { name: 'Create account', exact: true }).click();
+  await dialog.getByLabel('Full name', { exact: true }).fill('Account test learner');
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await enterPrivate(dialog.getByLabel('Password', { exact: true }), password);
+  await submit(page, dialog.locator('form button[type=submit]'), 'register', 201);
+  await expect(dialog).toBeHidden();
+  await page.goto('/sessions');
+  await button('Set up verification').click();
+  await enterPrivate(card.getByLabel('Current password'), password);
+  await submit(page, button('Continue'), 'mfa/setup', 200);
+  const secret = await card.locator('form code').innerText();
+  await enterPrivate(card.getByLabel('Six-digit code'), authenticatorCode(secret.trim()));
+  await submit(page, button('Activate verification'), 'mfa/confirm', 200);
+  const list = card.locator('li code');
+  await expect(list).toHaveCount(8);
+  const recovery = await list.allTextContents();
+  expect(new Set(recovery).size).toBe(8);
+  await button('I saved my codes').click();
+  await expect(list).toHaveCount(0);
+  await expect(button('Disable verification')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await open.click();
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await enterPrivate(dialog.getByLabel('Password', { exact: true }), password);
+  const signIn = dialog.locator('form button[type=submit]');
+  await submit(page, signIn, 'login', 400);
+  await enterPrivate(dialog.getByLabel('Authenticator or recovery code'), recovery[0]);
+  await submit(page, signIn, 'login', 200);
+  await expect(dialog).toBeHidden();
+  await page.goto('/sessions');
+  await button('Disable verification').click();
+  const code = card.getByLabel('Authenticator or recovery code');
+  await enterPrivate(card.getByLabel('Current password'), password);
+  await enterPrivate(code, recovery[0]);
+  await submit(page, button('Confirm deactivation'), 'mfa/disable', 400);
+  await expect(card.getByRole('alert')).toBeVisible();
+  await enterPrivate(code, recovery[1]);
+  await submit(page, button('Confirm deactivation'), 'mfa/disable', 204);
+  await expect(button('Set up verification')).toBeVisible();
+  await page.reload();
+  await expect(button('Set up verification')).toBeVisible();
+});
+
+test('CSRF-protected forgotten password form gives a generic response for an unknown account', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Forgot password?', exact: true }).click();
+  await dialog.getByLabel('Email', { exact: true }).fill('absent-' + randomBytes(10).toString('hex') + '@example.test');
+  await submit(page, dialog.getByRole('button', { name: 'Send recovery link' }), 'password/reset', 202);
+  await expect(dialog.getByRole('status')).toContainText('If there is an eligible account');
+  await dialog.getByRole('button', { name: 'Return to sign in' }).click();
+  await expect(dialog.getByLabel('Password', { exact: true })).toBeVisible();
+});

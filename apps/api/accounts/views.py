@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from core.models import AuditEvent
+from . import factors
 from .serializers import RegistrationSerializer, LoginSerializer, UserSerializer
 
 
@@ -51,19 +52,40 @@ class LoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
-    @extend_schema(request=LoginSerializer, responses=UserSerializer)
+    @extend_schema(request=LoginSerializer, responses={200: UserSerializer, 400: OpenApiTypes.OBJECT})
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         values = serializer.validated_data
-        candidate = get_user_model().objects.filter(email__iexact=values["email"].strip()).first()
+        email = values["email"].strip()
+        factors.limit("login", email, maximum=12)
+        candidate = get_user_model().objects.filter(email__iexact=email).first()
         username = candidate.username if candidate else "__invalid__"
         user = authenticate(request, username=username, password=values["password"])
         if user is None or user != candidate:
             return Response({"detail": "Invalid email or password."}, status=400)
-        login(request, user)
-        AuditEvent.objects.create(actor=user, action="account.login")
-        return Response(UserSerializer(user).data)
+        with transaction.atomic():
+            # Re-check active status and password version after acquiring the lock.
+            locked = get_user_model().objects.select_for_update().filter(
+                pk=user.pk, is_active=True, password=user.password
+            ).first()
+            if locked is None:
+                return Response({"detail": "Invalid email or password."}, status=400)
+            if locked.mfa_enabled:
+                code = values.get("code", "")
+                if code:
+                    factors.limit("factor", locked.pk)
+                method = factors.consume(locked, code)
+                if not method:
+                    if code:
+                        AuditEvent.objects.create(actor=locked, action="account.mfa_rejected")
+                    return Response({"mfa_required": True, "detail": "A valid verification code is required."}, status=400)
+                AuditEvent.objects.create(actor=locked, action="account.login_" + method)
+            login(request, locked)
+            if locked.mfa_enabled:
+                request.session[factors.VERIFIED] = str(locked.pk)
+            AuditEvent.objects.create(actor=locked, action="account.login")
+            return Response(UserSerializer(locked).data)
 
 
 class LogoutView(APIView):

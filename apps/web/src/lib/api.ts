@@ -5,6 +5,8 @@ export type User = {
   email: string;
   display_name: string;
   locale: Locale;
+  mfa_enabled?: boolean;
+  mfa_enrollment_required?: boolean;
 };
 export type Lesson = {
   id: string;
@@ -27,6 +29,11 @@ export type Course = {
   instructor_name: string;
   image_key: string;
   lessons: Lesson[];
+  learning_path?: {
+    eligible: boolean;
+    prerequisite: Pick<Course, "slug" | "title" | "title_fr"> | null;
+    next: Pick<Course, "slug" | "title" | "title_fr">[];
+  };
   enrolled: boolean;
   completed_lesson_ids: string[];
   progress: number;
@@ -72,6 +79,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public requiresCode = false,
   ) {
     super(message);
   }
@@ -156,6 +164,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
           Object.values(data).flat().join(" ") ||
           "Request failed / La demande a échoué",
       ),
+      data.mfa_required === true,
     );
   }
   if (res.status === 204) return undefined as T;

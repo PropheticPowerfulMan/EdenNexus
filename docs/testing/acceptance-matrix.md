@@ -1,6 +1,6 @@
 # EDEN NEXUS acceptance evidence
 
-Each line describes the behavior under test, the current evidence and what remains outside the initial release. A local pass covers only the named workflow, browser or database. The [validation report](report.md) records command outcomes, including failed attempts and security checks.
+The table below is the historical baseline for the first release. The [deployment guide](../operations/service-readiness.md) covers subsequent account, learning and database changes. A local pass covers only the named workflow, browser or database. The [validation report](report.md) records command outcomes, including failed attempts and security checks.
 
 | Domain | Local workflow | Evidence | Pending production work |
 | --- | --- | --- | --- |

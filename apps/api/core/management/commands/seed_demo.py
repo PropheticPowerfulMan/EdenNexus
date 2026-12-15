@@ -94,15 +94,18 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEVELOPMENT:
             raise CommandError("Seed data is restricted to development.")
+        starts = {}
         for slug, title, title_fr, category, image_key, duration, summary, summary_fr, lessons in COURSES:
             course, created = Course.objects.get_or_create(slug=slug, defaults={
                 "title": title, "title_fr": title_fr, "category": category, "image_key": image_key,
                 "duration_minutes": duration, "summary": summary, "summary_fr": summary_fr,
                 "instructor_name": "EDEN demonstration faculty · fictional",
                 "status": Course.Status.PUBLISHED, "institution": None,
+                "prerequisite": starts.get(category),
             })
             if not created:
                 continue  # Never overwrite courses, lessons or tenant ownership on a repeat run.
+            starts.setdefault(category, course)
             for position, (heading, heading_fr, body, body_fr) in enumerate(lessons, start=1):
                 Lesson.objects.create(course=course, position=position, title=heading, title_fr=heading_fr, body=body, body_fr=body_fr)
         resources = [

@@ -12,6 +12,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from academy.models import Course, Enrollment, Lesson
+from academy.paths import require_previous
+from django.core.exceptions import ValidationError as ModelValidationError
 from core.models import AuditEvent
 from core.views import tenant_filter
 from .models import PracticeAttempt, Question, Submission
@@ -132,6 +134,10 @@ class CourseActionView(APIView):
         if course.status != before or (action in ("submit", "publish") and not course.lessons.exists()):
             raise ValidationError("That action is unavailable in the current state.")
         course.status = after
+        try:
+            course.clean()
+        except ModelValidationError as exc:
+            raise ValidationError(exc.messages) from exc
         course.save(update_fields=["status"])
         if reviewing:
             submission.feedback = form.validated_data["feedback"]
@@ -146,6 +152,8 @@ def practice(request, slug, lock=False):
     if lock:
         enrollments = enrollments.select_for_update()
     enrollment = get_object_or_404(enrollments)
+    if lock:
+        require_previous(enrollment.course, request.user)
     questions = list(Question.objects.filter(submission__course_id=enrollment.course_id))
     return enrollment, questions
 

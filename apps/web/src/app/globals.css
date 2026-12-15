@@ -7,7 +7,7 @@
   --bg: #f7f8f4;
   --surface: #fff;
   --text: #1c3029;
-  --muted: #697668;
+  --muted: #576658;
   --line: #e5e9e2;
   --emerald: #123d30;
   --gold: #c9a45c;
@@ -313,7 +313,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #73806f;
+  color: #566951;
   font-weight: 400;
 }
 .topbar-actions {
@@ -423,7 +423,7 @@ textarea:focus {
 .intro-kicker {
   font-size: 8px;
   letter-spacing: 1.9px;
-  color: #6e785b;
+  color: #586743;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -463,7 +463,7 @@ textarea:focus {
   display: flex;
   gap: 6px;
   align-items: center;
-  color: #667357;
+  color: #526040;
   white-space: nowrap;
 }
 .edition-badge > span {
@@ -678,7 +678,7 @@ textarea:focus {
   font-size: 8px;
   letter-spacing: 1.6px;
   font-weight: 600;
-  color: #677653;
+  color: #526440;
 }
 .section-heading {
   display: flex;
@@ -705,7 +705,7 @@ textarea:focus {
   gap: 9px;
   align-items: center;
   font-size: 9px;
-  color: #69785e;
+  color: #526349;
   white-space: nowrap;
 }
 .catalog-tabs {
@@ -717,7 +717,7 @@ textarea:focus {
 .catalog-tabs button {
   font-size: 9px;
   padding: 7px 0 12px;
-  color: #69785e;
+  color: #526349;
   position: relative;
   white-space: nowrap;
 }
@@ -796,7 +796,7 @@ textarea:focus {
 .course-meta {
   display: flex;
   justify-content: space-between;
-  color: #69785e;
+  color: #526349;
   font-size: 7px;
   gap: 5px;
 }
@@ -883,7 +883,7 @@ textarea:focus {
   align-items: center;
   font-size: 7px;
   letter-spacing: 1px;
-  color: #71794c;
+  color: #586236;
 }
 .quote-mark {
   font: 57px/1 var(--serif);
@@ -900,7 +900,7 @@ textarea:focus {
 .quote-source {
   font-size: 5.7px;
   letter-spacing: 1px;
-  color: #6c7352;
+  color: #555f3c;
 }
 .aside-rule {
   height: 1px;
@@ -909,7 +909,7 @@ textarea:focus {
 }
 .journal-promo p {
   font-size: 9px;
-  color: #687253;
+  color: #53603e;
   line-height: 1.8;
 }
 .journal-promo .button {
@@ -930,7 +930,7 @@ textarea:focus {
   justify-content: center;
   align-items: center;
   font-size: 7px;
-  color: #65734e;
+  color: #506139;
   margin-top: 10px;
 }
 .heritage-promo {
@@ -1465,7 +1465,7 @@ progress::-moz-progress-bar {
   border: 1px solid #d4ddc4;
   padding: 6px 9px;
   border-radius: 4px;
-  color: #5e773e;
+  color: #49632e;
   display: inline-block;
   align-self: center;
   white-space: nowrap;
@@ -1473,6 +1473,32 @@ progress::-moz-progress-bar {
 .library-banner .tag {
   margin-left: auto;
 }
+.library-kinds, .citation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 13px;
+}
+.library-kinds button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 9px 16px;
+  min-height: 44px;
+}
+.library-kinds button[aria-pressed="true"] {
+  color: #fff;
+  background: #123d30;
+  border-color: #698f77;
+  font-weight: 600;
+}
+.library-kinds button:hover {
+  border-color: var(--gold);
+}
+.library-kinds span { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.citation-row { justify-content: space-between; overflow-wrap: anywhere; }
 .resource-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1492,7 +1518,7 @@ progress::-moz-progress-bar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  color: #5f6d3e;
+  color: #394627;
   padding: 25px 18px;
   border-right: 5px solid #bcc3a2;
 }
@@ -1504,12 +1530,12 @@ progress::-moz-progress-bar {
 .resource-cover-1 {
   background: #d9c9aa;
   border-color: #c6b38d;
-  color: #72613d;
+  color: #503e20;
 }
 .resource-cover-2 {
   background: #b7c9bb;
   border-color: #9fb4a3;
-  color: #486a50;
+  color: #284932;
 }
 .resource-card > div:last-child {
   padding: 25px;

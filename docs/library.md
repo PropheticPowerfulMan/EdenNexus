@@ -1,4 +1,8 @@
-# Private reading room
+# Digital library
+
+In the public catalogue, choose a resource type or search in English and French. Open the document and use **Export citation (.ris)** to download its reference. The export includes the localized title, language, listed author and licence when available. It contains no private annotations or reading history. Review the metadata before using a reference in a publication. The current catalogue contains demonstration resources.
+
+Dans le catalogue public, filtrez par type de ressource ou recherchez en anglais et en français. Ouvrez la ressource et choisissez **Exporter la référence (.ris)**. Le fichier contient le titre, la langue et, si disponibles, l’auteur et la licence. Les annotations privées en sont exclues. Vérifiez les métadonnées avant publication. Le catalogue actuel présente des contenus de démonstration.
 
 ## Reader guide
 

@@ -246,6 +246,10 @@ test('public library and heritage routes render real catalog data', async ({ pag
     page.getByRole('heading', { name: 'A purposeful lesson plan', exact: true }),
   ).toBeVisible();
   await capture(page, 'library');
+  await page.getByRole('button', { name: 'Worksheet', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('article')).toContainText('Historical source log');
+  await page.getByRole('button', { name: 'All resources', exact: true }).click();
   await page
     .getByRole('article')
     .filter({ hasText: 'A purposeful lesson plan' })
@@ -253,6 +257,14 @@ test('public library and heritage routes render real catalog data', async ({ pag
     .click();
   await expect(page.getByRole('dialog')).toContainText('Learning goal');
   await expect(page.getByRole('dialog')).toContainText('CC BY 4.0');
+  const [record] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Export citation/ }).click(),
+  ]);
+  expect(record.suggestedFilename()).toMatch(/-en\.ris$/);
+  const ris = await (await import('node:fs/promises')).readFile(await record.path(), 'utf8');
+  expect(ris).toContain('TI  - A purposeful lesson plan');
+  expect(ris).not.toContain('Learning goal');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.goto('/heritage');
@@ -282,7 +294,7 @@ test('public library and heritage routes render real catalog data', async ({ pag
 
 test('French interface is selectable and persists after navigation', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch to French', exact: true }).click();
+  await page.getByRole('button', { name: 'EN · Switch to French', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('button', { name: /Switch to English|Passer en anglais/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Apprendre à apprendre', exact: true })).toBeVisible();
@@ -366,7 +378,7 @@ test('desktop navigation preference survives reload and stays independent of the
 
   await page.setViewportSize(desktop);
   await expectDesktopToggle('Expand navigation', false);
-  await button('Switch to French').click();
+  await button('EN · Switch to French').click();
   await expectDesktopToggle('Développer la navigation', false);
   await expect(sidebar.getByRole('link', { name: 'Bibliothèque', exact: true })).toHaveAttribute(
     'title',

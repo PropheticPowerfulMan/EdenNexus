@@ -24,6 +24,8 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Citation } from "./citation";
+import { matchesResource, resourceKind } from "@/lib/library";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
@@ -200,23 +202,28 @@ function Workspace() {
   const me = useQuery({
     queryKey: ["me"],
     enabled: !isPages,
-    queryFn: ({ signal }) => api<User>("/auth/me/", {signal}),
-    refetchInterval: (query) => query.state.data ? 60_000 : false,
-    refetchOnWindowFocus: (query) => query.state.data ? "always" : false,
+    queryFn: ({ signal }) => api<User>("/auth/me/", { signal }),
+    refetchInterval: (query) => (query.state.data ? 60_000 : false),
+    refetchOnWindowFocus: (query) => (query.state.data ? "always" : false),
     retry: false,
   });
   // A device can be revoked remotely. Never keep showing the old query data
   // after an authoritative refusal. A connectivity failure is recoverable.
-  const revoked = me.error instanceof ApiError && [401, 403].includes(me.error.status) && !!me.data;
+  const revoked =
+    me.error instanceof ApiError &&
+    [401, 403].includes(me.error.status) &&
+    !!me.data;
   const user = revoked ? undefined : me.data;
   useEffect(() => {
     if (!revoked) return;
     qc.setQueryData(["me"], null);
-    qc.removeQueries({predicate: (q) => q.queryKey[0] !== "me"});
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     setSearch("");
-    setNotice(locale === "fr"
-      ? "Votre session a pris fin. Reconnectez-vous pour accéder à vos données."
-      : "Your session ended. Sign in again to access your data.");
+    setNotice(
+      locale === "fr"
+        ? "Votre session a pris fin. Reconnectez-vous pour accéder à vos données."
+        : "Your session ended. Sign in again to access your data.",
+    );
     router.replace("/");
   }, [revoked, qc, locale, router]);
   useEffect(() => {
@@ -231,7 +238,8 @@ function Workspace() {
     readLink();
     window.addEventListener("hashchange", readLink);
     const resume = (event: PageTransitionEvent) => {
-      if (event.persisted && qc.getQueryData(["me"])) void qc.invalidateQueries({queryKey: ["me"]});
+      if (event.persisted && qc.getQueryData(["me"]))
+        void qc.invalidateQueries({ queryKey: ["me"] });
     };
     window.addEventListener("pageshow", resume);
     const channel =
@@ -331,21 +339,31 @@ function Workspace() {
       let cleaned = true;
       try {
         localStorage.removeItem("eden-draft");
-      } catch { cleaned = false; }
+      } catch {
+        cleaned = false;
+      }
       try {
         if ("caches" in window) {
           const keys = await caches.keys();
-          await Promise.all(keys.filter((k) => k.startsWith("eden-authorized")).map((k) => caches.delete(k)));
+          await Promise.all(
+            keys
+              .filter((k) => k.startsWith("eden-authorized"))
+              .map((k) => caches.delete(k)),
+          );
         }
-      } catch { cleaned = false; }
-      setNotice(!cleaned ? tr(
-        "Signed out. Browser settings prevented a full local cleanup.",
-        "Déconnecté. Les paramètres du navigateur ont empêché le nettoyage local complet.",
-      ) :
-        tr(
-          "Signed out. Private session data has been cleared.",
-          "Déconnecté. Les données privées de session ont été effacées.",
-        ),
+      } catch {
+        cleaned = false;
+      }
+      setNotice(
+        !cleaned
+          ? tr(
+              "Signed out. Browser settings prevented a full local cleanup.",
+              "Déconnecté. Les paramètres du navigateur ont empêché le nettoyage local complet.",
+            )
+          : tr(
+              "Signed out. Private session data has been cleared.",
+              "Déconnecté. Les données privées de session ont été effacées.",
+            ),
       );
     } catch (e) {
       setNotice((e as Error).message);
@@ -451,7 +469,7 @@ function Workspace() {
             <X size={19} />
           </button>
         )}
-        <Link href="/" className="brand" aria-label="EDEN NEXUS">
+        <Link href="/" className="brand" aria-label={tr("EDEN NEXUS Learn. Grow. Belong.", "EDEN NEXUS Apprendre. Grandir. Partager.")}>
           <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
           <span>
             EDEN NEXUS
@@ -582,7 +600,7 @@ function Workspace() {
               className="language-button"
               onClick={() => setLocale(locale === "en" ? "fr" : "en")}
               aria-label={
-                locale === "en" ? "Switch to French" : "Passer en anglais"
+                  locale === "en" ? "EN · Switch to French" : "FR · Passer en anglais"
               }
             >
               <Globe2 size={17} />
@@ -594,10 +612,10 @@ function Workspace() {
               <div className="account">
                 <Link
                   href="/sessions"
-                  aria-label={tr("Manage sessions", "Gérer les sessions")}
+                    aria-label={user.display_name + " · " + tr("Manage sessions", "Gérer les sessions")}
                   className="account"
                 >
-                  <span className="avatar">
+                    <span className="avatar" aria-hidden="true">
                     {user.display_name?.slice(0, 1).toUpperCase() || "E"}
                   </span>
                   <span className="account-name">{user.display_name}</span>
@@ -720,11 +738,16 @@ function Workspace() {
               onAuth={() => setAuthOpen(true)}
             />
           )}
-            {pathname === "/library" && (
-              !isPages && user
-                ? <PrivateLibrary key={user.id} userId={user.id} {...{ locale, tr, search }} />
-                : <LibraryPage {...{ locale, tr, search }} />
-            )}
+          {pathname === "/library" &&
+            (!isPages && user ? (
+              <PrivateLibrary
+                key={user.id}
+                userId={user.id}
+                {...{ locale, tr, search }}
+              />
+            ) : (
+              <LibraryPage {...{ locale, tr, search }} />
+            ))}
           {pathname === "/heritage" && (
             <HeritagePage {...{ locale, tr, search }} />
           )}
@@ -2038,12 +2061,14 @@ function LibraryPage({
     queryFn: () => api<Page<Resource>>("/resources/"),
   });
   const [selected, setSelected] = useState<Resource | null>(null);
-  const list =
-    resources.data?.results.filter((r) =>
-      (localize(r, locale) + " " + (r.description || r.summary || ""))
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-    ) || [];
+  const [kind, setKind] = useState("");
+  const books = resources.data?.results ?? [];
+  const kinds = [
+    ...new Set(books.flatMap((book) => (book.kind ? [book.kind] : []))),
+  ];
+  const list = books.filter(
+    (book) => (!kind || book.kind === kind) && matchesResource(book, search),
+  );
   return (
     <>
       <PageTitle
@@ -2078,6 +2103,29 @@ function LibraryPage({
         </div>
         <span className="tag">{tr("OPEN LEARNING", "SAVOIR OUVERT")}</span>
       </div>
+      {kinds.length > 1 && (
+        <div
+          role="group"
+          className="library-kinds"
+          aria-label={tr("Resource type", "Type de ressource")}
+        >
+          {["", ...kinds].map((value) => (
+            <button
+              type="button"
+              key={value}
+              aria-pressed={kind === value}
+              onClick={() => setKind(value)}
+            >
+              {value
+                ? resourceKind(value, locale)
+                : tr("All resources", "Tout afficher")}
+            </button>
+          ))}
+          <span role="status">
+            {list.length} / {books.length}
+          </span>
+        </div>
+      )}
       <State
         loading={resources.isLoading}
         error={resources.error}
@@ -2097,9 +2145,7 @@ function LibraryPage({
               </span>
             </div>
             <div>
-              <span className="eyebrow">
-                {r.kind || tr("TEACHING RESOURCE", "RESSOURCE PÉDAGOGIQUE")}
-              </span>
+              <span className="eyebrow">{resourceKind(r.kind, locale)}</span>
               <h2>{localize(r, locale)}</h2>
               <p>
                 {locale === "fr"
@@ -2140,7 +2186,14 @@ function LibraryPage({
               .split("\n\n")
               .map((p, i) => <p key={i}>{p}</p>)}
         </div>
-        <span className="tag">{selected?.license}</span>
+        {selected && (
+          <div className="citation-row">
+            <span>
+              {[selected.author, selected.license].filter(Boolean).join(" · ")}
+            </span>
+            <Citation book={selected} locale={locale} />
+          </div>
+        )}
       </Dialog>
     </>
   );

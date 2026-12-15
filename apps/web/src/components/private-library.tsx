@@ -1,4 +1,5 @@
 "use client";
+import { Citation } from "./citation";
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -405,6 +406,7 @@ function ReadingDialog({
                 <p key={i}>{p}</p>
               ))}
           </div>
+          <Citation book={data.resource} locale={locale} />
           <form
             className={css.note}
             onSubmit={(event) => {

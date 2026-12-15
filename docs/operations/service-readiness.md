@@ -22,7 +22,15 @@ Production self-registration requires a single-use code before creating a user. 
 
 Only superusers may modify users, credentials of other accounts or group permissions through Django administration. Assign explicit view permissions only where needed. Maintain a separate, monitored administrative account and protect backup codes independently of the authenticator.
 
-## Rotate private journal keys
+## Test the connected application
+
+The [PostgreSQL workflow](../../.github/workflows/postgres.yml) restores a disposable database, runs `python apps/api/manage.py grant_runtime_access --role eden_runtime` as migration owner and checks grants as the runtime role. For real deployments use a dedicated unprivileged role and review the [tenant provisioning guide](../security/tenants.md) before applying the grant profile. Keep owner credentials out of web and worker containers.
+
+The [connected services exercise](../../scripts/check_connected_services.py) uses production settings and a separate PostgreSQL login. It starts a Celery worker and an [aiosmtpd test receiver](https://aiosmtpd.aio-libs.org/en/stable/controller.html) with a short-lived test certificate. The receiver listens only on loopback. It accepts one synthetic address over STARTTLS and never relays mail. Redis is shared by the API and worker. The requests use Django's in-process HTTPS client with CSRF enforcement. This covers secure cookie attributes, registration, private notes, conflicting edits, password recovery, previous-session rejection, reuse prevention and sign-in after recovery.
+
+This exercise cannot certify a public ingress, provider-specific SMTP authentication, DNS configuration or delivery to a real inbox. Before accepting users, repeat the checks with the deployed proxy and a controlled staging mailbox. Confirm delivery failures are observable without logging verification codes, credentials, destination addresses or mail bodies. Test real mail and database failover and review the production grants separately.
+
+## Rotate encryption keys for journals and reading notes
 
 Use the maintenance role and an encrypted, restore-tested backup. Place the new key in JOURNAL_ENCRYPTION_KEY and the old key in JOURNAL_PREVIOUS_KEYS. Separate additional read keys with commas. Coordinate writer cutover to avoid old processes reading data they cannot decrypt. Stop writes during the final verification.
 
@@ -41,6 +49,8 @@ The prototype still needs real provider certification, live mail delivery checks
 See the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/), [OWASP account recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [OWASP MFA guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html).
 
 ## Guide rapide en français
+
+Dans **Appareils connectés**, choisissez **Changer le mot de passe** ou **Renouveler les codes de secours**. Confirmez votre identité. Les autres appareils seront déconnectés. Conservez les nouveaux codes dès leur affichage. Le renouvellement invalide toute la série précédente.
 
 Lors d’une inscription en production, gardez la fenêtre ouverte. Saisissez dans le même navigateur les huit chiffres reçus par e-mail dans les dix minutes. Le compte est créé après validation. Un nouvel envoi remplace le code précédent.
 

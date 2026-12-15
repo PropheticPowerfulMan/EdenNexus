@@ -42,6 +42,7 @@ export type Course = {
 };
 export type Resource = {
   id: string;
+  author?: string;
   title: string;
   title_fr: string;
   description?: string;

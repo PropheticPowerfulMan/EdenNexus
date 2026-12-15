@@ -1,5 +1,13 @@
 # Local verification report
 
+## 15 December 2026 · Connected services and private library
+
+The [database and worker exercise](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49644533015) at revision 0bde26e passed 125 tests on PostgreSQL. The restored manifest matched across 39 tables, 272 synthetic rows, 144 constraints, 142 indexes, 28 row policies and 21 sequences. The separate web login passed the permission check. A Celery worker, Redis and a loopback SMTP receiver using STARTTLS handled registration and recovery messages. Tests checked secure cookie attributes, private writing, concurrent edits, reset link reuse, rejection of a previous password, session invalidation and a new sign-in.
+
+The [source job](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49644533098) passed 102 SQLite cases with 23 PostgreSQL-only skips. Local targeted checks covered credential rotation, protected library entries, deployment controls, migration consistency, OpenAPI validation, TypeScript and Bandit. The [dependency checks](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49644533084) passed. The [initial browser run](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49644533123) passed 25 scenarios and flagged contrast and accessible names in the new axe test. The follow-up adjusts the text palette, book covers and labels, retaining the same rules. See [browser results for main](https://github.com/PropheticPowerfulMan/EdenNexus/actions/workflows/browser.yml?query=branch%3Amain) for the run on each revision.
+
+The [accessibility test](../../tests/e2e/accessibility.spec.ts) covers the discovery screen, sign-in dialog, public library and French mobile views. Automated checks do not establish full WCAG conformance. Further work includes screen-reader and switch-device testing, credential delivery in the real hosting environment, key recovery, age safeguards, load testing and an independent assessment. See the [service qualification guide](../operations/service-readiness.md).
+
 ## 15 December 2026 · Security and learning paths
 
 The full-stack prototype at [6ddd282](https://github.com/PropheticPowerfulMan/EdenNexus/commit/6ddd2821e852603f2acbf62deecae151f3554e02) passed the following checks.

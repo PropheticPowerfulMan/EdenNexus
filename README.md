@@ -13,6 +13,8 @@ Use the panel icon to retract the sidebar or reopen it. See [navigation, theme a
 
 ## Security and learning update
 
+The [library](docs/library.md) includes bilingual search, resource filters and citation downloads. On the connected server, readers can save bookmarks and encrypted private notes. Password changes and recovery-code renewal end sessions on other devices. The [connected services drill](scripts/check_connected_services.py) checks authentication, mail dispatch and private data using isolated PostgreSQL, Redis, Celery and SMTP services.
+
 The connected app checks email ownership before production self-registration. It supports authenticator setup under **Signed-in devices**, one-use recovery codes and password recovery. Staff must enroll before accessing production administration. The classroom release adds prerequisite checks and certificate revocation. Public Pages includes bilingual learning paths and a script policy generated from the exported HTML. It accepts no account credentials.
 
 Read the [deployment and key rotation guide](docs/operations/service-readiness.md), [account controls](docs/security/identity.md) and [database isolation guide](docs/security/tenants.md) before configuring services. Use a separate database owner for migrations and the restricted runtime role for requests. The development Compose file is for local demonstrations.

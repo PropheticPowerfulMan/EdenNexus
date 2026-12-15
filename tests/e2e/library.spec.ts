@@ -61,7 +61,7 @@ test("a reader saves a bookmark and an encrypted note, then removes them indepen
   ).toBeVisible();
   await page.reload();
   await page
-    .getByRole("button", { name: "Switch to French", exact: true })
+    .getByRole("button", { name: "EN · Switch to French", exact: true })
     .click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Mes notes", exact: true }).click();

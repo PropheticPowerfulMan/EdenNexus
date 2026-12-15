@@ -378,6 +378,25 @@ try {
     ),
     false,
   );
+  await page.goto(base + "library/");
+  const worksheet = page.getByRole("button", { name: "Fiche d’exercices", exact: true });
+  await wait(worksheet).toBeVisible();
+  await worksheet.click();
+  await wait(page.locator("main article")).toHaveCount(1);
+  const title = await page.locator("main article h2").innerText();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.getByRole("button", { name: "Lire la ressource" }).click();
+  const [citation] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Exporter la référence/ }).click(),
+  ]);
+  assert.match(citation.suggestedFilename(), /-fr\.ris$/);
+  const record = await readFile(await citation.path(), "utf8");
+  assert.ok(record.includes("TI  - " + title + "\r\n"));
+  assert.ok(record.includes("LA  - fr\r\n"));
+  await page.keyboard.press("Escape");
+  await capture("public-library-fr");
+  console.log("Mobile library filters and French citation OK");
   await page.goto(base + "courses/learning-how-to-learn/");
   await wait(
     page.getByRole("heading", { name: "Apprendre à apprendre", exact: true }),

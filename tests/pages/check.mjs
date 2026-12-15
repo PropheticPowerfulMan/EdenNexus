@@ -192,6 +192,7 @@ try {
   const nav = page.locator("#eden-sidebar");
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
+  await wait(nav.locator("a.brand")).toHaveAccessibleName(/EDEN NEXUS.*LEARN/i);
   await page.reload({ waitUntil: "domcontentloaded" });
   await wait(
     page.getByRole("button", { name: "Expand navigation" }),

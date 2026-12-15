@@ -4033,7 +4033,6 @@ body {
   html[data-sidebar="compact"]
     .sidebar
     :is(
-      .brand > span,
       .workspace-select,
       .nav-caption,
       .nav-link > span,
@@ -4052,6 +4051,15 @@ body {
   html[data-sidebar="compact"] .brand img {
     width: 40px;
     height: 42px;
+  }
+  /* Keep the same link name when the sidebar shrinks to its icons. */
+  html[data-sidebar="compact"] .brand > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   html[data-sidebar="compact"] .sidebar nav {
     flex-shrink: 0;

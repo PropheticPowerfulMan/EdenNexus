@@ -469,10 +469,10 @@ function Workspace() {
             <X size={19} />
           </button>
         )}
-        <Link href="/" className="brand" aria-label={tr("EDEN NEXUS Learn. Grow. Belong.", "EDEN NEXUS Apprendre. Grandir. Partager.")}>
+        <Link href="/" className="brand">
           <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
           <span>
-            EDEN NEXUS
+            EDEN NEXUS{" "}
             <small>
               {tr("LEARN. GROW. BELONG.", "APPRENDRE. GRANDIR. PARTAGER.")}
             </small>

@@ -84,7 +84,7 @@ jobs:
         run: |
           python manage.py migrate --noinput
           python manage.py seed_demo
-          python -m pytest --ds=config.settings -q --tb=short
+          python -m pytest --ds=config.settings --tb=short -ra
       - name: Back up, restore to an empty database and compare logical contents
         env:
           PG_SERVICE: ${{ job.services.postgres.id }}
@@ -107,3 +107,11 @@ jobs:
           docker exec "$PG_SERVICE" psql -X -U eden_bootstrap -d eden_restore -v ON_ERROR_STOP=1 \
             -c 'GRANT SELECT ON ALL TABLES IN SCHEMA public TO eden_runtime'
           PGOPTIONS='-c role=eden_runtime' python apps/api/manage.py check_tenant_access
+          {
+            echo '### PostgreSQL restore verified'
+            echo "Revision $GITHUB_SHA"
+            echo 'The logical manifests match. The restored web role passed the tenant policy check.'
+            echo '~~~json'
+            tail -n 1 "$scratch/restored"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

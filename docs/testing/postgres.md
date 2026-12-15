@@ -12,7 +12,7 @@
 
 ## Interpretation
 
-A passing run provides evidence for this small, idle, synthetic dataset on one server. Tenant checks cover application queries and do not demonstrate database row-level security. The vector check covers extension recovery only. This drill does not validate production backup encryption, external key recovery, role provisioning, off-site retention, point-in-time recovery, recovery objectives or concurrent production workloads. The archive checksum detects accidental changes and does not authenticate an untrusted backup.
+A passing run provides evidence for this small, idle, synthetic dataset on one server. The suite exercises application and PostgreSQL row-level checks with a non-owner role. The manifest includes public row policy definitions. The restore probe checks allowed and disallowed revocation states on both databases inside rolled-back transactions. For the quiz and certificate constraints, only two exact PostgreSQL 17 text-array cast renderings are accepted. The vector check covers extension recovery only. This drill does not validate production backup encryption, external key recovery, role provisioning, off-site retention, point-in-time recovery, recovery objectives or concurrent production workloads. The archive checksum detects accidental changes and does not authenticate an untrusted backup.
 
 ## Validation record
 

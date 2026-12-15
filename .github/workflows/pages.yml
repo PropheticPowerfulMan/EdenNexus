@@ -56,3 +56,18 @@ jobs:
       - name: Publish the verified static export
         id: publish
         uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Confirm that the public PWA serves this revision
+        run: node tests/pages/release.mjs

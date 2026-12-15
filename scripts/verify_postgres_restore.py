@@ -66,8 +66,48 @@ def check_answers(student, course):
         transaction.set_rollback(True)
 
 
+def check_revocation(enrollment):
+    from academy.models import Certificate
+    from django.utils import timezone
+
+    # Keep both the snapshot and the restored database unchanged.
+    with transaction.atomic():
+        certificate = Certificate.objects.create(
+            enrollment=enrollment, course_title="Restore check", course_title_fr="Restauration"
+        )
+        current = Certificate.objects.filter(pk=certificate.pk)
+        for reason in ("integrity", "issued_in_error"):
+            require(current.update(revoked_at=timezone.now(), revocation_reason=reason) == 1,
+                    "Valid revocation rejected")
+        for invalid in ({"revocation_reason": "unapproved"}, {"revoked_at": None},
+                        {"revocation_reason": ""}):
+            try:
+                with transaction.atomic():
+                    current.update(**invalid)
+            except IntegrityError as exc:
+                require(exc.__cause__.sqlstate == "23514"
+                        and exc.__cause__.diag.constraint_name == "certificate_revocation_consistent",
+                        "Unexpected revocation constraint failure")
+            else:
+                raise SystemExit("Invalid certificate revocation accepted")
+        transaction.set_rollback(True)
+
+
 def canonical_constraint(row):
     table, name, definition, validated, kind = row
+    if (table, name, kind) == ("academy_certificate", "certificate_revocation_consistent", "c"):
+        # Compare the full predicate, allowing precisely PostgreSQL 17's two
+        # renderings of the text-array cast. Test both forms behaviourally too.
+        prefix = ("CHECK (((((revocation_reason)::text = ''::text) AND (revoked_at IS NULL) "
+                  "AND (revoked_by_id IS NULL)) OR (((revocation_reason)::text = ANY (")
+        suffix = ")) AND (revoked_at IS NOT NULL))))"
+        variants = (
+            "(ARRAY['issued_in_error'::character varying, 'integrity'::character varying])::text[]",
+            "ARRAY[('issued_in_error'::character varying)::text, ('integrity'::character varying)::text]",
+        )
+        forms = [prefix + variant + suffix for variant in variants]
+        require(definition in forms, "Unrecognized certificate_revocation_consistent definition")
+        return table, name, forms[0], validated, kind
     if (table, name, kind) != ("studio_question", "studio_valid_answer", "c"):
         return row
     # PostgreSQL 17 can move the text cast from the array to each element
@@ -102,7 +142,7 @@ def fixtures(mode):
     student = User.objects.get(username="restore")
     check_answers(student, course)
     Membership.objects.get(user=student, institution__slug="ci-school", active=True, role="student")
-    Enrollment.objects.get(user=student, course=course)
+    check_revocation(Enrollment.objects.get(user=student, course=course))
     journal = PrivateJournal.objects.get(owner=student)
     require(journal.title == journal.body == marker, "Journal decryption failed")
     with connection.cursor() as cursor:
@@ -144,6 +184,14 @@ def manifest(cursor):
     for constraint in sorted(constraints):
         record("constraint", canonical_constraint(constraint))
     cursor.execute(
+        "SELECT tablename, policyname, permissive, roles, cmd, qual, with_check "
+        "FROM pg_policies WHERE schemaname = 'public' ORDER BY tablename, policyname"
+    )
+    policies = cursor.fetchall()
+    require(policies, "Missing row policies")
+    for policy in policies:
+        record("policy", policy)
+    cursor.execute(
         "SELECT i.relname, pg_get_indexdef(i.oid), x.indisvalid "
         "FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid "
         "WHERE i.relnamespace = 'public'::regnamespace ORDER BY i.relname"
@@ -175,7 +223,8 @@ def manifest(cursor):
 
     return {
         "pgvector": vector[0], "tables": len(tables), "rows": rows, "sequences": len(sequences),
-        "constraints": len(constraints), "indexes": len(indexes), "sha256": digest.hexdigest(),
+        "constraints": len(constraints), "indexes": len(indexes), "policies": len(policies),
+        "sha256": digest.hexdigest(),
     }
 
 

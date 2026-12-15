@@ -1,5 +1,24 @@
 # Local verification report
 
+## 15 December 2026 · Security and learning paths
+
+The full-stack prototype at [6ddd282](https://github.com/PropheticPowerfulMan/EdenNexus/commit/6ddd2821e852603f2acbf62deecae151f3554e02) passed the following checks.
+
+| Scope | Observed outcome |
+| --- | --- |
+| [Django, OpenAPI, TypeScript, Vitest and builds](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49625945093) | 89 SQLite tests passed. Eight tests need PostgreSQL. Four web unit tests passed. The deployment settings check used temporary keys. |
+| [Chromium](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49625945190) | 24 scenarios passed, including authenticator activation, recovery code reuse rejection, course links and form behaviour. The email verification UI uses a controlled HTTP fixture. Separate Django tests use the test mailbox and a simulated queue. |
+| [Dependency and source checks](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49625945148) | Bandit at medium and high severity, pip-audit on API requirements and npm audit passed. These tools do not cover all business logic or infrastructure risks. |
+| [Public build and deployment](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49625945091) | 25 HTML pages received CSPs. Public smoke tests passed, with no private API requests. The HTTPS version matched that commit using `node tests/pages/release.mjs`. |
+
+Local checks included the Django suite, migration checks, schema validation, targeted admin and deployment tests, account tests, billing, Academy, TypeScript and Bandit on the database access changes. The first [Pages build](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49623577825) rejected a script policy violation. An older local export reproduced the Zod runtime probe, then returned 404 for its release descriptor. Disabling the probe fixed the policy violation in a clean CI export.
+
+The [first database run](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49623577772) correctly refused the migration owner in a production-mode billing test. The revised test explicitly uses the restricted database role. The [next run](https://github.com/PropheticPowerfulMan/EdenNexus/actions/runs/49625945049) passed the PostgreSQL tests and restored the data. The manifest comparison then stopped on a different rendering of the certificate CHECK constraint. Both observed renderings matched under the revised comparison locally. An altered reason was rejected. The [current PostgreSQL job](https://github.com/PropheticPowerfulMan/EdenNexus/actions/workflows/postgres.yml?query=branch%3Amain) records the final restore result, revision and counts in its run summary after the restricted role check.
+
+See the [service checklist](../operations/service-readiness.md) for outstanding qualification. No live mail, transactions, production records, or production key material were used.
+
+## Earlier local baseline
+
 14 December 2026 · Windows · Node.js 24.14.1 · Python 3.11.9 · SQLite
 
 This evidence applies to the local development build and fictional data. The [backend verification log](../../apps/api/VALIDATION.md) records the command lines, intermediate failures and package upgrades. The [acceptance matrix](acceptance-matrix.md) separates browser checks from the outstanding release requirements.

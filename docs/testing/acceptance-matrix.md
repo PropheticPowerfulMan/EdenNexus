@@ -1,5 +1,7 @@
 # EDEN NEXUS acceptance evidence
 
+The [December security update](report.md) adds registration email checks, recovery, authenticator enrollment, learning paths, prerequisite enforcement, credential revocation and PostgreSQL row policies. The [service checklist](../operations/service-readiness.md) tracks remaining production gates.
+
 The table below is the historical baseline for the first release. The [deployment guide](../operations/service-readiness.md) covers subsequent account, learning and database changes. A local pass covers only the named workflow, browser or database. The [validation report](report.md) records command outcomes, including failed attempts and security checks.
 
 | Domain | Local workflow | Evidence | Pending production work |

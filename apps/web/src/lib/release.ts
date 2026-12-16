@@ -20,15 +20,9 @@ export function needsUpdate(server: string, refreshed?: string) {
       (isPages && edenReturning === "true") ||
       matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    // Pre-migration clients sent the refresh parameter without a session key.
-    const confirmed =
-      refreshed === server &&
-      (saved === null || sessionStorage.getItem(pendingKey) === server);
+    const confirmed = refreshed === server;
     if (confirmed || (saved === null && !legacy)) {
       localStorage.setItem(acceptedKey, server);
-      try {
-        sessionStorage.removeItem(pendingKey);
-      } catch {}
       return false;
     }
     if (saved === null) localStorage.setItem(acceptedKey, "legacy");
@@ -62,8 +56,23 @@ export async function readVersion(signal: AbortSignal): Promise<string | null> {
 // Never alter another app's registration on a shared GitHub Pages origin.
 export async function updateWorker() {
   if (!("serviceWorker" in navigator)) return;
+  const deadline = AbortSignal.timeout(20000);
+  await Promise.race([
+    activateWorker(deadline),
+    new Promise<never>((_, reject) =>
+      deadline.addEventListener(
+        "abort",
+        () => reject(new Error("Worker update timed out")),
+        { once: true },
+      ),
+    ),
+  ]);
+}
+
+async function activateWorker(deadline: AbortSignal) {
   const url = new URL(scope, location.origin);
   const registration = await navigator.serviceWorker.getRegistration(url.href);
+  deadline.throwIfAborted();
   const script = new URL("sw.js", url).href;
   if (
     registration?.scope !== url.href ||
@@ -71,15 +80,20 @@ export async function updateWorker() {
   )
     return;
   await registration.update();
+  deadline.throwIfAborted();
   const worker = registration.waiting || registration.installing;
   if (!worker || worker.scriptURL !== script) return;
   await new Promise<void>((resolve, reject) => {
     const timeout = window.setTimeout(() => finish(false), 12000);
     function finish(ok: boolean) {
       clearTimeout(timeout);
+      deadline.removeEventListener("abort", abort);
       worker?.removeEventListener("statechange", check);
       if (ok) resolve();
       else reject(new Error("Worker activation failed"));
+    }
+    function abort() {
+      finish(false);
     }
     function check() {
       switch (worker?.state) {
@@ -95,6 +109,7 @@ export async function updateWorker() {
       }
     }
     worker.addEventListener("statechange", check);
+    deadline.addEventListener("abort", abort, { once: true });
     check();
   });
 }
@@ -102,10 +117,11 @@ export async function updateWorker() {
 const refreshKey = "__eden_refresh";
 export function reloadVersion(version: string) {
   const url = new URL(location.href);
+  const request = version + "-" + Date.now();
   try {
-    sessionStorage.setItem(pendingKey, version);
+    sessionStorage.setItem(pendingKey, request);
   } catch {}
-  url.searchParams.set(refreshKey, version + "-" + Date.now());
+  url.searchParams.set(refreshKey, request);
   location.replace(url.href);
 }
 
@@ -113,8 +129,20 @@ export function reloadVersion(version: string) {
 export function consumeRefresh() {
   const url = new URL(location.href);
   const requested = url.searchParams.get(refreshKey);
-  if (!requested || !/^[0-9a-f]{64}-\d+$/.test(requested)) return;
+  if (!requested) return;
   url.searchParams.delete(refreshKey);
   history.replaceState(history.state, "", url.href);
-  return requested.slice(0, 64);
+  // A copied URL cannot confirm a release. Only consume a recent intent
+  // from this tab, including the version-only marker from the previous build.
+  if (!/^[0-9a-f]{64}-\d{13}$/.test(requested)) return;
+  const version = requested.slice(0, 64);
+  const age = Date.now() - Number(requested.slice(65));
+  try {
+    const pending = sessionStorage.getItem(pendingKey);
+    if (pending !== requested && pending !== version) return;
+    sessionStorage.removeItem(pendingKey);
+    if (age >= 0 && age < 10 * 60_000) return version;
+  } catch {
+    // A disabled storage area cannot provide a durable confirmation.
+  }
 }

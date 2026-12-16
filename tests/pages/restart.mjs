@@ -43,9 +43,16 @@ async function run(step) {
     });
     const read = page.getByRole("button", { name: /Lire en ligne.*Français/ });
     if (step === "before") {
-      await wait(page.locator(".language-button")).toBeVisible();
+      // The server markup starts in English even for a returning French reader.
+      // Wait for hydration and the index before deciding whether to switch.
+      await wait(
+        page.getByRole("button", {
+          name: /(?:Read online|Lire en ligne).*Français/,
+        }),
+      ).toBeEnabled();
       if ((await page.locator("html").getAttribute("lang")) !== "fr")
         await page.locator(".language-button").click();
+      await wait(page.locator("html")).toHaveAttribute("lang", "fr");
       await wait(read).toBeEnabled();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
       const worker = await page.evaluate(

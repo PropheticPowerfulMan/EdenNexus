@@ -28,6 +28,8 @@ type Edition = {
   pages: { title: string; text: string }[];
 };
 type Guides = Record<Locale, Edition>;
+const readerHash =
+  /^#guide=(en|fr)-([1-9]\d{0,2})(-text)?(?:-z(75|100|125|150|175|200|225|250))?$/;
 const names = { en: "English", fr: "Français" };
 const pdf = (language: Locale) =>
   manualAsset("eden-nexus-" + language + ".pdf");
@@ -91,7 +93,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
   const reader = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const guide = useQuery({
-    queryKey: ["published-manual"],
+    queryKey: ["published-manual", currentVersion],
     queryFn: async ({ signal }) => {
       const response = await fetch(manualAsset("index.json"), {
         signal,
@@ -103,7 +105,16 @@ export function ManualPage({ locale }: { locale: Locale }) {
       if (
         [guides.en, guides.fr].some(
           (item) =>
-            !item?.pages?.length || (item.edition === "public") !== isPages,
+            !Array.isArray(item?.pages) ||
+            !item.pages.length ||
+            item.pages.some(
+              (chapter) =>
+                typeof chapter?.title !== "string" ||
+                typeof chapter?.text !== "string",
+            ) ||
+            !Number.isSafeInteger(item.bytes) ||
+            item.bytes < 1 ||
+            (item.edition === "public") !== isPages,
         ) ||
         guides.en.pages.length !== guides.fr.pages.length
       )
@@ -113,6 +124,47 @@ export function ManualPage({ locale }: { locale: Locale }) {
   });
   const pages = language && guide.data?.[language].pages;
   const open = Boolean(language);
+  // A bookmark contains only reader settings. Loading or updating the app
+  // never needs to save the text being read or a private navigation history.
+  useEffect(() => {
+    const guides = guide.data;
+    if (!guides) return;
+    function restore() {
+      const match = readerHash.exec(location.hash);
+      if (!match) {
+        choose(null);
+        return;
+      }
+      const code = match[1] as Locale;
+      const number = Number(match[2]);
+      if (!guides?.[code].pages[number - 1]) {
+        choose(null);
+        return;
+      }
+      move(number);
+      scale(Number(match[4] || 100));
+      showText(Boolean(match[3]));
+      choose(code);
+    }
+    restore();
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, [guide.data]);
+  useEffect(() => {
+    if (!language || !pages) return;
+    const url = new URL(location.href);
+    const hash =
+      "#guide=" +
+      language +
+      "-" +
+      page +
+      (textMode ? "-text" : "") +
+      (zoom === 100 ? "" : "-z" + zoom);
+    if (url.hash !== hash) {
+      url.hash = hash;
+      history.replaceState(history.state, "", url.href);
+    }
+  }, [language, page, pages, textMode, zoom]);
   useEffect(() => {
     if (open) {
       reader.current?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -120,8 +172,16 @@ export function ManualPage({ locale }: { locale: Locale }) {
     }
   }, [open]);
   const close = () => {
+    if (readerHash.test(location.hash)) {
+      const url = new URL(location.href);
+      url.hash = "";
+      history.replaceState(history.state, "", url.href);
+    }
     choose(null);
-    opener.current?.focus();
+    (
+      opener.current ??
+      document.querySelector<HTMLButtonElement>("[data-read-guide]")
+    )?.focus();
   };
   function openGuide(button: HTMLButtonElement, code: Locale, number: number) {
     opener.current = button;
@@ -204,6 +264,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
                 <div className={styles.actions}>
                   <button
                     type="button"
+                    data-read-guide={code}
                     className={styles.read}
                     disabled={!edition}
                     aria-label={

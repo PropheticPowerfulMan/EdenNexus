@@ -28,6 +28,10 @@ The check starts a temporary loopback server under /EdenNexus/, visits both manu
 
 ### Required application updates
 
+While the dialog is open, the client continues to check for a superseding version. A confirmation in another tab dismisses it only when that tab and the local bundle run the same release. A reload request is bound to the initiating tab and expires after ten minutes. A copied URL alone cannot confirm an update.
+
+Public guide files carry a build identifier so an installed app can fetch the latest edition. After deployment, the workflow checks the live reader index, both PDF files and all 24 page images against the repository. The browser suite follows every documented menu destination in English and French with expanded, collapsed and mobile navigation. Reader bookmarks such as [the menu chapter](https://propheticpowerfulman.github.io/EdenNexus/manual/#guide=en-3) encode only the page, language, text mode and zoom in the URL fragment.
+
 Each build emits an app-version.json manifest. The client checks it on startup, on return to the foreground or network and every minute while visible. **User manual → Check for updates** runs the same check on demand and shows the first eight characters of the running version. GitHub builds derive the identifier from the commit and scope. Local builds use web inputs. Rollbacks therefore trigger the same update procedure. Keep the manifest, worker and site in one release. Reverse proxies must forward manifest queries without caching them.
 
 The dialog has no dismissal action. A one-time two-minute window lets someone finish an edited form. In-flight API writes prevent an update. The user must confirm any remaining edits before proceeding. The updater never copies typed values into a draft. It checks the network again, updates only the matching worker and reloads the current URL once on request. A failed update offers a retry. This is a client compatibility control. The API remains responsible for access control.
@@ -43,6 +47,8 @@ An unavailable or malformed manifest alone never triggers an update. The browser
 - The service worker keeps a small offline shell. Users choose which public recordings to save. For offline manual access, explicitly download the desired PDF. Private data has no offline fallback.
 
 ## Guide en français
+
+Un lien direct vers [les sept rubriques du manuel](https://propheticpowerfulman.github.io/EdenNexus/manual/#guide=fr-3) ouvre la page 3. L’adresse conserve la page, la langue du guide, le mode texte et le zoom après une mise à jour. Vous pouvez l’ajouter aux favoris. Un autre onglet qui utilise déjà la même version reconnaît votre confirmation sans se recharger. Un onglet qui exécute encore l’ancienne version doit être actualisé.
 
 Dans **Manuel d’utilisation**, choisissez **Vérifier les mises à jour**. Si une version attend votre confirmation, choisissez **Mettre à jour**. La page en cours se rouvre et le numéro de version apparaît dans le manuel. Si le navigateur indique **Application à jour**, aucune autre confirmation n’est attendue. Les PDF téléchargés restent des copies locales. Utilisez **Télécharger le PDF** pour récupérer la nouvelle édition.
 

@@ -40,20 +40,10 @@ export function MandatoryUpdate() {
   );
   const fields = useRef(new WeakSet<Element>());
   const refresh = useRef<string | undefined>(undefined);
+  const applyingNow = useRef(false);
 
   useEffect(() => {
-    if (!release || release !== currentVersion || applying) return;
-    function acceptedElsewhere(event: StorageEvent) {
-      if (event.key !== acceptedKey || event.newValue !== release) return;
-      setFinishing(false);
-      setRelease("");
-    }
-    window.addEventListener("storage", acceptedElsewhere);
-    return () => window.removeEventListener("storage", acceptedElsewhere);
-  }, [release, applying]);
-
-  useEffect(() => {
-    if (!currentVersion || release) return;
+    if (!currentVersion || applying) return;
     refresh.current ??= consumeRefresh();
     // Remember field identities only. No journal text or credentials enter storage.
     function changed(event: Event) {
@@ -67,24 +57,58 @@ export function MandatoryUpdate() {
         new CustomEvent("eden:release-result", { detail: status }),
       );
     }
+    function clearRequirement() {
+      setFinishing(false);
+      setConfirmed(false);
+      setFailed(false);
+      setUsedGrace(false);
+      setRelease("");
+      report("current");
+    }
+    function acceptedElsewhere(event: StorageEvent) {
+      if (event.key !== acceptedKey || !event.newValue || applyingNow.current)
+        return;
+      // A confirmation in another tab applies only to matching loaded code.
+      if (release === currentVersion && event.newValue === release) {
+        controller?.abort();
+        clearRequirement();
+      } else if (
+        event.newValue !== currentVersion &&
+        event.newValue !== "legacy"
+      ) {
+        void check();
+      }
+    }
+    function disconnected() {
+      controller?.abort();
+      controller = undefined;
+      report("unavailable");
+    }
     async function check() {
-      if (document.hidden) return;
-      if (!navigator.onLine) return report("unavailable");
+      if (document.hidden || applyingNow.current) return;
+      if (!navigator.onLine) return disconnected();
       controller?.abort();
       const request = new AbortController();
       controller = request;
       const timeout = window.setTimeout(() => request.abort(), 10000);
       try {
         const next = await readVersion(request.signal);
-        if (!active || controller !== request) return;
+        if (!active || controller !== request || applyingNow.current) return;
         if (!next || request.signal.aborted) return report("unavailable");
         const requested = refresh.current;
         const required = needsUpdate(next, requested);
         refresh.current = undefined;
-        if (!required) return report("current");
+        if (!required) {
+          if (release) clearRequirement();
+          else report("current");
+          return;
+        }
         report("required");
+        // Keep the user's edit confirmation and retry state while polling.
+        if (release === next) return;
         setFrench(document.documentElement.lang === "fr");
         setFailed(requested === next);
+        setConfirmed(false);
         setEdited(editedForm(fields.current));
         setRelease(next);
       } catch {
@@ -98,11 +122,13 @@ export function MandatoryUpdate() {
     document.addEventListener("change", changed, true);
     document.addEventListener("visibilitychange", check);
     window.addEventListener("online", check);
+    window.addEventListener("offline", disconnected);
+    window.addEventListener("storage", acceptedElsewhere);
     window.addEventListener("pageshow", check);
     window.addEventListener("focus", check);
     window.addEventListener("eden:check-release", check);
     const timer = window.setInterval(check, 60_000);
-    void check();
+    if (!release) void check();
     return () => {
       active = false;
       controller?.abort();
@@ -111,11 +137,13 @@ export function MandatoryUpdate() {
       document.removeEventListener("change", changed, true);
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("online", check);
+      window.removeEventListener("offline", disconnected);
+      window.removeEventListener("storage", acceptedElsewhere);
       window.removeEventListener("pageshow", check);
       window.removeEventListener("focus", check);
       window.removeEventListener("eden:check-release", check);
     };
-  }, [release]);
+  }, [release, applying]);
 
   useEffect(() => {
     if (!finishing) return;
@@ -175,16 +203,27 @@ export function MandatoryUpdate() {
   }
 
   async function apply() {
-    if (applying || hasPendingWrites() || (edited && !confirmed)) return;
+    if (applyingNow.current || hasPendingWrites() || (edited && !confirmed))
+      return;
+    applyingNow.current = true;
     setApplying(true);
     setFailed(false);
     try {
       const next = await readVersion(AbortSignal.timeout(10000));
       if (!next) throw new Error("Missing release");
+      if (next !== release && next !== currentVersion) {
+        // The target changed between the prompt and the user's click.
+        setRelease(next);
+        setConfirmed(false);
+        applyingNow.current = false;
+        setApplying(false);
+        return;
+      }
       await updateWorker();
       if (hasPendingWrites()) throw new Error("Save in progress");
       reloadVersion(next);
     } catch {
+      applyingNow.current = false;
       setApplying(false);
       setFailed(true);
     }

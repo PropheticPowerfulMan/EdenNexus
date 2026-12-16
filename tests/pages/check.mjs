@@ -6,6 +6,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
+import { verifyPublicNavigation } from "./navigation.mjs";
 
 const root = resolve("apps/web/out");
 const prefix = "/EdenNexus/";
@@ -104,12 +105,11 @@ const wait = expect.configure({ timeout: 30000 });
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const guideRoot = "docs/user-guides/public/";
 const captures = "docs/screenshots/public-manual/";
-const guideQuery = "?edition=public";
 const expectedGuide = JSON.parse(
   await readFile(guideRoot + "index.json", "utf8"),
 );
 
-async function verifyMenu(lang) {
+async function verifyMenu(lang, guideQuery) {
   const menu = page.locator("#eden-sidebar nav a");
   await wait(page.locator("html")).toHaveAttribute("lang", lang);
   await wait(menu).toHaveCount(7);
@@ -200,6 +200,7 @@ try {
   assert.equal(version.app, "eden-nexus");
   assert.equal(version.scope, prefix);
   assert.match(version.version, /^[a-f0-9]{64}$/);
+  const guideQuery = "?edition=public&v=" + version.version.slice(0, 16);
   async function checkThumb(selector, expected) {
     const palette = await page
       .locator(selector)
@@ -243,7 +244,8 @@ try {
     base + "manual/index.json" + guideQuery,
   );
   assert.deepEqual(await publishedIndex.json(), expectedGuide);
-  await verifyMenu("en");
+  await verifyMenu("en", guideQuery);
+  await verifyPublicNavigation(page, expectedGuide, wait);
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
   await wait(nav.locator("a.brand")).toHaveAccessibleName(/EDEN NEXUS.*LEARN/i);
@@ -413,7 +415,7 @@ try {
   await reader.getByRole("button", { name: "Text", exact: true }).click();
   await wait(reader.getByRole("heading")).toContainText("Installer");
   await page.getByRole("button", { name: "Switch to French" }).click();
-  await verifyMenu("fr");
+  await verifyMenu("fr", guideQuery);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "manual/");
   await wait(
@@ -438,6 +440,14 @@ try {
     prefix + "manual/fr/3.webp" + guideQuery,
   );
   await capture("menu-fr-mobile");
+  await wait(page).toHaveURL(base + "manual/#guide=fr-3");
+  await page.reload();
+  await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
+    "src",
+    prefix + "manual/fr/3.webp" + guideQuery,
+  );
+  await page.getByRole("button", { name: "Fermer le lecteur" }).click();
+  await wait(page).toHaveURL(base + "manual/");
   await page.getByRole("button", { name: /Lire en ligne.*Français/ }).click();
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
     "src",

@@ -7,6 +7,7 @@ on:
       - 'packages/**'
       - 'tests/pages/**'
       - 'scripts/prepare-pages.mjs'
+      - 'scripts/pages-recovery.js'
       - 'docs/user-guides/public/**'
       - 'docs/screenshots/public-manual/**'
       - 'package*.json'

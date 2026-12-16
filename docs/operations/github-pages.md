@@ -28,6 +28,8 @@ The check starts a temporary loopback server under /EdenNexus/, visits both manu
 
 ### Required application updates
 
+The Pages export places a small, CSP-hashed recovery script ahead of Next.js. If a same-origin JavaScript chunk fails before the interface starts, it retries with a fresh URL. On a second failure or after 25 seconds without application startup, the page offers a bilingual retry action. It never enters an automatic page reload loop. The Pages service worker also checks that the browser can read a successful script response through its last byte before passing it on. This covers compressed responses that fail after an HTTP 200. The worker restricts this handling to static application scripts under the project path and keeps them out of its offline cache.
+
 While the dialog is open, the client continues to check for a superseding version. A confirmation in another tab dismisses it only when that tab and the local bundle run the same release. A reload request is bound to the initiating tab and expires after ten minutes. A copied URL alone cannot confirm an update.
 
 Public guide files carry a build identifier so an installed app can fetch the latest edition. After deployment, the workflow checks the live reader index, both PDF files and all 24 page images against the repository. The browser suite follows every documented menu destination in English and French with expanded, collapsed and mobile navigation. Reader bookmarks such as [the menu chapter](https://propheticpowerfulman.github.io/EdenNexus/manual/#guide=en-3) encode only the page, language, text mode and zoom in the URL fragment.

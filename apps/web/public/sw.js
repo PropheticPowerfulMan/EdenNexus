@@ -55,6 +55,30 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// A cached compressed script may fail while reading the body, after the
+// server has already returned 200. Verify decoding before handing a public
+// chunk to the page. Never add it to the offline cache or touch API traffic.
+async function publicChunk(request, url) {
+  try {
+    const response = await fetch(request, {
+      credentials: "omit",
+      redirect: "error",
+    });
+    if (!response.ok) return response;
+    await response.clone().arrayBuffer();
+    return response;
+  } catch (error) {
+    if (url.searchParams.has("eden_retry")) throw error;
+    url.searchParams.set("eden_retry", String(Date.now()));
+    return fetch(url, {
+      cache: "reload",
+      credentials: "omit",
+      mode: "same-origin",
+      redirect: "error",
+    });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -67,7 +91,13 @@ self.addEventListener("fetch", (event) => {
   )
     return;
 
-  if (shell.includes(url.href)) {
+  if (
+    scope.pathname === "/EdenNexus/" &&
+    request.destination === "script" &&
+    /^\/EdenNexus\/_next\/static\/chunks\/[\w./%-]+\.js$/.test(url.pathname)
+  ) {
+    event.respondWith(publicChunk(request, url));
+  } else if (shell.includes(url.href)) {
     event.respondWith(
       caches
         .match(url.href, { cacheName })

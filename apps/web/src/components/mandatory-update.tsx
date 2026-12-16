@@ -43,6 +43,10 @@ export function MandatoryUpdate() {
   const applyingNow = useRef(false);
 
   useEffect(() => {
+    document.dispatchEvent(new Event("eden:ready"));
+  }, []);
+
+  useEffect(() => {
     if (!currentVersion || applying) return;
     refresh.current ??= consumeRefresh();
     // Remember field identities only. No journal text or credentials enter storage.

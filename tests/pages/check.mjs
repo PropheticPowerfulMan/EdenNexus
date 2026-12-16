@@ -553,6 +553,47 @@ try {
   ).toBeVisible();
   await wait(mandatory).toBeHidden();
   console.log("Legacy profile, restart, confirmation and next launch OK");
+  if (!remote) {
+    // Run in an isolated, worker-free first visit. Fail a critical script
+    // before hydration, then fail both attempts and exercise manual recovery.
+    const startup = await browser.newContext({ serviceWorkers: "block" });
+    try {
+      const probe = await startup.newPage();
+      const runtime = (url) =>
+        /\/_next\/static\/chunks\/webpack-[^/]+\.js$/.test(url.pathname);
+      const button = probe.getByRole("button", {
+        name: /Read online.*English/,
+      });
+      const warning = probe.locator("#eden-startup-recovery");
+      let failures = 0;
+      let attempts = 0;
+      await probe.route(runtime, (route) => {
+        attempts++;
+        if (failures++ === 0) return route.abort("failed");
+        return route.continue();
+      });
+      await probe.goto(base + "manual/");
+      await wait(button).toBeEnabled();
+      await wait(warning).toHaveCount(0);
+      assert.equal(attempts, 2);
+      await probe.unroute(runtime);
+      attempts = 0;
+      await probe.route(runtime, (route) => {
+        attempts++;
+        return route.abort("failed");
+      });
+      await probe.reload();
+      await wait(warning).toBeVisible();
+      assert.equal(attempts, 2);
+      await probe.unroute(runtime);
+      await warning.getByRole("button", { name: "Try again" }).click();
+      await wait(button).toBeEnabled();
+      await wait(warning).toHaveCount(0);
+      console.log("Startup script retry, bounded failure and recovery OK");
+    } finally {
+      await startup.close();
+    }
+  }
   // Disable the HTTP cache and simulate a failed network fetch in the worker too.
   // Chromium can otherwise serve the manual while the page reports being offline.
   const coldURL = base + "manual/index.html?offline-check=" + Date.now();

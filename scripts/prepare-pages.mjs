@@ -73,12 +73,22 @@ console.log("Static route aliases added:", count);
 
 // Pages cannot set per-response CSP headers. Hash inline Next.js bootstrap
 // scripts in the final HTML and restrict all other assets to this project.
+const recovery = (
+  await readFile(new URL("./pages-recovery.js", import.meta.url), "utf8")
+).replace(/\r\n?/g, "\n");
+if (/<\/script/i.test(recovery)) throw Error("Unsafe startup recovery script");
 let secured = 0;
 for (const file of await readdir(out, { recursive: true })) {
   if (!file.endsWith(".html")) continue;
   const destination = join(out, file);
-  const source = await readFile(destination, "utf8");
+  let source = await readFile(destination, "utf8");
   if (source.includes('http-equiv="Content-Security-Policy"')) continue;
+  if (source.includes("/EdenNexus/_next/static/chunks/")) {
+    source = source.replace(
+      /<head>(?:\s*<meta\s+charset=[^>]+>)?/i,
+      (head) => head + "<script>" + recovery + "</script>",
+    );
+  }
   const hashes = new Set();
   for (const match of source.matchAll(
     /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,

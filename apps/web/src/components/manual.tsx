@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  RefreshCw,
   ZoomIn,
   ZoomOut,
   X,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { isPages } from "@/lib/base-path";
 import { manualAsset } from "@/lib/manual-asset";
+import { currentVersion } from "@/lib/release";
 import type { Locale } from "@/lib/api";
 import { InstallApp } from "./install-app";
 import { ManualPaper } from "./manual-paper";
@@ -29,6 +31,56 @@ type Guides = Record<Locale, Edition>;
 const names = { en: "English", fr: "Français" };
 const pdf = (language: Locale) =>
   manualAsset("eden-nexus-" + language + ".pdf");
+const filename = (language: Locale) =>
+  "EDEN-NEXUS-" + (isPages ? "public-" : "") + language + ".pdf";
+
+function UpdateCheck({ locale }: { locale: Locale }) {
+  const fr = locale === "fr";
+  const [status, setStatus] = useState("idle");
+  useEffect(() => {
+    function result(event: Event) {
+      setStatus((event as CustomEvent<string>).detail);
+    }
+    window.addEventListener("eden:release-result", result);
+    return () => window.removeEventListener("eden:release-result", result);
+  }, []);
+  if (!currentVersion) return null;
+  return (
+    <div className={styles.check}>
+      <button
+        type="button"
+        disabled={status === "checking"}
+        onClick={() => {
+          setStatus("checking");
+          window.dispatchEvent(new Event("eden:check-release"));
+        }}
+      >
+        <RefreshCw size={15} aria-hidden="true" />
+        {fr ? "Vérifier les mises à jour" : "Check for updates"}
+      </button>
+      <span role="status" aria-live="polite">
+        {status === "checking"
+          ? fr
+            ? "Vérification…"
+            : "Checking…"
+          : status === "current"
+            ? fr
+              ? "Application à jour"
+              : "App is up to date"
+            : status === "unavailable"
+              ? fr
+                ? "Vérification impossible. Réessayez en ligne."
+                : "Could not check. Try again online."
+              : status === "required"
+                ? fr
+                  ? "Mise à jour obligatoire"
+                  : "Update required"
+                : null}
+      </span>
+      <span>Version {currentVersion.slice(0, 8)}</span>
+    </div>
+  );
+}
 
 export function ManualPage({ locale }: { locale: Locale }) {
   const tr = (en: string, fr: string) => (locale === "fr" ? fr : en);
@@ -71,6 +123,17 @@ export function ManualPage({ locale }: { locale: Locale }) {
     choose(null);
     opener.current?.focus();
   };
+  function openGuide(button: HTMLButtonElement, code: Locale, number: number) {
+    opener.current = button;
+    move(number);
+    scale(100);
+    showText(false);
+    choose(code);
+    if (open) {
+      reader.current?.scrollIntoView();
+      reader.current?.focus({ preventScroll: true });
+    }
+  }
   const editions: Locale[] = locale === "fr" ? ["fr", "en"] : ["en", "fr"];
   return (
     <div className={styles.guide}>
@@ -93,6 +156,19 @@ export function ManualPage({ locale }: { locale: Locale }) {
                 "Ce guide présente la plateforme connectée. Les outils disponibles dépendent de votre compte et de vos droits.",
               )}
         </p>
+      </div>
+      <div className={styles.shortcuts}>
+        {isPages && (
+          <button
+            type="button"
+            disabled={!guide.data}
+            onClick={(event) => openGuide(event.currentTarget, locale, 3)}
+          >
+            <BookOpen size={16} aria-hidden="true" />
+            {tr("See the 7 menu sections", "Voir les 7 rubriques du menu")}
+          </button>
+        )}
+        <UpdateCheck locale={locale} />
       </div>
       <div className={styles.editions}>
         {editions.map((code) => {
@@ -133,21 +209,14 @@ export function ManualPage({ locale }: { locale: Locale }) {
                     aria-label={
                       tr("Read online", "Lire en ligne") + " · " + names[code]
                     }
-                    onClick={(event) => {
-                      opener.current = event.currentTarget;
-                      move(1);
-                      scale(100);
-                      showText(false);
-                      choose(code);
-                      if (code === language) reader.current?.scrollIntoView();
-                    }}
+                    onClick={(event) => openGuide(event.currentTarget, code, 1)}
                   >
                     <BookOpen size={16} />
                     {tr("Read online", "Lire en ligne")}
                   </button>
                   <a
                     href={pdf(code)}
-                    download={"EDEN-NEXUS-" + code + ".pdf"}
+                    download={filename(code)}
                     aria-label={
                       tr("Download PDF", "Télécharger le PDF") +
                       " · " +
@@ -267,7 +336,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
             </button>
             <a
               href={pdf(language)}
-              download={"EDEN-NEXUS-" + language + ".pdf"}
+              download={filename(language)}
               aria-label={tr(
                 "Download this edition",
                 "Télécharger cette édition",

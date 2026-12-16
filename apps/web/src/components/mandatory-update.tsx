@@ -6,8 +6,10 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { hasPendingWrites, subscribeToWrites } from "@/lib/api";
 import {
+  acceptedKey,
   currentVersion,
   consumeRefresh,
+  needsUpdate,
   readVersion,
   reloadVersion,
   updateWorker,
@@ -40,6 +42,17 @@ export function MandatoryUpdate() {
   const refresh = useRef<string | undefined>(undefined);
 
   useEffect(() => {
+    if (!release || release !== currentVersion || applying) return;
+    function acceptedElsewhere(event: StorageEvent) {
+      if (event.key !== acceptedKey || event.newValue !== release) return;
+      setFinishing(false);
+      setRelease("");
+    }
+    window.addEventListener("storage", acceptedElsewhere);
+    return () => window.removeEventListener("storage", acceptedElsewhere);
+  }, [release, applying]);
+
+  useEffect(() => {
     if (!currentVersion || release) return;
     refresh.current ??= consumeRefresh();
     // Remember field identities only. No journal text or credentials enter storage.
@@ -49,27 +62,34 @@ export function MandatoryUpdate() {
     }
     let active = true;
     let controller: AbortController | undefined;
+    function report(status: "current" | "required" | "unavailable") {
+      window.dispatchEvent(
+        new CustomEvent("eden:release-result", { detail: status }),
+      );
+    }
     async function check() {
-      if (document.hidden || !navigator.onLine) return;
+      if (document.hidden) return;
+      if (!navigator.onLine) return report("unavailable");
       controller?.abort();
       const request = new AbortController();
       controller = request;
       const timeout = window.setTimeout(() => request.abort(), 10000);
       try {
         const next = await readVersion(request.signal);
-        if (
-          !active ||
-          request.signal.aborted ||
-          !next ||
-          next === currentVersion
-        )
-          return;
+        if (!active || controller !== request) return;
+        if (!next || request.signal.aborted) return report("unavailable");
+        const requested = refresh.current;
+        const required = needsUpdate(next, requested);
+        refresh.current = undefined;
+        if (!required) return report("current");
+        report("required");
         setFrench(document.documentElement.lang === "fr");
-        setFailed(refresh.current === next);
+        setFailed(requested === next);
         setEdited(editedForm(fields.current));
         setRelease(next);
       } catch {
         // An unavailable manifest is not evidence that a release changed.
+        if (active && controller === request) report("unavailable");
       } finally {
         clearTimeout(timeout);
       }
@@ -80,7 +100,8 @@ export function MandatoryUpdate() {
     window.addEventListener("online", check);
     window.addEventListener("pageshow", check);
     window.addEventListener("focus", check);
-    const timer = window.setInterval(check, 5 * 60_000);
+    window.addEventListener("eden:check-release", check);
+    const timer = window.setInterval(check, 60_000);
     void check();
     return () => {
       active = false;
@@ -92,6 +113,7 @@ export function MandatoryUpdate() {
       window.removeEventListener("online", check);
       window.removeEventListener("pageshow", check);
       window.removeEventListener("focus", check);
+      window.removeEventListener("eden:check-release", check);
     };
   }, [release]);
 
@@ -185,11 +207,17 @@ export function MandatoryUpdate() {
             {tr("Update required", "Mise à jour obligatoire")}
           </Dialog.Title>
           <Dialog.Description>
-            {tr(
-              "A new version of EDEN NEXUS is available. Update to continue on this page.",
-              "Une nouvelle version d’EDEN NEXUS est disponible. Mettez à jour l’application pour continuer sur cette page.",
-            )}
+            {release === currentVersion
+              ? tr(
+                  "A new version has been downloaded. Confirm the update to finish and return to this page.",
+                  "Une nouvelle version a été téléchargée. Confirmez la mise à jour pour terminer et revenir à cette page.",
+                )
+              : tr(
+                  "A new version of EDEN NEXUS is available. Update to continue on this page.",
+                  "Une nouvelle version d’EDEN NEXUS est disponible. Mettez à jour l’application pour continuer sur cette page.",
+                )}
           </Dialog.Description>
+          <div className={styles.version}>Version {release.slice(0, 8)}</div>
           {edited && (
             <label className={styles.confirm}>
               <input

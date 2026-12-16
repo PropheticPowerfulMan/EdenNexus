@@ -2,6 +2,15 @@
 // first paint and handle display controls independently of Next.js hydration.
 export const displayBootstrap = `(() => {
   const root = document.documentElement;
+  // Read these before React saves defaults or registers a first-time worker.
+  try {
+    const controller = navigator.serviceWorker?.controller;
+    if (controller) root.dataset.edenWorker = new URL(controller.scriptURL).pathname;
+  } catch {}
+  try {
+    if (["en", "fr"].includes(localStorage.getItem("eden-locale")))
+      root.dataset.edenReturning = "true";
+  } catch {}
   const options = {
     theme: ["eden-theme", "light", "dark"],
     lowData: ["eden-low-data", "false", "true"],

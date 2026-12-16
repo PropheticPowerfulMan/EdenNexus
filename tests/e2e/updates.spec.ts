@@ -3,6 +3,41 @@ import { expect, test, type Page, type Request } from '@playwright/test';
 // Exercise the update UI without installing a worker or changing a deployment.
 test.use({ serviceWorkers: 'block' });
 
+test('a returning browser must confirm a new release even after a cold start', async ({page}) => {
+  const key = 'eden:accepted-release:/';
+  const url = '/manual?test=returning#main-content';
+  await page.goto(url);
+  const original = page.url();
+  const check = page.getByRole('button', {name:'Check for updates'});
+  const upToDate = page.getByText('App is up to date', {exact:true});
+  await check.click();
+  await expect(upToDate).toBeVisible();
+  const version = await page.evaluate(key => localStorage.getItem(key),key);
+  expect(version).toMatch(/^[a-f0-9]{64}$/);
+  const older = version === 'd'.repeat(64) ? 'c'.repeat(64) : 'd'.repeat(64);
+  await page.evaluate(({key,older})=>{
+    localStorage.setItem(key,older);
+    localStorage.setItem(key+'EdenNexus/',older);
+  },{key,older});
+  await page.reload();
+  const dialog = page.getByRole('dialog', {name:'Update required'});
+  await expect(dialog).toBeVisible();
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(older);
+  await Promise.all([
+    page.waitForEvent('domcontentloaded'),
+    dialog.getByRole('button',{name:'Update now'}).click(),
+  ]);
+  await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),key)).toBe(version);
+  await expect(page).toHaveURL(original);
+  await page.reload();
+  await check.click();
+  await expect(upToDate).toBeVisible();
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(key=>localStorage.getItem(key+'EdenNexus/'),key)).toBe(older);
+});
+
 type Scenario = 'current' | 'updated' | 'other-scope' | 'offline';
 
 async function openLibrary(page: Page, baseURL: string | undefined, french = false) {

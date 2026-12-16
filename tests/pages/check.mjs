@@ -423,6 +423,21 @@ try {
     page.getByRole("button", { name: /Lire en ligne.*Français/ }),
   ).toBeEnabled();
   await capture("manual-fr-mobile");
+  const checkUpdates = page.getByRole("button", {
+    name: "Vérifier les mises à jour",
+  });
+  await checkUpdates.click();
+  await wait(
+    page.getByText("Application à jour", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Voir les 7 rubriques du menu" })
+    .click();
+  await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
+    "src",
+    prefix + "manual/fr/3.webp" + guideQuery,
+  );
+  await capture("menu-fr-mobile");
   await page.getByRole("button", { name: /Lire en ligne.*Français/ }).click();
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
     "src",
@@ -497,6 +512,37 @@ try {
   await wait(page).toHaveURL(base + "listen/");
   await wait(mandatory).toBeHidden();
   console.log("Mandatory update and return to the current page OK");
+  // Migrate a profile from the previous Pages application. The network
+  // manifest and the running bundle already agree on the new release.
+  const key = "eden:accepted-release:" + prefix;
+  assert.equal(
+    await page.evaluate((key) => localStorage.getItem(key), key),
+    version.version,
+  );
+  await page.evaluate((key) => localStorage.removeItem(key), key);
+  await page.goto(base + "manual/");
+  await wait(mandatory).toBeVisible();
+  await page.reload();
+  await wait(mandatory).toBeVisible();
+  await Promise.all([
+    page.waitForEvent("domcontentloaded"),
+    mandatory
+      .getByRole("button", { name: "Mettre à jour", exact: true })
+      .click(),
+  ]);
+  await wait(page).toHaveURL(base + "manual/");
+  await page.waitForFunction(
+    ({ key, value }) => localStorage.getItem(key) === value,
+    { key, value: version.version },
+  );
+  await page.reload();
+  await wait(checkUpdates).toBeVisible();
+  await checkUpdates.click();
+  await wait(
+    page.getByText("Application à jour", { exact: true }),
+  ).toBeVisible();
+  await wait(mandatory).toBeHidden();
+  console.log("Legacy profile, restart, confirmation and next launch OK");
   // Disable the HTTP cache and simulate a failed network fetch in the worker too.
   // Chromium can otherwise serve the manual while the page reports being offline.
   const coldURL = base + "manual/index.html?offline-check=" + Date.now();

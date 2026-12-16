@@ -46,6 +46,12 @@
   line-height: 1.65;
   margin-top: 14px;
 }
+.version {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
 .panel [role="status"]:not(:empty) {
   background: var(--soft);
   border-radius: 9px;

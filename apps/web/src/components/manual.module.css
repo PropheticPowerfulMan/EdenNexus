@@ -7,6 +7,42 @@
 .guide h2 {
   font: 500 clamp(1.6rem, 2.6vw, 2rem)/1.13 var(--serif);
 }
+.shortcuts,
+.check {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shortcuts {
+  justify-content: space-between;
+}
+.shortcuts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  font: 600 0.84rem var(--sans);
+}
+.shortcuts > button {
+  background: #123d30;
+  color: #fff9ea;
+}
+.check {
+  font-size: 0.82rem;
+  min-width: 0;
+}
+.check span:last-child {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.check [role="status"]:empty {
+  display: none;
+}
 .editions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));

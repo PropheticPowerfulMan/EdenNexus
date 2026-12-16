@@ -46,7 +46,15 @@
     if (url.searchParams.has("eden_retry")) return recover();
     if (retried.has(url.pathname)) return;
     retried.add(url.pathname);
-    const retry = original.cloneNode(false);
+    // A clone inherits the script's already-started state and may never run.
+    const retry = document.createElement("script");
+    for (const name of ["type", "integrity", "crossorigin", "referrerpolicy", "fetchpriority"]) {
+      if (original.hasAttribute(name))
+        retry.setAttribute(name, original.getAttribute(name));
+    }
+    retry.async = original.async;
+    retry.defer = original.defer;
+    retry.noModule = original.noModule;
     url.searchParams.set("eden_retry", String(Date.now()));
     retry.src = url.href;
     document.head.append(retry);

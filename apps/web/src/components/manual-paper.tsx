@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
-import { publicPath } from "@/lib/base-path";
+import { manualAsset } from "@/lib/manual-asset";
 import type { Locale } from "@/lib/api";
 import { useLowData } from "./display-controls";
 import styles from "./manual.module.css";
@@ -22,7 +22,7 @@ type Props = {
   textMode: boolean;
 };
 function source(language: Locale, page: number) {
-  return publicPath("/manual/" + language + "/" + page + ".webp");
+  return manualAsset(language + "/" + page + ".webp");
 }
 
 // Reuse the exact decoded element, even when the server disallows HTTP caching.

@@ -1,0 +1,360 @@
+{
+  "release": {
+    "app": "eden-nexus",
+    "scope": "/EdenNexus/",
+    "version": "8467230e84703af8d7c0ac72fa051abadb9b76fd5ed35764747ee9d14f5e6d77"
+  },
+  "lang": "fr",
+  "log": [
+    {
+      "file": "fr-home.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/",
+      "sha256": "d4c11afb70069eab609bb7cf39152d98340a38cccd3dcb66fa17ac3e8e3bcb6d"
+    },
+    {
+      "file": "fr-install.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/",
+      "sha256": "4433fd0494fb988118f92f66210e2d75dae28fac929b70cbc2f1b7e122b45d91"
+    },
+    {
+      "file": "fr-compact.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/",
+      "sha256": "e927a46bb90c2a34d8c00bec9e17ca1a0ac6ff05a4313a92213e6a07f27b5e30"
+    },
+    {
+      "file": "fr-course.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/courses/learning-how-to-learn/",
+      "sha256": "baa78039c7644f8d910fb423763bdd2fc71b73bfcf993cffd7829ad5c31810e5"
+    },
+    {
+      "file": "fr-teachers.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/teachers/",
+      "sha256": "6b7e5c8cc24fa5530c91ee693d3a3ed18c578d0a89d6328b191fb9443f7464cf"
+    },
+    {
+      "file": "fr-library.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/library/",
+      "sha256": "899209e79c5632e9d07796f5f2f43b258e9c728987cbccb882a3a7e221492112"
+    },
+    {
+      "file": "fr-listen.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/listen/",
+      "sha256": "e053bd97db7fba38343ea0fb0f9cec1ca4753b469707b4ce92dc40863ff10190"
+    },
+    {
+      "file": "fr-heritage.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/heritage/",
+      "sha256": "8f403f2eaec5c6362b26c48cb16e1a349dc07e6322c7f26f733f60cc54486700"
+    },
+    {
+      "file": "fr-about.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/about/",
+      "sha256": "488cf9079c691d6eb6a8651d8379fde888b1b2a34109f1e5d5c29698d9dc41f1"
+    },
+    {
+      "file": "fr-drawer.jpg",
+      "nav": [
+        {
+          "label": "Découvrir",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "Enseignants",
+          "path": "/EdenNexus/teachers"
+        },
+        {
+          "label": "Bibliothèque",
+          "path": "/EdenNexus/library"
+        },
+        {
+          "label": "Eden Média",
+          "path": "/EdenNexus/listen"
+        },
+        {
+          "label": "Patrimoine africain",
+          "path": "/EdenNexus/heritage"
+        },
+        {
+          "label": "Manuel d’utilisation",
+          "path": "/EdenNexus/manual"
+        },
+        {
+          "label": "Notre vision",
+          "path": "/EdenNexus/about"
+        }
+      ],
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/",
+      "sha256": "751a9b8e02bcd3f232de5a9b78ab2ff592086f3d9ee39570d08a678d5e99c5f9"
+    }
+  ]
+}

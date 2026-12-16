@@ -768,8 +768,8 @@ function Workspace() {
               </h1>
               <p>
                 {tr(
-                  "The public prototype issues no certificates. Read the manual to learn how verification works on a connected campus.",
-                  "Le prototype public ne délivre aucun certificat. Le manuel explique la vérification sur un campus connecté.",
+                  "The public prototype issues no certificates. Use the connected campus that issued your certificate to verify it.",
+                  "Le prototype public ne délivre aucun certificat. Pour vérifier le vôtre, utilisez le campus connecté qui l’a délivré.",
                 )}
               </p>
               <Link href="/manual" className="button button-outline">

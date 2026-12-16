@@ -7,6 +7,8 @@ on:
       - 'packages/**'
       - 'tests/pages/**'
       - 'scripts/prepare-pages.mjs'
+      - 'docs/user-guides/public/**'
+      - 'docs/screenshots/public-manual/**'
       - 'package*.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

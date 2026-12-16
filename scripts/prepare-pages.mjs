@@ -1,6 +1,12 @@
 // Some Next.js exports nest route payloads while the browser requests dotted
 // segment names. Keep the originals and provide equivalent names on static hosts.
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  readdir,
+  readFile,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +14,36 @@ const out = fileURLToPath(new URL("../apps/web/out/", import.meta.url));
 const html = await readFile(join(out, "index.html"), "utf8");
 if (!html.includes("/EdenNexus/_next/"))
   throw new Error("Build with EDEN_PAGES=true first.");
+
+// Replace only the exported guide assets. Keep Next's /manual route and the
+// connected edition's source files in apps/web/public/manual intact.
+const guides = fileURLToPath(
+  new URL("../docs/user-guides/public/", import.meta.url),
+);
+const manual = join(out, "manual");
+const index = JSON.parse(await readFile(join(guides, "index.json"), "utf8"));
+for (const lang of ["en", "fr"]) {
+  const { edition, pages, bytes } = index[lang];
+  const pdf = "eden-nexus-" + lang + ".pdf";
+  if (
+    edition !== "public" ||
+    !pages.length ||
+    pages.length !== index.en.pages.length ||
+    (await readFile(join(guides, pdf))).length !== bytes
+  )
+    throw new Error("Invalid public manual for " + lang);
+  await copyFile(join(guides, pdf), join(manual, pdf));
+  const destination = join(manual, lang);
+  const files = new Set(pages.map((_, i) => i + 1 + ".webp"));
+  for (const file of files)
+    await copyFile(join(guides, lang, file), join(destination, file));
+  for (const file of await readdir(destination)) {
+    if (/^\d+\.webp$/.test(file) && !files.has(file))
+      await unlink(join(destination, file));
+  }
+}
+await copyFile(join(guides, "index.json"), join(manual, "index.json"));
+
 let count = 0;
 for (const name of await readdir(out, { recursive: true })) {
   const parts = name.split(sep);

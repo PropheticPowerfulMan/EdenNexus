@@ -102,6 +102,55 @@ page.on("request", (r) => {
 page.on("pageerror", (e) => faults.push(["browser", e.message]));
 const wait = expect.configure({ timeout: 30000 });
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const guideRoot = "docs/user-guides/public/";
+const captures = "docs/screenshots/public-manual/";
+const guideQuery = "?edition=public";
+const expectedGuide = JSON.parse(
+  await readFile(guideRoot + "index.json", "utf8"),
+);
+
+async function verifyMenu(lang) {
+  const menu = page.locator("#eden-sidebar nav a");
+  await wait(page.locator("html")).toHaveAttribute("lang", lang);
+  await wait(menu).toHaveCount(7);
+  const actual = await menu.evaluateAll((links) =>
+    links.map((link) => ({
+      label: link.getAttribute("aria-label"),
+      path: new URL(link.href).pathname,
+    })),
+  );
+  const guide = expectedGuide[lang];
+  assert.equal(guide.edition, "public");
+  assert.equal(guide.pages.length, 12);
+  assert.deepEqual(actual, guide.navigation);
+  let previous = -1;
+  for (const { label } of actual) {
+    const position = guide.pages[2].text.indexOf(label);
+    assert.ok(position > previous, "Check the public menu on page 3: " + label);
+    previous = position;
+  }
+  const { log } = JSON.parse(await readFile(captures + lang + ".json", "utf8"));
+  assert.equal(log.length, guide.pages.length - 2);
+  for (const shot of log) {
+    assert.deepEqual(shot.nav, actual, shot.file);
+    assert.equal(hash(await readFile(captures + shot.file)), shot.sha256);
+  }
+  for (const number of [3, 5, 11]) {
+    const file = lang + "/" + number + ".webp";
+    const image = await context.request.get(
+      base + "manual/" + file + guideQuery,
+    );
+    assert.equal(
+      hash(await image.body()),
+      hash(await readFile(guideRoot + file)),
+    );
+  }
+  console.log(
+    "Sidebar, public guide and screenshots agree",
+    lang,
+    actual.map((link) => link.label),
+  );
+}
 await mkdir("tmp/pages", { recursive: true });
 const capture = (name) =>
   page.screenshot({
@@ -190,6 +239,11 @@ try {
   await checkThumb("#eden-sidebar", "rgb(201, 164, 92)");
   await capture("discover");
   const nav = page.locator("#eden-sidebar");
+  const publishedIndex = await context.request.get(
+    base + "manual/index.json" + guideQuery,
+  );
+  assert.deepEqual(await publishedIndex.json(), expectedGuide);
+  await verifyMenu("en");
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
   await wait(nav.locator("a.brand")).toHaveAccessibleName(/EDEN NEXUS.*LEARN/i);
@@ -254,15 +308,15 @@ try {
   await capture("manual");
   for (const lang of ["en", "fr"]) {
     const file = "eden-nexus-" + lang + ".pdf";
-    const link = page.locator('a[download][href$="' + file + '"]').first();
+    const link = page
+      .locator('a[download][href$="' + file + guideQuery + '"]')
+      .first();
     const pending = page.waitForEvent("download", { timeout: 60000 });
     await link.click();
     const item = await pending;
     const downloaded = await readFile(await item.path());
-    assert.equal(
-      hash(downloaded),
-      hash(await readFile("apps/web/public/manual/" + file)),
-    );
+    assert.equal(downloaded.length, expectedGuide[lang].bytes);
+    assert.equal(hash(downloaded), hash(await readFile(guideRoot + file)));
     console.log("Downloaded", file, downloaded.length, hash(downloaded));
   }
   // Hold page two on the network, including any adjacent-page prefetch.
@@ -270,7 +324,7 @@ try {
   const delayed = new Promise((resolve) => {
     releaseImage = resolve;
   });
-  await page.route("**/manual/en/2.webp", async (route) => {
+  await page.route("**/manual/en/2.webp" + guideQuery, async (route) => {
     await delayed;
     await route.continue();
   });
@@ -282,7 +336,7 @@ try {
   );
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
-    prefix + "manual/en/1.webp",
+    prefix + "manual/en/1.webp" + guideQuery,
   );
   const viewport = reader.locator('[data-scroll="paper"]');
   const measure = () =>
@@ -299,7 +353,7 @@ try {
     await wait(viewport).toHaveAttribute("aria-busy", "true");
     await wait(reader.locator("img")).toHaveAttribute(
       "src",
-      prefix + "manual/en/1.webp",
+      prefix + "manual/en/1.webp" + guideQuery,
     );
     assert.deepEqual(await measure(), initial);
   } finally {
@@ -307,7 +361,7 @@ try {
   }
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
-    prefix + "manual/en/2.webp",
+    prefix + "manual/en/2.webp" + guideQuery,
   );
   assert.deepEqual(await measure(), initial);
   console.log("Reader stable during delayed transition", initial);
@@ -315,7 +369,7 @@ try {
   await reader.getByLabel("Manual language").selectOption("fr");
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
-    prefix + "manual/fr/4.webp",
+    prefix + "manual/fr/4.webp" + guideQuery,
   );
   await reader.locator("img").evaluate((el) => el.decode());
   await reader.getByRole("button", { name: "Zoom in" }).click();
@@ -344,7 +398,7 @@ try {
   await page.keyboard.press("ArrowRight");
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
-    prefix + "manual/fr/5.webp",
+    prefix + "manual/fr/5.webp" + guideQuery,
   );
   assert.deepEqual(
     await pane.evaluate((el) => [el.scrollLeft, el.scrollTop, el.clientHeight]),
@@ -353,12 +407,13 @@ try {
   await page.keyboard.press("ArrowLeft");
   await wait(reader.locator("img")).toHaveAttribute(
     "src",
-    prefix + "manual/fr/4.webp",
+    prefix + "manual/fr/4.webp" + guideQuery,
   );
   console.log("Reader height, keyboard and scrolling on both axes OK");
   await reader.getByRole("button", { name: "Text", exact: true }).click();
   await wait(reader.getByRole("heading")).toContainText("Installer");
   await page.getByRole("button", { name: "Switch to French" }).click();
+  await verifyMenu("fr");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "manual/");
   await wait(
@@ -371,7 +426,7 @@ try {
   await page.getByRole("button", { name: /Lire en ligne.*Français/ }).click();
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
     "src",
-    prefix + "manual/fr/1.webp",
+    prefix + "manual/fr/1.webp" + guideQuery,
   );
   assert.equal(
     await page.evaluate(
@@ -380,12 +435,20 @@ try {
     false,
   );
   await page.goto(base + "library/");
-  const worksheet = page.getByRole("button", { name: "Fiche d’exercices", exact: true });
+  const worksheet = page.getByRole("button", {
+    name: "Fiche d’exercices",
+    exact: true,
+  });
   await wait(worksheet).toBeVisible();
   await worksheet.click();
   await wait(page.locator("main article")).toHaveCount(1);
   const title = await page.locator("main article h2").innerText();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
   await page.getByRole("button", { name: "Lire la ressource" }).click();
   const [citation] = await Promise.all([
     page.waitForEvent("download"),

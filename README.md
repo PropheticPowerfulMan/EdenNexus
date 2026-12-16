@@ -7,9 +7,11 @@ An education, discipleship and African heritage ecosystem built as a Next.js/Dja
 
 ## Public prototype
 
-[Open EDEN NEXUS](https://propheticpowerfulman.github.io/EdenNexus/) · [Read online](https://propheticpowerfulman.github.io/EdenNexus/manual/) · [English PDF](apps/web/public/manual/eden-nexus-en.pdf) · [Manuel en français](apps/web/public/manual/eden-nexus-fr.pdf)
+[Open EDEN NEXUS](https://propheticpowerfulman.github.io/EdenNexus/) · [Read online](https://propheticpowerfulman.github.io/EdenNexus/manual/) · [English PDF](docs/user-guides/public/eden-nexus-en.pdf) · [Manuel en français](docs/user-guides/public/eden-nexus-fr.pdf)
 
-Use the panel icon to retract the sidebar or reopen it. See [navigation, theme and data-saving controls](docs/testing/display-controls.md). Use the install control in the sign-in dialog or the manual page. The reader has 18 pages per edition, chapter selection, language switching, text mode, keyboard navigation and zoom. GitHub Pages delivers the anonymous catalogue, audio and guides. The connected application needs Django for accounts, private data and progress. See [deployment and verification](docs/operations/github-pages.md).
+The 12-page public guide follows the seven sections available on GitHub Pages. See page 3 for the full menu, page 5 for the collapsed sidebar and page 11 for navigation on a phone. Open **Discover** to find courses and Christian teaching. The reader supports chapter selection, language switching, text mode, keyboard navigation and zoom. Use the install control in the sign-in dialog or on the manual page. See [navigation and display controls](docs/testing/display-controls.md).
+
+For a deployment with Django, use the 18-page connected guide in [English](apps/web/public/manual/eden-nexus-en.pdf) or [French](apps/web/public/manual/eden-nexus-fr.pdf). Personal workspaces require the connected application. Access depends on account permissions. See [deployment and verification](docs/operations/github-pages.md).
 
 ## Security and learning update
 

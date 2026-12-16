@@ -218,7 +218,7 @@ def link(c, number, left, bottom, right, top):
     c.linkRect("", f"p{number}", (left, bottom, right, top), relative=0, thickness=0)
 
 
-def cover(c, fr):
+def cover(c, fr, *, public=False):
     title = "Manuel d’utilisation" if fr else "User manual"
     anchor(c, 1, title)
     c.setFillColor(OBSIDIAN)
@@ -228,7 +228,10 @@ def cover(c, fr):
         c.circle(W+50, H-125, r, stroke=1, fill=0)
     logo(c, M, H-122, 1.6)
     logo(c, W-230, 90, 4.1, colors.HexColor("#102E24"))
-    paragraph(c, "ÉDITION FRANÇAISE" if fr else "ENGLISH EDITION", M, H-159,
+    edition = "ÉDITION FRANÇAISE" if fr else "ENGLISH EDITION"
+    if public:
+        edition = "ÉDITION PUBLIQUE   /   FR" if fr else "PUBLIC EDITION   /   EN"
+    paragraph(c, edition, M, H-159,
               size=10, font="InterfaceBold", color=GOLD)
     paragraph(c, "EDEN<br/>NEXUS", M-2, H-203, size=69, leading=74,
               font="Editorial", color=IVORY)
@@ -237,6 +240,9 @@ def cover(c, fr):
     paragraph(c, title, M, 414, size=30, font="Editorial", color=IVORY)
     message = ("Installer l’application, suivre un cours et emporter ses leçons audio."
                if fr else "Install the app, take a course and save audio lessons for later.")
+    if public:
+        message = ("Retrouvez les sept rubriques du menu, ouvrez un cours et emportez une leçon audio."
+                   if fr else "Explore the seven menu sections, open a course and save a lesson for offline listening.")
     paragraph(c, message, M, 348, width=335, size=14, leading=22, color=IVORY)
     paragraph(c, "ACCÉDER AU SOMMAIRE  >" if fr else "OPEN CONTENTS  >",
               M, 252, size=10, font="InterfaceBold", color=GOLD)
@@ -244,14 +250,14 @@ def cover(c, fr):
     founder = "Fondateur et concepteur" if fr else "Founder and Concept Designer"
     paragraph(c, founder+"<br/><b>LOKALA LOMBOTO Jonathan</b>", M, 143,
               size=11, color=IVORY)
-    paragraph(c, "Édition de démonstration" if fr else "Demonstration edition",
+    paragraph(c, "GitHub Pages" if public else ("Édition de démonstration" if fr else "Demonstration edition"),
               M, 65, size=9, color=GOLD)
     c.setFont("InterfaceBold", 9)
     c.drawRightString(W-M, 42, "01")
     c.showPage()
 
 
-def frame(c, fr, number, title):
+def frame(c, fr, number, title, *, public_count=None):
     anchor(c, number, title)
     c.setFillColor(PAPER)
     c.rect(0, 0, W, H, fill=1, stroke=0)
@@ -271,10 +277,13 @@ def frame(c, fr, number, title):
     if number != 2:
         c.drawString(M, 33, "<  Sommaire" if fr else "<  Contents")
         link(c, 2, M-4, 20, M+85, 50)
-    c.drawRightString(W-M, 33, f"{number:02d}   /   {len(EN)+2:02d}")
+    c.drawRightString(W-M, 33, f"{number:02d}   /   {public_count or len(EN)+2:02d}")
     c.setFont("Interface", 8)
     c.setFillColor(MUTED)
-    c.drawCentredString(W/2, 33, "Édition de démonstration" if fr else "Demonstration edition")
+    label = "Édition de démonstration" if fr else "Demonstration edition"
+    if public_count:
+        label = "Édition publique · GitHub Pages" if fr else "Public edition · GitHub Pages"
+    c.drawCentredString(W/2, 33, label)
     size = min(27, 27*(W-2*M)/stringWidth(title, "Editorial", 27))
     paragraph(c, title, M, H-89, size=size, font="Editorial", color=GREEN, leading=33)
 
@@ -300,14 +309,22 @@ def contents(c, fr, chapters):
     c.showPage()
 
 
-def chapter_page(c, fr, number, chapter):
-    frame(c, fr, number, chapter.heading)
-    # Reuse the project generator's exact per-file verification and image placement.
-    project.SHOTS = CAPTURES / "manual-fr" if fr and chapter.shot != "home-french" else CAPTURES
-    try:
-        y = project.screenshot(c, chapter.shot+".png", H-146, max_height=319)
-    finally:
-        project.SHOTS = CAPTURES
+def chapter_page(c, fr, number, chapter, *, public_image=None, public_count=None):
+    frame(c, fr, number, chapter.heading, public_count=public_count)
+    if public_image:
+        from PIL import Image
+        with Image.open(public_image) as photo:
+            scale = min((W-2*M) / photo.width, 302 / photo.height)
+            width, height = photo.width*scale, photo.height*scale
+        y = H-146-height
+        c.drawImage(str(public_image), (W-width)/2, y, width, height)
+        y -= 12
+    else:
+        project.SHOTS = CAPTURES / "manual-fr" if fr and chapter.shot != "home-french" else CAPTURES
+        try:
+            y = project.screenshot(c, chapter.shot+".png", H-146, max_height=319)
+        finally:
+            project.SHOTS = CAPTURES
     y = paragraph(c, chapter.caption, M, y, size=9.2, color=MUTED, leading=13)-22
     for i, item in enumerate(chapter.instructions, 1):
         c.setFillColor(GREEN)
@@ -345,11 +362,10 @@ def build(lang, chapters):
     return target
 
 
-def validate(target):
+def validate(target, *, count=len(EN)+2, previews=True):
     import pymupdf as fitz
 
     with fitz.open(target) as pdf:
-        count = len(EN)+2
         if len(pdf) != count or len(pdf.get_toc()) != count:
             raise RuntimeError("Wrong chapter or bookmark count")
         if [entry[2] for entry in pdf.get_toc()] != list(range(1, count+1)):
@@ -366,7 +382,9 @@ def validate(target):
             for x0, y0, x1, y1, *_ in page.get_text("blocks"):
                 if x0 < 0 or x1 > W+.1 or y0 < 0 or y1 > H+.1:
                     raise RuntimeError(f"Content outside page {index+1}")
-        if shutil.which("pdftoppm"):
+        if not previews:
+            pass
+        elif shutil.which("pdftoppm"):
             subprocess.run(["pdftoppm", "-scale-to", "1024", "-png", str(target), str(target.with_suffix(""))], check=True)
         else:
             for n, page in enumerate(pdf, 1):

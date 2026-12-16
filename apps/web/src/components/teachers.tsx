@@ -14,6 +14,7 @@ import {
   type User,
 } from "@/lib/api";
 import css from "./teachers.module.css";
+import { isPages } from "@/lib/base-path";
 
 type Translate = (en: string, fr: string) => string;
 type Props = { locale: Locale; tr: Translate; user?: User; onAuth: () => void };
@@ -358,7 +359,7 @@ function Hub({ locale, tr, user, onAuth }: Props) {
                 {tr("Create material", "Créer une ressource")}
               </Button>
             )}
-            {!user && (
+            {!user && !isPages && (
               <Button variant="outline" onClick={onAuth}>
                 {tr("Sign in to contribute", "Se connecter pour participer")}
               </Button>

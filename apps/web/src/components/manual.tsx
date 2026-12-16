@@ -13,17 +13,22 @@ import {
   X,
   BookOpenText,
 } from "lucide-react";
-import { publicPath } from "@/lib/base-path";
+import { isPages } from "@/lib/base-path";
+import { manualAsset } from "@/lib/manual-asset";
 import type { Locale } from "@/lib/api";
 import { InstallApp } from "./install-app";
 import { ManualPaper } from "./manual-paper";
 import styles from "./manual.module.css";
 
-type Edition = { bytes: number; pages: { title: string; text: string }[] };
+type Edition = {
+  edition?: "public";
+  bytes: number;
+  pages: { title: string; text: string }[];
+};
 type Guides = Record<Locale, Edition>;
 const names = { en: "English", fr: "Français" };
 const pdf = (language: Locale) =>
-  publicPath("/manual/eden-nexus-" + language + ".pdf");
+  manualAsset("eden-nexus-" + language + ".pdf");
 
 export function ManualPage({ locale }: { locale: Locale }) {
   const tr = (en: string, fr: string) => (locale === "fr" ? fr : en);
@@ -36,12 +41,22 @@ export function ManualPage({ locale }: { locale: Locale }) {
   const guide = useQuery({
     queryKey: ["published-manual"],
     queryFn: async ({ signal }) => {
-      const response = await fetch(publicPath("/manual/index.json"), {
+      const response = await fetch(manualAsset("index.json"), {
         signal,
+        cache: "no-store",
         credentials: "omit",
       });
       if (!response.ok) throw Error("Manual");
-      return response.json() as Promise<Guides>;
+      const guides = (await response.json()) as Guides;
+      if (
+        [guides.en, guides.fr].some(
+          (item) =>
+            !item?.pages?.length || (item.edition === "public") !== isPages,
+        ) ||
+        guides.en.pages.length !== guides.fr.pages.length
+      )
+        throw Error("Incompatible manual");
+      return guides;
     },
   });
   const pages = language && guide.data?.[language].pages;
@@ -61,14 +76,22 @@ export function ManualPage({ locale }: { locale: Locale }) {
     <div className={styles.guide}>
       <div className="page-title">
         <span className="eyebrow">
-          EDEN NEXUS · {tr("Help centre", "Centre d’aide")}
+          EDEN NEXUS ·{" "}
+          {isPages
+            ? tr("Public edition", "Édition publique")
+            : tr("Connected edition", "Édition connectée")}
         </span>
         <h1>{tr("User manual", "Manuel d’utilisation")}</h1>
         <p>
-          {tr(
-            "Choose your edition to read here or download a copy for later.",
-            "Choisissez votre édition pour la lire ici ou garder une copie hors ligne.",
-          )}
+          {isPages
+            ? tr(
+                "This guide covers the seven sections of the public menu. Read it online or download the PDF in your language.",
+                "Ce guide présente les sept rubriques du menu public. Lisez-le en ligne ou téléchargez le PDF dans votre langue.",
+              )
+            : tr(
+                "This guide covers the connected platform. Your account and permissions determine which tools you can use.",
+                "Ce guide présente la plateforme connectée. Les outils disponibles dépendent de votre compte et de vos droits.",
+              )}
         </p>
       </div>
       <div className={styles.editions}>
@@ -77,7 +100,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
           return (
             <article key={code} className={styles.edition}>
               <img
-                src={publicPath("/manual/" + code + "/1.webp")}
+                src={manualAsset(code + "/1.webp")}
                 width={135}
                 height={191}
                 alt=""

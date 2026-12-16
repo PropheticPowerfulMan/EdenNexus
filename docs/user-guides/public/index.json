@@ -1,0 +1,170 @@
+{
+  "fr": {
+    "edition": "public",
+    "navigation": [
+      {
+        "label": "Découvrir",
+        "path": "/EdenNexus/"
+      },
+      {
+        "label": "Enseignants",
+        "path": "/EdenNexus/teachers"
+      },
+      {
+        "label": "Bibliothèque",
+        "path": "/EdenNexus/library"
+      },
+      {
+        "label": "Eden Média",
+        "path": "/EdenNexus/listen"
+      },
+      {
+        "label": "Patrimoine africain",
+        "path": "/EdenNexus/heritage"
+      },
+      {
+        "label": "Manuel d’utilisation",
+        "path": "/EdenNexus/manual"
+      },
+      {
+        "label": "Notre vision",
+        "path": "/EdenNexus/about"
+      }
+    ],
+    "bytes": 1407369,
+    "pages": [
+      {
+        "title": "Manuel d’utilisation",
+        "text": "EDEN NEXUS · Édition publique · GitHub Pages\n\nCe guide présente les sept rubriques de l’édition publique. Les dix chapitres expliquent aussi comment installer l’application, réduire le menu et utiliser le lecteur.\n\nLOKALA LOMBOTO Jonathan"
+      },
+      {
+        "title": "Sommaire",
+        "text": "Dans le PDF, chaque titre ouvre un chapitre. Dans le lecteur en ligne, utilisez « Choisir une page ».\n\n03   Les sept rubriques du menu\n04   Installer EDEN NEXUS\n05   Réduire et rouvrir le menu\n06   Ouvrir un cours\n07   Consulter une fiche pédagogique\n08   Retrouver et citer un document\n09   Écouter une leçon hors ligne\n10   Explorer le patrimoine africain\n11   Lire le manuel sur téléphone\n12   Découvrir la mission du projet\n\nCe guide présente les sept rubriques de l’édition publique. Les dix chapitres expliquent aussi comment installer l’application, réduire le menu et utiliser le lecteur."
+      },
+      {
+        "title": "Les sept rubriques du menu",
+        "text": "Sur ordinateur, la rubrique active est mise en évidence.\n\n1. Ouvrez Découvrir pour les cours, Enseignants pour les fiches de cours et Bibliothèque pour les documents.\n\n2. Choisissez Eden Média pour écouter une leçon ou Patrimoine africain pour explorer la chronologie.\n\n3. Retrouvez ce guide dans Manuel d’utilisation. Ouvrez Notre vision pour lire la présentation du projet.\n\nCette édition publique contient sept liens de navigation. Les espaces personnels nécessitent une installation connectée à un serveur."
+      },
+      {
+        "title": "Installer EDEN NEXUS",
+        "text": "La fenêtre d’installation indique que vous êtes dans l’édition publique.\n\n1. Dans Découvrir, sélectionnez Installer l’application.\n\n2. Si votre navigateur propose l’installation, confirmez la demande. Sinon, suivez les indications affichées pour votre appareil.\n\n3. Ouvrez EDEN NEXUS depuis la liste des applications ou l’écran d’accueil.\n\nL’installation conserve le même menu public. Pour lire le manuel sans réseau, téléchargez également le PDF."
+      },
+      {
+        "title": "Réduire et rouvrir le menu",
+        "text": "Le menu réduit conserve une icône par rubrique.\n\n1. Utilisez Réduire la navigation pour donner plus de place au contenu.\n\n2. Placez le pointeur sur une icône ou utilisez la touche Tab pour retrouver son intitulé. Sélectionnez-la pour ouvrir la rubrique.\n\n3. Utilisez Développer la navigation pour réafficher les noms.\n\nLes commandes de thème et d’économie de données sont des réglages. Elles ne changent pas la liste des rubriques."
+      },
+      {
+        "title": "Ouvrir un cours",
+        "text": "Le cours « Apprendre à apprendre » est accessible depuis l’accueil.\n\n1. Dans Découvrir, repérez les cours proposés et choisissez Apprendre à apprendre.\n\n2. Consultez la présentation, puis ouvrez un chapitre dans la liste du cours.\n\n3. Revenez à Découvrir pour explorer un autre parcours, y compris les enseignements chrétiens.\n\nLa consultation est libre. Cette édition ne crée pas de dossier étudiant et ne synchronise aucune progression avec un compte."
+      },
+      {
+        "title": "Consulter une fiche pédagogique",
+        "text": "Extrait de la ressource ouverte dans la rubrique Enseignants.\n\n1. Ouvrez Enseignants et choisissez une fiche adaptée à votre séance.\n\n2. Sélectionnez Lire la ressource et repérez les activités proposées.\n\n3. Dépliez la traduction si elle est proposée. Refermez la fiche pour reprendre la consultation de la liste.\n\nAvant de réutiliser une ressource, vérifiez la licence indiquée et conservez les mentions de son auteur."
+      },
+      {
+        "title": "Retrouver et citer un document",
+        "text": "Les filtres de la Bibliothèque permettent de cibler un type de document.\n\n1. Dans Bibliothèque, saisissez un mot du titre ou choisissez un type de ressource.\n\n2. Ouvrez un résultat pour lire son contenu et vérifier sa référence.\n\n3. Sélectionnez Exporter la référence (.ris) pour l’importer dans votre logiciel de bibliographie.\n\nLe fichier RIS contient les informations bibliographiques. Pour lire le document, ouvrez sa fiche dans la bibliothèque."
+      },
+      {
+        "title": "Écouter une leçon hors ligne",
+        "text": "Eden Média propose un lecteur et des commandes de sauvegarde.\n\n1. Dans Eden Média, lancez l’enregistrement de votre choix.\n\n2. Avec une connexion active, sélectionnez Enregistrer hors ligne et attendez la confirmation.\n\n3. Ouvrez les enregistrements sauvegardés pour écouter la leçon sans réseau. Utilisez Supprimer la copie pour libérer de la place.\n\nLa copie reste dans ce navigateur. D’autres personnes utilisant le même profil peuvent aussi y accéder."
+      },
+      {
+        "title": "Explorer le patrimoine africain",
+        "text": "La sélection de l’année 1400 affiche deux entrées de la chronologie.\n\n1. Ouvrez Patrimoine africain et sélectionnez 1400.\n\n2. Repérez Mbanza Kongo et lisez le contexte présenté pour cette période.\n\n3. Consultez les sources indiquées, puis choisissez une autre date pour comparer les entrées.\n\nUne date sur la frise sert de repère. Consultez la notice et ses sources pour connaître la période et les incertitudes historiques."
+      },
+      {
+        "title": "Lire le manuel sur téléphone",
+        "text": "Le volet de navigation donne accès aux mêmes sept rubriques.\n\n1. Touchez Ouvrir la navigation, puis Manuel d’utilisation.\n\n2. Choisissez Lire en ligne sous Français ou English. Utilisez Choisir une page pour aller directement à un chapitre.\n\n3. Choisissez Texte pour adapter la lecture au petit écran ou Télécharger le PDF pour garder une copie.\n\nLe réglage « Langue du manuel » permet de changer de langue sans quitter le chapitre. La langue des commandes dépend de celle de l’application."
+      },
+      {
+        "title": "Découvrir la mission du projet",
+        "text": "La page Notre vision présente EDEN NEXUS.\n\n1. Sélectionnez Notre vision pour découvrir les objectifs éducatifs du projet.\n\n2. Utilisez le sélecteur de langue dans l’en-tête pour passer du français à l’anglais.\n\n3. Choisissez Découvrir pour revenir aux cours. Sur téléphone, ouvrez d’abord le volet de navigation.\n\nVous utilisez le prototype public sur GitHub Pages. Si votre établissement propose un espace connecté, utilisez l’adresse qu’il vous a communiquée."
+      }
+    ]
+  },
+  "en": {
+    "edition": "public",
+    "navigation": [
+      {
+        "label": "Discover",
+        "path": "/EdenNexus/"
+      },
+      {
+        "label": "Teachers Hub",
+        "path": "/EdenNexus/teachers"
+      },
+      {
+        "label": "Digital library",
+        "path": "/EdenNexus/library"
+      },
+      {
+        "label": "Eden Media",
+        "path": "/EdenNexus/listen"
+      },
+      {
+        "label": "African heritage",
+        "path": "/EdenNexus/heritage"
+      },
+      {
+        "label": "User manual",
+        "path": "/EdenNexus/manual"
+      },
+      {
+        "label": "Our vision",
+        "path": "/EdenNexus/about"
+      }
+    ],
+    "bytes": 1347636,
+    "pages": [
+      {
+        "title": "User manual",
+        "text": "EDEN NEXUS · Public edition · GitHub Pages\n\nThis guide covers the seven sections of the public edition. Its ten chapters also explain how to install the app, collapse the menu and use the reader.\n\nLOKALA LOMBOTO Jonathan"
+      },
+      {
+        "title": "Contents",
+        "text": "In the PDF, select a title to open its chapter. In the online reader, use Choose a page.\n\n03   The seven menu sections\n04   Install EDEN NEXUS\n05   Collapse and reopen the menu\n06   Open a course\n07   Read a teaching resource\n08   Find and cite a document\n09   Listen to a lesson offline\n10   Explore African heritage\n11   Read the manual on a phone\n12   Explore the project mission\n\nThis guide covers the seven sections of the public edition. Its ten chapters also explain how to install the app, collapse the menu and use the reader."
+      },
+      {
+        "title": "The seven menu sections",
+        "text": "On desktop, the sidebar highlights the current section.\n\n1. Open Discover for courses, Teachers Hub for teaching materials and Digital library for documents.\n\n2. Choose Eden Media to listen to a lesson or African heritage to explore the timeline.\n\n3. Return to this guide through User manual. Open Our vision to read about the project.\n\nThere are seven navigation links in this public edition. Personal workspaces require an installation connected to a server."
+      },
+      {
+        "title": "Install EDEN NEXUS",
+        "text": "The installation window identifies the public edition.\n\n1. Open Discover and select Install app.\n\n2. Confirm the installation if your browser offers it. Otherwise, follow the instructions shown for your device.\n\n3. Launch EDEN NEXUS from your apps list or home screen.\n\nInstalling the app keeps the same public menu. Download the manual PDF separately for offline reading."
+      },
+      {
+        "title": "Collapse and reopen the menu",
+        "text": "The compact menu keeps one icon for each section.\n\n1. Choose Collapse navigation to give the content more room.\n\n2. Hover over an icon or use the Tab key to see its label. Select it to open the section.\n\n3. Choose Expand navigation to restore all the labels.\n\nThe theme and data-saving controls adjust your preferences. They leave the list of sections unchanged."
+      },
+      {
+        "title": "Open a course",
+        "text": "The home page includes a course called Learning how to learn.\n\n1. In Discover, browse the available courses and choose Learning how to learn.\n\n2. Read the overview and open a chapter in the course list.\n\n3. Return to Discover to explore other courses, including Christian teaching.\n\nYou can read freely. This edition does not create student records or sync progress to an account."
+      },
+      {
+        "title": "Read a teaching resource",
+        "text": "A teaching resource opened in Teachers Hub.\n\n1. Open Teachers Hub and choose material for your lesson.\n\n2. Select Read material and review the suggested activities.\n\n3. Expand the translation if one is available. Close the resource to return to the list.\n\nCheck the licence before reusing a resource and keep the author attribution."
+      },
+      {
+        "title": "Find and cite a document",
+        "text": "Digital library filters narrow your results by resource type.\n\n1. In Digital library, enter a word from the title or choose a resource type.\n\n2. Open a result to read its content and check the citation.\n\n3. Select Export citation (.ris) to import the record into a reference manager.\n\nThe RIS file contains bibliographic information. Open the resource in the library to read the document."
+      },
+      {
+        "title": "Listen to a lesson offline",
+        "text": "Eden Media includes playback and offline controls.\n\n1. Open Eden Media and play a recording.\n\n2. While connected, select Save for offline listening and wait for confirmation.\n\n3. Open your saved recordings to listen without a connection. Choose Remove offline copy to free up space.\n\nThe copy stays in this browser. Other people who use the same browser profile can access it."
+      },
+      {
+        "title": "Explore African heritage",
+        "text": "Selecting the year 1400 displays two timeline entries.\n\n1. Open African heritage and select 1400.\n\n2. Find Mbanza Kongo and read the context for this period.\n\n3. Consult the sources, then select another date to compare the entries.\n\nA timeline date is a guide. Read the entry and its sources to understand the period and any historical uncertainty."
+      },
+      {
+        "title": "Read the manual on a phone",
+        "text": "The mobile navigation drawer offers the same seven sections.\n\n1. Tap Open navigation, then User manual.\n\n2. Select Read online under English or Français. Use Choose a page to jump to a chapter.\n\n3. Choose Text for easier reading on a small screen or Download PDF to keep a copy.\n\nUse Manual language to switch languages without losing your place. The controls follow the app language."
+      },
+      {
+        "title": "Explore the project mission",
+        "text": "Our vision introduces EDEN NEXUS.\n\n1. Choose Our vision to learn about the educational goals of the project.\n\n2. Use the language control in the header to switch between English and French.\n\n3. Choose Discover to return to the courses. On a phone, open the navigation drawer first.\n\nYou are using the public prototype on GitHub Pages. If your institution offers a connected workspace, use the address it provides."
+      }
+    ]
+  }
+}

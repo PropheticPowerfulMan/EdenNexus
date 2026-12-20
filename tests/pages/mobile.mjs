@@ -71,6 +71,38 @@ export async function verifyMobileBar(page, wait, capture) {
   await language.click();
   await wait(root).toHaveAttribute("lang", "fr");
   assert.equal(await language.getAttribute("data-eden-press"), null);
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 650 });
+    const filters = page.locator(".catalog-tabs button");
+    await wait(filters).toHaveCount(4);
+    const measurement = await filters.evaluateAll((buttons) => ({
+      page: document.documentElement.scrollWidth,
+      visible: document.documentElement.clientWidth,
+      inside: buttons.every((button) => {
+        const rect = button.getBoundingClientRect();
+        return (
+          rect.left >= 0 &&
+          rect.right <= document.documentElement.clientWidth &&
+          rect.height >= 44
+        );
+      }),
+    }));
+    assert.equal(measurement.page, measurement.visible, "Overflow at " + width);
+    assert.ok(measurement.inside, "French filter outside viewport at " + width);
+  }
+  const tabs = page.locator(".catalog-tabs");
+  await tabs.evaluate((el) =>
+    el.scrollIntoView({ block: "start", behavior: "instant" }),
+  );
+  assert.ok(
+    (await tabs.boundingBox()).y >= (await header.boundingBox()).height,
+  );
+  await tabs.getByRole("button", { name: "Patrimoine africain" }).click();
+  await wait(
+    tabs.getByRole("button", { name: "Patrimoine africain" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await capture("mobile-catalog-fr");
+  await tabs.getByRole("button", { name: "Tous les cours" }).click();
   await opener.click();
   await lowData.click();
   await wait(root).not.toHaveAttribute("data-low-data", "true");

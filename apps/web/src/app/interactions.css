@@ -117,6 +117,9 @@
   }
 }
 @media screen and (max-width: 1050px) {
+  .discovery-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .main-shell .topbar:has(.global-search) {
     --search-row: 56px;
   }
@@ -141,6 +144,7 @@
   .global-search input {
     min-width: 0;
     font-size: 16px;
+    text-overflow: ellipsis;
   }
   .global-search input:focus {
     outline: none;
@@ -248,6 +252,44 @@
     background: #061b17a6;
   }
 }
+/* Keep all four course filters in reach, including the longer French labels. */
+@media screen and (max-width: 480px) {
+  .catalog-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    border: none;
+  }
+  .catalog-tabs button {
+    min-height: 44px;
+    padding: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .catalog-tabs button.selected,
+  [data-theme="dark"] .catalog-tabs button.selected {
+    background: var(--emerald);
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .catalog-tabs button.selected::after {
+    inset: auto 32% 3px;
+    border-radius: 1px;
+    background: var(--gold);
+  }
+  .course-grid,
+  .discovery-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-meta {
+    flex-wrap: wrap;
+  }
+}
 @media screen and (max-width: 360px) {
   .topbar-title,
   .topbar-actions {
@@ -261,6 +303,16 @@
   }
   .sidebar .brand small {
     display: none;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1250px) {
+  .sidebar .brand {
+    padding-inline: 0;
+    gap: 7px;
+  }
+  .sidebar .brand small {
+    letter-spacing: 0.3px;
+    white-space: normal;
   }
 }
 /* On short landscape screens keep the menu and search in one row. */
@@ -280,11 +332,24 @@
     width: clamp(125px, 22vw, 205px);
     padding-inline: 8px;
   }
+  .topbar .button-sm {
+    padding-inline: 10px;
+  }
   .topbar .global-search input {
     width: 100%;
   }
   .topbar .account-name {
     display: none;
+  }
+  @media (min-width: 761px) and (max-width: 920px) {
+    .topbar .button-sm > svg,
+    .topbar .language-button > svg:last-child,
+    .topbar .header-divider {
+      display: none;
+    }
+    .topbar .global-search {
+      width: clamp(110px, calc(100vw - 668px), 185px);
+    }
   }
 }
 @media screen and (min-width: 761px) and (any-pointer: coarse) {

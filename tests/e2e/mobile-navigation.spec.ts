@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 test.use({ hasTouch: true, isMobile: true });
 
 async function expectNoOverflow(page: Page) {
+  // A mobile browser can zoom the whole document out to fit overflowing
+  // content. In that case innerWidth and scrollWidth both exceed the device.
+  expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()?.width);
   const overflow = await page.evaluate(() => {
     const root = document.documentElement;
     return root.scrollWidth - root.clientWidth;
@@ -38,6 +41,7 @@ async function scrollHome(page: Page, french = false) {
 }
 
 for (const { width, height, french } of [
+  { width: 320, height: 568, french: true },
   { width: 390, height: 844, french: false },
   { width: 760, height: 390, french: true },
 ]) {

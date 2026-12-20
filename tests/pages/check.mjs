@@ -27,6 +27,7 @@ const types = {
   ".wav": "audio/wav",
 };
 let cachedEdition = "previous";
+let documentKey;
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(
@@ -34,11 +35,14 @@ const server = createServer(async (req, res) => {
     );
     if (!pathname.startsWith(prefix)) throw Error();
     if (pathname === prefix + "launch-probe/") {
+      const query = new URL(req.url, "http://localhost").searchParams;
+      documentKey = query.get("__eden_doc");
       res.writeHead(200, {
         "Content-Type": "text/html",
         "Cache-Control": "public, max-age=600",
       });
-      res.end("<!doctype html><title>" + cachedEdition + "</title>");
+      const edition = documentKey || query.has("__eden_refresh") ? cachedEdition : "previous";
+      res.end("<!doctype html><title>" + edition + "</title>");
       return;
     }
     let file = resolve(root, pathname.slice(prefix.length));
@@ -214,9 +218,13 @@ try {
       cachedEdition = "confirmed";
       await probe.goto(launch + "?__eden_refresh=once");
       await wait(probe).toHaveTitle("confirmed");
+      assert.equal(documentKey, null);
       const reopened = await probe.goto(launch);
       assert.equal(reopened?.fromServiceWorker(), true);
       await wait(probe).toHaveTitle("confirmed");
+      assert.equal(probe.url(), launch);
+      const manifest = JSON.parse(await readFile(join(root, "app-version.json"), "utf8"));
+      assert.equal(documentKey, manifest.version);
       console.log("Public worker revalidates cacheable HTML after confirmation");
     } finally {
       await probe.close();

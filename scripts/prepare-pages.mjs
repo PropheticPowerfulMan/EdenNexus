@@ -15,6 +15,19 @@ const html = await readFile(join(out, "index.html"), "utf8");
 if (!html.includes("/EdenNexus/_next/"))
   throw new Error("Build with EDEN_PAGES=true first.");
 
+// Tie each public worker's document requests to the same version as the UI.
+const { version, scope } = JSON.parse(
+  await readFile(join(out, "app-version.json"), "utf8"),
+);
+if (scope !== "/EdenNexus/" || !/^[0-9a-f]{64}$/.test(version))
+  throw new Error("Invalid public release manifest");
+const workerPath = join(out, "sw.js");
+const worker = await readFile(workerPath, "utf8");
+const prepared = worker.replace("__EDEN_PAGES_RELEASE__", version);
+if (!prepared.includes('const pagesRelease = "' + version + '"'))
+  throw new Error("Worker and public manifest do not match");
+await writeFile(workerPath, prepared);
+
 // Replace only the exported guide assets. Keep Next's /manual route and the
 // connected edition's source files in apps/web/public/manual intact.
 const guides = fileURLToPath(

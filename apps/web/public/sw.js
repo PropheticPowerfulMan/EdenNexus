@@ -1,5 +1,8 @@
 // This worker serves public files only. Explicit audio downloads live in IndexedDB.
 const scope = new URL(self.registration.scope);
+// The static export substitutes its verified release ID. The API-backed
+// application never rewrites a navigation or its query string.
+const pagesRelease = "__EDEN_PAGES_RELEASE__";
 const cachePrefix = "eden-public:" + scope.pathname + ":";
 const cacheName = cachePrefix + "v6";
 const offline = new URL("offline.html", scope).href;
@@ -79,6 +82,23 @@ async function publicChunk(request, url) {
   }
 }
 
+function navigate(request, url) {
+  if (scope.pathname !== "/EdenNexus/") return fetch(request);
+  // A CDN can still serve the preceding document at the canonical path,
+  // even after the one-time confirmation URL loaded the new release.
+  // Partition only public directory HTML by build, keeping history intact.
+  if (!url.search && url.pathname.endsWith("/") && /^[a-f0-9]{64}$/.test(pagesRelease)) {
+    url.searchParams.set("__eden_doc", pagesRelease);
+    return fetch(url, {
+      cache: "no-cache",
+      mode: "same-origin",
+      credentials: "omit",
+      redirect: "error",
+    });
+  }
+  return fetch(request, { cache: "no-cache" });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -105,15 +125,8 @@ self.addEventListener("fetch", (event) => {
     );
   } else if (request.mode === "navigate") {
     // Redirect on network failure so relative URLs work even from nested routes.
-    // The confirmation reload has a one-time URL. A later launch uses the
-    // original path, whose HTTP cache entry can still reference the old code.
-    // Revalidate public Pages documents without touching hashed assets or APIs.
-    const navigation =
-      scope.pathname === "/EdenNexus/"
-        ? fetch(request, { cache: "no-cache" })
-        : fetch(request);
     event.respondWith(
-      navigation.catch(() => Response.redirect(offline, 302)),
+      navigate(request, url).catch(() => Response.redirect(offline, 302)),
     );
   }
 });

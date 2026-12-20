@@ -105,9 +105,15 @@ self.addEventListener("fetch", (event) => {
     );
   } else if (request.mode === "navigate") {
     // Redirect on network failure so relative URLs work even from nested routes.
-    // Never persist page HTML, authenticated responses or failed requests.
+    // The confirmation reload has a one-time URL. A later launch uses the
+    // original path, whose HTTP cache entry can still reference the old code.
+    // Revalidate public Pages documents without touching hashed assets or APIs.
+    const navigation =
+      scope.pathname === "/EdenNexus/"
+        ? fetch(request, { cache: "no-cache" })
+        : fetch(request);
     event.respondWith(
-      fetch(request).catch(() => Response.redirect(offline, 302)),
+      navigation.catch(() => Response.redirect(offline, 302)),
     );
   }
 });

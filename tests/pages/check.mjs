@@ -26,12 +26,21 @@ const types = {
   ".pdf": "application/pdf",
   ".wav": "audio/wav",
 };
+let cachedEdition = "previous";
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname,
     );
     if (!pathname.startsWith(prefix)) throw Error();
+    if (pathname === prefix + "launch-probe/") {
+      res.writeHead(200, {
+        "Content-Type": "text/html",
+        "Cache-Control": "public, max-age=600",
+      });
+      res.end("<!doctype html><title>" + cachedEdition + "</title>");
+      return;
+    }
     let file = resolve(root, pathname.slice(prefix.length));
     if (file !== root && !file.startsWith(root + sep)) throw Error();
     if ((await stat(file)).isDirectory()) {
@@ -193,6 +202,26 @@ try {
     ]),
   );
   assert.equal(scope, base);
+  if (!remote) {
+    // Prime the HTTP cache on the ordinary path, confirm with a one-time URL,
+    // then reopen the original path before its ten-minute lifetime expires.
+    const launch = base + "launch-probe/";
+    const probe = await context.newPage();
+    try {
+      const first = await probe.goto(launch);
+      assert.equal(first?.fromServiceWorker(), true);
+      await wait(probe).toHaveTitle("previous");
+      cachedEdition = "confirmed";
+      await probe.goto(launch + "?__eden_refresh=once");
+      await wait(probe).toHaveTitle("confirmed");
+      const reopened = await probe.goto(launch);
+      assert.equal(reopened?.fromServiceWorker(), true);
+      await wait(probe).toHaveTitle("confirmed");
+      console.log("Public worker revalidates cacheable HTML after confirmation");
+    } finally {
+      await probe.close();
+    }
+  }
   const release = await context.request.get(base + "app-version.json", {
     maxRedirects: 0,
   });

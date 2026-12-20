@@ -1,5 +1,6 @@
 "use client";
 import { DesktopMenuToggle, DisplayControls } from "./display-controls";
+import { ScrollIndicator } from "./scroll-indicator";
 import { InstallApp, useInstallPrompt } from "./install-app";
 import {
   RecoveryDialog,
@@ -264,17 +265,37 @@ function Workspace() {
   }, [user, pathname, router]);
   const mobileOpener = useRef<HTMLButtonElement>(null);
   const mobileCloser = useRef<HTMLButtonElement>(null);
+  const restoreMenuFocus = useRef(false);
   function closeMenu() {
+    restoreMenuFocus.current = true;
     setMobile(false);
-    mobileOpener.current?.focus({ preventScroll: true });
   }
   useEffect(() => {
-    if (!mobile) return;
+    if (!mobile) {
+      if (restoreMenuFocus.current) {
+        restoreMenuFocus.current = false;
+        mobileOpener.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
     mobileCloser.current?.focus({ preventScroll: true });
+    const drawer = mobileCloser.current?.closest("aside");
     function onKey(event: KeyboardEvent) {
+      if (!(event.target instanceof Node) || !drawer?.contains(event.target)) return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeMenu();
+      } else if (event.key === "Tab") {
+        const controls = drawer.querySelectorAll<HTMLElement>("a[href],button:enabled");
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
       }
     }
     const desktop = window.matchMedia("(min-width: 761px)");
@@ -434,7 +455,7 @@ function Workspace() {
               : nav.find((n) => n.href === pathname)?.label || "Eden";
   return (
     <div className="workspace">
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className="skip-link" inert={mobile}>
         {tr("Skip to content", "Aller au contenu")}
       </a>
       {mobile && (
@@ -448,6 +469,9 @@ function Workspace() {
       )}
       <aside
         id="eden-sidebar"
+        role={mobile ? "dialog" : undefined}
+        aria-modal={mobile || undefined}
+        aria-label={mobile ? tr("Navigation menu", "Menu de navigation") : undefined}
         className={mobile ? "sidebar is-open" : "sidebar"}
         onClick={(event) => {
           if (
@@ -458,26 +482,28 @@ function Workspace() {
             closeMenu();
         }}
       >
-        {mobile && (
-          <button
-            type="button"
-            ref={mobileCloser}
-            className="drawer-close"
-            onClick={closeMenu}
-            aria-label={tr("Close navigation", "Fermer la navigation")}
-          >
-            <X size={19} />
-          </button>
-        )}
-        <Link href="/" className="brand">
-          <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
-          <span>
-            EDEN NEXUS{" "}
-            <small>
-              {tr("LEARN. GROW. BELONG.", "APPRENDRE. GRANDIR. PARTAGER.")}
-            </small>
-          </span>
-        </Link>
+        <div className="drawer-heading">
+          {mobile && (
+            <button
+              type="button"
+              ref={mobileCloser}
+              className="drawer-close"
+              onClick={closeMenu}
+              aria-label={tr("Close navigation", "Fermer la navigation")}
+            >
+              <X size={19} />
+            </button>
+          )}
+          <Link href="/" className="brand">
+            <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
+            <span>
+              EDEN NEXUS{" "}
+              <small>
+                {tr("LEARN. GROW. BELONG.", "APPRENDRE. GRANDIR. PARTAGER.")}
+              </small>
+            </span>
+          </Link>
+        </div>
         <div className="workspace-select">
           <span className="workspace-avatar">
             <Globe2 size={19} />
@@ -557,7 +583,7 @@ function Workspace() {
           <div className="sidebar-signature">KNOWLEDGE · FAITH · HERITAGE</div>
         </div>
       </aside>
-      <div className="main-shell">
+      <div className="main-shell" inert={mobile}>
         <header className="topbar">
           <div className="topbar-title">
             <DesktopMenuToggle locale={locale} />
@@ -565,6 +591,7 @@ function Workspace() {
               ref={mobileOpener}
               aria-controls="eden-sidebar"
               className="mobile-menu"
+              aria-haspopup="dialog"
               onClick={() => setMobile(!mobile)}
               aria-expanded={mobile}
               aria-label={tr("Open navigation", "Ouvrir la navigation")}
@@ -574,7 +601,7 @@ function Workspace() {
             <span className="breadcrumb">
               Eden Nexus <ChevronRight size={13} />
             </span>
-            <span>{pageLabel}</span>
+            <span className="page-label" key={pageLabel}>{pageLabel}</span>
           </div>
           <div className="topbar-actions">
             {["/", "/library", "/heritage"].includes(pathname) && (
@@ -639,6 +666,7 @@ function Workspace() {
               </Button>
             )}
           </div>
+          <ScrollIndicator />
         </header>
         {offline && (
           <div className="connection-banner" role="status">

@@ -1,5 +1,9 @@
 # Navigation and display controls
 
+On phones, tablets and touch screens the top bar stays visible as the page scrolls. Where available, search stays with it. The thin green and gold line shows your position on this page. No reading history is saved. The close button stays at the top when the drawer scrolls. Tab and Shift+Tab move within the open drawer. Dismissing it returns focus to the menu button without losing your place.
+
+Buttons respond at the point of contact or centrally when activated by keyboard. To disable the extra motion, enable reduced motion in your system settings or turn on data saver in the menu. Neither option changes the available destinations.
+
 On desktop, select the panel icon at the start of the top bar to switch between the complete menu and a 76-pixel rail. The logo, links, active destination and display controls stay visible. Hover or focus a link to reveal its name. The choice persists on this browser. On mobile, open the drawer with the menu icon, then dismiss it with the close button, the backdrop, a destination link or Escape. Resizing to a desktop width restores the desktop preference.
 
 Horizontal and vertical scrollbars use an emerald thumb on light surfaces and gold on deep green. The manual, dialogs and lists use the same theme on mouse, touch and hybrid devices. The offline library reads the saved theme. Forced colours and some system overlays retain their native appearance.
@@ -20,6 +24,10 @@ A local comparison used the same [Playwright script](../../tests/performance/pre
 See [original samples](preferences-before.json) and [updated samples](preferences-after.json). The test measures browser events, with no CPU or network throttling, and excludes pointer dispatch latency, hardware display output and data transfer savings. Other activity on the machine was uncontrolled. For a fresh check, start the application on port 3000 and run `node tests/performance/preferences.mjs` without a label to print the measurements without replacing these reports.
 
 ## En français
+
+Sur téléphone, tablette et écran tactile, la barre supérieure reste visible pendant le défilement. La recherche reste à portée de main sur les pages qui la proposent. Le trait vert et or indique votre position dans la page, sans enregistrer votre historique. La croix reste accessible en haut du menu. Les touches Tab et Maj+Tab parcourent les commandes du volet. Fermez-le avec Échap pour retrouver le bouton du menu sans perdre votre position de lecture.
+
+Une onde apparaît au point de contact ou au centre du bouton si vous utilisez le clavier. Pour désactiver les animations, activez la réduction des mouvements dans les réglages du système ou le mode économie de données du menu. Les mêmes rubriques restent accessibles.
 
 Le lecteur garde la page affichée jusqu’à ce que la suivante soit prête. Le zoom est conservé. En cas d’échec, le texte reste lisible et le bouton **Réessayer** relance le chargement. Le mode économie de données désactive le préchargement des pages voisines. Les barres verticales et horizontales suivent le thème, sauf lorsque le système impose son propre affichage.
 

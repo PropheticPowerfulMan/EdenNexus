@@ -3,6 +3,7 @@ import { publicPath } from "@/lib/base-path";
 import { MandatoryUpdate } from "@/components/mandatory-update";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./interactions.css";
 export const metadata: Metadata = {
   title: {
     default: "EDEN NEXUS — Knowledge with purpose",
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#123D30",
 };
 export default function RootLayout({

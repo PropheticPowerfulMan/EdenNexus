@@ -363,7 +363,9 @@ test('desktop navigation preference survives reload and stays independent of the
   await expectDesktopToggle('Expand navigation', false);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = button('Open navigation');
+  // The opener is inert while the modal drawer owns keyboard focus.
+  const mobile = page.locator('.mobile-menu');
+  await expect(mobile).toHaveAccessibleName('Open navigation');
   await expect(mobile).toHaveAttribute('aria-expanded', 'false');
   await mobile.press('Enter');
   await expect(mobile).toHaveAttribute('aria-expanded', 'true');
@@ -405,7 +407,8 @@ test('mobile navigation and keyboard entry remain usable', async ({ page }) => {
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(horizontalOverflow).toBeFalsy();
-  const menu = page.getByRole('button', { name: 'Open navigation' });
+  const menu = page.locator('.mobile-menu');
+  await expect(menu).toHaveAccessibleName('Open navigation');
   await page.keyboard.press('Tab');
   await expect(menu).toBeFocused();
   await page.keyboard.press('Enter');

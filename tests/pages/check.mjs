@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { verifyPublicNavigation } from "./navigation.mjs";
+import { verifyMobileBar } from "./mobile.mjs";
 
 const root = resolve("apps/web/out");
 const prefix = "/EdenNexus/";
@@ -246,6 +247,7 @@ try {
   assert.deepEqual(await publishedIndex.json(), expectedGuide);
   await verifyMenu("en", guideQuery);
   await verifyPublicNavigation(page, expectedGuide, wait);
+  await verifyMobileBar(page, wait, capture);
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
   await wait(nav.locator("a.brand")).toHaveAccessibleName(/EDEN NEXUS.*LEARN/i);

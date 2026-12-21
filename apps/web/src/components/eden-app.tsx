@@ -2793,13 +2793,6 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
             "Un monde connecté où l’éducation, le discipulat chrétien et le patrimoine africain aident chacun à bâtir un avenir porteur de sens.",
           )}
         </blockquote>
-        <p>
-          {tr(
-            "Founder and Concept Designer",
-            "Fondateur et concepteur du projet",
-          )}
-          : <strong>LOKALA LOMBOTO Jonathan</strong>
-        </p>
       </section>
       <SectionHeading
         title={tr(

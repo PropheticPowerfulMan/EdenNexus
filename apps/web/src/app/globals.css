@@ -1924,16 +1924,7 @@ progress::-moz-progress-bar {
 .about-vision blockquote {
   font: 32px/1.4 var(--serif);
   max-width: 840px;
-  margin: 20px 0;
-}
-.about-vision p {
-  font-size: 11px;
-  color: #afbfa8;
-  line-height: 1.8;
-}
-.about-vision strong {
-  font-weight: 400;
-  color: #d1bd86;
+  margin: 20px 0 0;
 }
 .module-grid {
   display: grid;
@@ -3221,9 +3212,6 @@ progress::-moz-progress-bar {
   .about-vision blockquote {
     font-size: 27px;
   }
-  .about-vision p {
-    font-size: 10px;
-  }
   .about-columns {
     gap: 30px;
   }
@@ -3354,7 +3342,6 @@ body {
 .module-grid p,
 .free-plan p,
 .faq details p,
-.about-vision p,
 .heritage-feature p,
 .enrollment-banner p,
 .privacy-banner p,

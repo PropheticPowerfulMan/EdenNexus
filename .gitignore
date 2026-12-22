@@ -19,6 +19,7 @@ out/
 coverage/
 *.tsbuildinfo
 media/
+!apps/web/src/app/media/
 staticfiles/
 backups/
 playwright-report/

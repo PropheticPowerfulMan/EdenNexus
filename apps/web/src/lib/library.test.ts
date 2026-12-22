@@ -22,7 +22,7 @@ describe("library discovery and bibliography", () => {
   });
   it("exports only catalogue fields and preserves French accents", () => {
     expect(citationRIS(book, "fr")).toEqual(
-      "TY  - GEN\r\nTI  - Étudier l’histoire\r\nAU  - EDEN NEXUS\r\nLA  - fr\r\nDB  - EDEN NEXUS\r\nN1  - CC BY 4.0\r\nER  - \r\n",
+      "TY  - GEN\r\nTI  - Étudier l’histoire\r\nAU  - EDEN NEXUS\r\nLA  - fr\r\nDB  - UFALME Group\r\nN1  - CC BY 4.0\r\nER  - \r\n",
     );
   });
   it("keeps metadata on one line and omits missing fields", () => {

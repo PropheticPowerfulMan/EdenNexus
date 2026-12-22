@@ -6,14 +6,15 @@ import "./globals.css";
 import "./interactions.css";
 export const metadata: Metadata = {
   title: {
-    default: "EDEN NEXUS — Knowledge with purpose",
-    template: "%s | EDEN NEXUS",
+    default: "UFALME Group — Where Faith, Knowledge, and Creativity Meet",
+    template: "%s | UFALME Group",
   },
   description:
-    "Educate the Mind. Transform the Soul. Restore the Identity. An education, discipleship and African heritage learning network.",
+    "Advancing Knowledge - Upholding Truth - Transforming Generations. Discover biblical perspectives on education, publishing, media and cultural heritage.",
   manifest: publicPath("/manifest.webmanifest"),
   icons: { icon: publicPath("/icon.svg"), apple: publicPath("/icon-192.png") },
-  applicationName: "EDEN NEXUS",
+  applicationName: "UFALME Group",
+  appleWebApp: { capable: true, title: "UFALME" },
 };
 export const viewport: Viewport = {
   width: "device-width",

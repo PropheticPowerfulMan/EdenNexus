@@ -22,8 +22,8 @@
     warning.style.cssText =
       "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(94vw,540px);box-sizing:border-box;padding:18px;border:1px solid #c9a45c;border-radius:14px;background:#123d30;color:#fff;z-index:9999;text-align:center;font:16px/1.5 system-ui";
     warning.textContent = fr
-      ? "EDEN NEXUS tarde à démarrer. Vérifiez votre connexion puis réessayez."
-      : "EDEN NEXUS is taking longer to start. Check your connection and try again.";
+      ? "UFALME Group tarde à démarrer. Vérifiez votre connexion puis réessayez."
+      : "UFALME Group is taking longer to start. Check your connection and try again.";
     const button = document.createElement("button");
     button.type = "button";
     button.style.cssText =

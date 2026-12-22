@@ -116,8 +116,8 @@ function installationSteps(locale: Locale) {
       ? "Dans Safari sur macOS 14 ou ultérieur, choisissez Fichier → Ajouter au Dock, puis cliquez sur Ajouter."
       : "In Safari on macOS 14 or later, choose File → Add to Dock, then click Add.";
   return fr
-    ? "Dans Chrome ou Edge, sélectionnez l’icône d’installation dans la barre d’adresse, puis Installer. Si elle est absente, vérifiez si EDEN NEXUS figure déjà dans vos applications."
-    : "In Chrome or Edge, select the install icon in the address bar, then Install. If it’s missing, check whether EDEN NEXUS is already in your apps.";
+    ? "Dans Chrome ou Edge, sélectionnez l’icône d’installation dans la barre d’adresse, puis Installer. Si elle est absente, vérifiez si UFALME Group figure déjà dans vos applications."
+    : "In Chrome or Edge, select the install icon in the address bar, then Install. If it’s missing, check whether UFALME Group is already in your apps.";
 }
 
 export function InstallApp({ locale }: { locale: Locale }) {
@@ -151,7 +151,7 @@ export function InstallApp({ locale }: { locale: Locale }) {
           }}
         >
           <Download size={17} aria-hidden="true" />
-          {fr ? "Installer EDEN NEXUS" : "Install EDEN NEXUS"}
+          {fr ? "Installer UFALME Group" : "Install UFALME Group"}
           {manual && <ChevronDown size={16} aria-hidden="true" />}
         </button>
       )}
@@ -161,8 +161,8 @@ export function InstallApp({ locale }: { locale: Locale }) {
             <CheckCircle2 size={17} aria-hidden="true" />
             {state === "installed"
               ? fr
-                ? "EDEN NEXUS est installé."
-                : "EDEN NEXUS is installed."
+                ? "UFALME Group est installé."
+                : "UFALME Group is installed."
               : fr
                 ? "Demande d’installation acceptée."
                 : "Installation request accepted."}

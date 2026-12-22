@@ -62,8 +62,8 @@ def prepare(user, session):
     seed = secrets.token_bytes(20)
     session[PENDING] = encrypted_seed(user, seed)
     secret = base64.b32encode(seed).decode("ascii")
-    label = "EDEN NEXUS:" + user.email
-    query = urlencode({"secret": secret, "issuer": "EDEN NEXUS", "algorithm": "SHA1",
+    label = "UFALME Group:" + user.email
+    query = urlencode({"secret": secret, "issuer": "UFALME Group", "algorithm": "SHA1",
                        "digits": 6, "period": 30}, quote_via=quote)
     return {"secret": secret, "otpauth_uri": f"otpauth://totp/{quote(label, safe='')}?{query}"}
 

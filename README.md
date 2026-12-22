@@ -1,15 +1,39 @@
-# EDEN NEXUS
+# UFALME Group
 
-**Educate the Mind. Transform the Soul. Restore the Identity.**  
+**Advancing Knowledge - Upholding Truth - Transforming Generations.**
+
+> “The fear of the LORD is the beginning of knowledge.” Proverbs 1:7 (KJV)
+
 Founder and Concept Designer: **LOKALA LOMBOTO Jonathan**
 
-An education, discipleship and African heritage ecosystem built as a Next.js/Django modular monolith. Core values: Knowledge, Faith, Heritage, Excellence, Community and Impact.
+## Where Faith, Knowledge, and Creativity Meet
+
+At UFALME Group, we believe that true education goes beyond the acquisition of knowledge. It develops wisdom, strengthens character, cultivates creativity, and prepares individuals to serve God and humanity.
+
+Grounded in a biblical worldview, we are committed to developing educational resources, publications, and media content that promote truth, academic excellence, critical thinking, moral integrity, and cultural understanding.
+
+We seek to equip present and future generations with the knowledge, values, and perspectives necessary to understand the world, appreciate its rich cultural heritage, and contribute meaningfully to society.
 
 ## Public prototype
 
-[Open EDEN NEXUS](https://propheticpowerfulman.github.io/EdenNexus/) · [Read online](https://propheticpowerfulman.github.io/EdenNexus/manual/) · [English PDF](docs/user-guides/public/eden-nexus-en.pdf) · [Manuel en français](docs/user-guides/public/eden-nexus-fr.pdf)
+[Open UFALME Group](https://propheticpowerfulman.github.io/EdenNexus/) · [Current menu and original manuals](https://propheticpowerfulman.github.io/EdenNexus/manual/)
 
-The 12-page public guide follows the seven sections available on GitHub Pages. See page 3 for the full menu, page 5 for the collapsed sidebar and page 11 for navigation on a phone. Open **Discover** to find courses and Christian teaching. The reader supports chapter selection, language switching, text mode, keyboard navigation and zoom. Use the install control in the sign-in dialog or on the manual page. See [navigation and display controls](docs/testing/display-controls.md).
+| English | Français | Path |
+|---|---|---|
+| Home | Accueil | `/` |
+| About Us | À propos | `/about` |
+| Education | Éducation | `/education` |
+| Publishing | Éditions | `/publishing` |
+| Media | Médias | `/media` |
+| Projects | Projets | `/projects` |
+| Contact | Contact | `/contact` |
+| Forum | Forum | `/forum` |
+
+The repository and installed app retain their original technical identifiers and `/EdenNexus/` scope. The earlier standalone pages remain available through their existing links. Project checklists can be downloaded. Forum conversations are temporary exercises on the current page, with no shared posts. Contact prepares a message for review. To prefill its recipient, set the optional public build variable `NEXT_PUBLIC_UFALME_CONTACT_EMAIL` in the GitHub Actions repository variables or in the web build environment. Never use a secret here.
+
+Les anciennes adresses restent accessibles. Les fiches de projet se téléchargent avec les étapes cochées. Les discussions du forum sont locales et disparaissent en quittant la page. La rubrique Contact prépare un brouillon à relire dans votre messagerie.
+
+The [English PDF](docs/user-guides/public/eden-nexus-en.pdf) and [French PDF](docs/user-guides/public/eden-nexus-fr.pdf) preserve the original EDEN NEXUS edition, including its credits, screenshots and seven-section menu. The bilingual online reader offers the current eight-section menu separately. Install the app from the sign-in dialog or the manual page.
 
 For a deployment with Django, use the 18-page connected guide in [English](apps/web/public/manual/eden-nexus-en.pdf) or [French](apps/web/public/manual/eden-nexus-fr.pdf). Personal workspaces require the connected application. Access depends on account permissions. See [deployment and verification](docs/operations/github-pages.md).
 

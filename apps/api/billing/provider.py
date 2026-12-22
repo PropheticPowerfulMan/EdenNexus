@@ -26,7 +26,7 @@ PLANS = {
 }
 ONE_TIME = {"sponsorship", "donation"}
 METHODS = ("card", "mobile_money")
-COUPONS = {"EDEN-DEMO": 20}
+COUPONS = {"UFALME-DEMO": 20, "EDEN-DEMO": 20}
 _EPHEMERAL_KEY = secrets.token_bytes(32)
 
 

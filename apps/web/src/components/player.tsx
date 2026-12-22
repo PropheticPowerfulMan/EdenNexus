@@ -44,7 +44,9 @@ async function copy(src: string, write?: Saved | null) {
 export function Player({
   locale,
   tr,
+  media = false,
 }: {
+  media?: boolean;
   locale: Locale;
   tr: (en: string, fr: string) => string;
 }) {
@@ -125,9 +127,9 @@ export function Player({
     <div className={styles.space}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN MEDIA · AUDIO LESSONS", "EDEN MÉDIA · LEÇONS AUDIO")}
+          {tr("UFALME Group · AUDIO LESSONS", "UFALME Group · LEÇONS AUDIO")}
         </span>
-        <h1>{tr("Listen and reflect", "Écouter et réfléchir")}</h1>
+        <h1>{media ? tr("Media", "Médias") : tr("Listen and reflect", "Écouter et réfléchir")}</h1>
         <p>
           {tr(
             "Three original mini-lessons with synthetic narration. Switch languages for the French edition.",
@@ -164,7 +166,7 @@ export function Player({
             alt=""
           />
           <div>
-            <span>EDEN NEXUS · 0{index + 1}</span>
+            <span>UFALME Group · 0{index + 1}</span>
             <h2>{title}</h2>
           </div>
         </div>

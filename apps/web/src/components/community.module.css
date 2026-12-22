@@ -1,0 +1,263 @@
+.page {
+  max-width: 1080px;
+  container-type: inline-size;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.letter,
+.note,
+.thread,
+.banner {
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.letter,
+.note {
+  padding: clamp(20px, 4cqi, 38px);
+}
+
+.letter,
+.thread {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.letter,
+.compose {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  justify-items: start;
+}
+.compose {
+  margin-top: 20px;
+}
+
+.letter label,
+.compose label {
+  font-weight: 600;
+  width: 100%;
+}
+.letter label:not(:first-child) {
+  margin-top: 10px;
+}
+
+.letter input,
+.letter textarea,
+.compose textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--muted) 80%, var(--surface));
+  color: var(--text);
+  font: 400 16px/1.55 var(--sans);
+  resize: vertical;
+}
+.compose label textarea {
+  margin-top: 9px;
+}
+.letter :focus-visible,
+.compose :focus-visible,
+.thread :focus-visible {
+  outline: 2px solid var(--text);
+}
+
+.hint,
+.compose p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.error,
+.compose .error {
+  color: #973128;
+}
+:global([data-theme="dark"]) .error {
+  color: #ffb4a9;
+}
+
+.letter button,
+.actions {
+  margin-top: 14px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.page button,
+.compose button,
+.actions a,
+.actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.note,
+.banner {
+  background: #123d30;
+  color: #f5f1e8;
+}
+.note > svg,
+.banner > svg {
+  color: #e4c586;
+}
+
+.note h2 {
+  font: 500 clamp(28px, 3.5cqi, 38px)/1.13 var(--serif);
+  margin-block: 24px 12px;
+}
+.note p,
+.banner p {
+  color: #e1ebe4;
+  line-height: 1.75;
+}
+.note p + p,
+.note strong + p {
+  margin-top: 12px;
+}
+.note a,
+.related,
+.banner a,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.note a,
+.banner a {
+  color: #ebd099;
+}
+.note a {
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff38;
+}
+.note a:hover,
+.related:hover,
+.banner a:hover,
+.remove:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 24px;
+}
+.banner p {
+  font-size: 13px;
+  margin-top: 4px;
+  max-width: 62ch;
+}
+.banner button {
+  background: #e8d6ac;
+  color: #123d30;
+}
+.banner button:hover {
+  background: #f7e4ba;
+}
+
+.thread {
+  margin-bottom: 12px;
+  --inset: clamp(16px, 2.5cqi, 26px);
+}
+.thread h2 > button {
+  padding: var(--inset);
+  display: grid;
+  width: 100%;
+  gap: 18px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  border-radius: 14px;
+}
+.thread h2 > button:hover,
+.symbol,
+.reply {
+  background: var(--soft);
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.thread [aria-expanded="true"] .symbol {
+  background: #123d30;
+  color: #ebd099;
+}
+.thread [aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+.category {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  margin-bottom: 6px;
+}
+.question {
+  display: block;
+  font: 500 clamp(23px, 2.6cqi, 29px)/1.23 var(--serif);
+}
+.content {
+  margin: 0 var(--inset) var(--inset) calc(var(--inset) + 64px);
+  border-top: 1px solid var(--line);
+}
+.reply {
+  padding: 16px 18px 5px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+}
+.remove {
+  color: var(--muted);
+}
+
+@container (max-width: 690px) {
+  .columns,
+  .banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .banner {
+    padding: 20px;
+    justify-items: start;
+    gap: 12px;
+  }
+  .banner > svg,
+  .symbol {
+    display: none;
+  }
+  .thread h2 > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .content {
+    margin-left: var(--inset);
+  }
+}

@@ -79,8 +79,8 @@ def deliver(ticket):
         cache.delete(_key(ticket))
         return
     send_mail(
-        "EDEN NEXUS • Vérification / Verification",
-        f"Code EDEN NEXUS: {code}\n\n"
+        "UFALME Group • Vérification / Verification",
+        f"Code UFALME Group: {code}\n\n"
         "Confirmez votre inscription dans le même navigateur dans les 10 minutes. "
         "Ne communiquez ce code à personne. Si vous n’avez rien demandé, ignorez ce message.\n\n"
         "Confirm your registration in the same browser within 10 minutes. "

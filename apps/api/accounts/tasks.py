@@ -48,13 +48,13 @@ def deliver_reset(uid, issued, stamp):
     link = f"{settings.EDEN_WEB_ORIGIN}/#reset={user.pk}.{tokens.make_token(user)}"
     minutes = settings.PASSWORD_RESET_TIMEOUT // 60
     if user.locale == "fr":
-        subject = "EDEN NEXUS · Réinitialisation du mot de passe"
+        subject = "UFALME Group · Réinitialisation du mot de passe"
         message = (
             f"Pour choisir un nouveau mot de passe, ouvrez ce lien dans les {minutes} minutes.\n\n"
             f"{link}\n\nSi vous n’avez pas fait cette demande, ignorez ce courriel."
         )
     else:
-        subject = "EDEN NEXUS · Reset your password"
+        subject = "UFALME Group · Reset your password"
         message = (
             f"Open this link within {minutes} minutes to choose a new password.\n\n"
             f"{link}\n\nIf you did not request this change, ignore this email."

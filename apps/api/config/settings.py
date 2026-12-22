@@ -83,7 +83,7 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": 0,
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
-SPECTACULAR_SETTINGS = {"TITLE": "EDEN NEXUS API", "DESCRIPTION": "Versioned learning and resource API. Development vertical slice.", "VERSION": "0.1.0", "SERVE_INCLUDE_SCHEMA": False, "ENUM_NAME_OVERRIDES": {"AnswerChoice": [("A", "A"), ("B", "B")]}}
+SPECTACULAR_SETTINGS = {"TITLE": "UFALME Group API", "DESCRIPTION": "Versioned learning and resource API. Development vertical slice.", "VERSION": "0.1.0", "SERVE_INCLUDE_SCHEMA": False, "ENUM_NAME_OVERRIDES": {"AnswerChoice": [("A", "A"), ("B", "B")]}}
 REDIS_URL = os.getenv("REDIS_URL")
 if REDIS_URL:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}

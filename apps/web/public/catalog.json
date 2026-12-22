@@ -12,7 +12,7 @@
         "enrolled": false,
         "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
         "image_key": "learning",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": true,
           "next": [
@@ -66,7 +66,7 @@
         "enrolled": false,
         "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
         "image_key": "teaching",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": false,
           "next": [],
@@ -118,7 +118,7 @@
         "enrolled": false,
         "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
         "image_key": "faith",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": true,
           "next": [
@@ -172,7 +172,7 @@
         "enrolled": false,
         "id": "bc9d7345-e936-5371-a793-d08c168b4927",
         "image_key": "scripture",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": false,
           "next": [],
@@ -216,7 +216,7 @@
         "enrolled": false,
         "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
         "image_key": "heritage",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": true,
           "next": [
@@ -270,7 +270,7 @@
         "enrolled": false,
         "id": "a063c26c-4bc5-5186-a087-24758960cb05",
         "image_key": "kongo",
-        "instructor_name": "EDEN demonstration faculty · fictional",
+        "instructor_name": "UFALME Group demonstration faculty · fictional",
         "learning_path": {
           "eligible": false,
           "next": [],
@@ -316,7 +316,7 @@
     "enrolled": false,
     "id": "c7fc79f0-9193-55a9-919e-664bbf28151c",
     "image_key": "heritage",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": true,
       "next": [
@@ -370,7 +370,7 @@
     "enrolled": false,
     "id": "69ba4f9d-4034-5208-9153-fc3ad27735f8",
     "image_key": "faith",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": true,
       "next": [
@@ -424,7 +424,7 @@
     "enrolled": false,
     "id": "a063c26c-4bc5-5186-a087-24758960cb05",
     "image_key": "kongo",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": false,
       "next": [],
@@ -468,7 +468,7 @@
     "enrolled": false,
     "id": "2fabda50-b785-5f56-9a16-6b5c789a6bb9",
     "image_key": "learning",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": true,
       "next": [
@@ -522,7 +522,7 @@
     "enrolled": false,
     "id": "bc9d7345-e936-5371-a793-d08c168b4927",
     "image_key": "scripture",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": false,
       "next": [],
@@ -566,7 +566,7 @@
     "enrolled": false,
     "id": "0ce203eb-0aa1-509c-a037-404851d954e3",
     "image_key": "teaching",
-    "instructor_name": "EDEN demonstration faculty · fictional",
+    "instructor_name": "UFALME Group demonstration faculty · fictional",
     "learning_path": {
       "eligible": false,
       "next": [],
@@ -713,7 +713,7 @@
     "previous": null,
     "results": [
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
         "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
         "description": "A reusable planning worksheet for teachers.",
@@ -725,7 +725,7 @@
         "title_fr": "Une fiche de cours intentionnelle"
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
         "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
         "description": "An original guide to study, reflection and community service.",
@@ -737,7 +737,7 @@
         "title_fr": "Une semaine d'apprentissage réfléchi"
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
         "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",
         "description": "Record evidence and uncertainty without fabricated citations.",
@@ -758,7 +758,7 @@
     "previous": null,
     "results": [
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
         "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
@@ -774,7 +774,7 @@
         "votes": 0
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
         "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
@@ -790,7 +790,7 @@
         "votes": 0
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
         "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",
@@ -815,7 +815,7 @@
     "previous": null,
     "results": [
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "1. Learning goal: what will the learner be able to do?\n2. Starting point: what do they already know?\n3. Activity: how will they practice?\n4. Access: what barriers can you remove?\n5. Evidence: how will they demonstrate learning?\n6. Reflection: what will you change next time?",
         "body_fr": "1. Objectif : que pourra faire l'apprenant ?\n2. Point de départ : que sait-il déjà ?\n3. Activité : comment pratiquer ?\n4. Accès : quels obstacles supprimer ?\n5. Preuve : comment montrer les acquis ?\n6. Réflexion : que changer la prochaine fois ?",
@@ -831,7 +831,7 @@
         "votes": 0
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "Day 1: choose a question. Day 2: read carefully. Day 3: practice recall. Day 4: ask someone to explain another perspective. Day 5: connect learning to service. Day 6: review. Day 7: rest and reflect. Adapt the plan to your circumstances.",
         "body_fr": "Jour 1 : choisissez une question. Jour 2 : lisez avec attention. Jour 3 : pratiquez le rappel. Jour 4 : écoutez une autre perspective. Jour 5 : reliez apprentissage et service. Jour 6 : révisez. Jour 7 : reposez-vous et réfléchissez. Adaptez ce programme à votre situation.",
@@ -847,7 +847,7 @@
         "votes": 0
       },
       {
-        "author": "EDEN demonstration editorial team · fictional",
+        "author": "UFALME Group demonstration editorial team · fictional",
         "average": null,
         "body": "For each claim, record: source creator; title; date; location or stable URL; quoted page; source type; interpretation; uncertainty. Leave unknown fields explicitly marked unknown. Ask for expert review before publication.",
         "body_fr": "Pour chaque affirmation, relevez : auteur, titre, date, lieu ou URL stable, page citée, type de source, interprétation et incertitude. Indiquez les données inconnues. Demandez un examen expert avant publication.",

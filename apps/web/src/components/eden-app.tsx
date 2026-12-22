@@ -11,7 +11,9 @@ import {
 import { CoursePath } from "./course-path";
 import { publicPath, isPages } from "@/lib/base-path";
 import { QRCodeSVG } from "qrcode.react";
-import { Headphones, School, CreditCard } from "lucide-react";
+import { School, CreditCard } from "lucide-react";
+import { publicSections } from "@/lib/navigation";
+import { Welcome, EducationIntro, GroupStory, motto } from "./group";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -27,12 +29,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Citation } from "./citation";
 import { matchesResource, resourceKind } from "@/lib/library";
-import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   ArrowRight,
   BookOpen,
-  Compass,
   GraduationCap,
   Library,
   Landmark,
@@ -54,7 +54,6 @@ import {
   FileText,
   Sparkles,
   Users,
-  Heart,
   Feather,
   ArrowLeft,
   RefreshCw,
@@ -80,6 +79,9 @@ import {
 } from "@/lib/api";
 import dynamic from "next/dynamic";
 const ManualPage = dynamic(() => import("./manual").then((m) => m.ManualPage));
+const ContactPage = dynamic(() => import("./community").then((m) => m.ContactPage));
+const ForumPage = dynamic(() => import("./community").then((m) => m.ForumPage));
+const ProjectsPage = dynamic(() => import("./projects").then((m) => m.ProjectsPage));
 const TeachersPage = dynamic(
   () => import("./teachers").then((m) => m.TeachersPage),
   {
@@ -390,69 +392,50 @@ function Workspace() {
       setNotice((e as Error).message);
     }
   }
-  const nav = [
-    { href: "/", icon: Compass, label: tr("Discover", "Découvrir") },
-    {
-      href: "/learn",
-      icon: GraduationCap,
-      label: tr("My learning", "Mes formations"),
-    },
-    {
-      href: "/teachers",
-      icon: Users,
-      label: tr("Teachers Hub", "Enseignants"),
-    },
-    {
-      href: "/library",
-      icon: Library,
-      label: tr("Digital library", "Bibliothèque"),
-    },
-    {
-      href: "/listen",
-      icon: Headphones,
-      label: tr("Eden Media", "Eden Média"),
-    },
-    {
-      href: "/heritage",
-      icon: Landmark,
-      label: tr("African heritage", "Patrimoine africain"),
-    },
+  const nav = publicSections.map((item) => ({
+    ...item,
+    label: item[locale],
+  }));
+  const tools = [
+    { href: "/learn", icon: GraduationCap, label: tr("My learning", "Mes formations") },
+    { href: "/teachers", icon: Users, label: tr("Teachers Hub", "Enseignants") },
+    { href: "/library", icon: Library, label: tr("Digital library", "Bibliothèque") },
+    { href: "/heritage", icon: Landmark, label: tr("African heritage", "Patrimoine africain") },
     { href: "/campus", icon: School, label: tr("My campus", "Établissement") },
-    {
-      href: "/assistants",
-      icon: Sparkles,
-      label: tr("Study assistants", "Assistants d’étude"),
-    },
-    {
-      href: "/billing",
-      icon: CreditCard,
-      label: tr("Plans & billing", "Abonnements"),
-    },
-    {
-      href: "/manual",
-      icon: BookOpen,
-      label: tr("User manual", "Manuel d’utilisation"),
-    },
-  ].filter(
-    (item) =>
-      !isPages ||
-      !["/learn", "/campus", "/assistants", "/billing"].includes(item.href),
-  );
-  const coursePath = pathname.startsWith("/courses/"),
-    certificatePath = pathname.startsWith("/certificates/");
+    { href: "/assistants", icon: Sparkles, label: tr("Study assistants", "Assistants d’étude") },
+    { href: "/billing", icon: CreditCard, label: tr("Plans & billing", "Abonnements") },
+    { href: "/journal", icon: Feather, label: tr("Private journal", "Journal privé") },
+  ];
+  const coursePath = pathname.startsWith("/courses/");
+  const certificatePath = pathname.startsWith("/certificates/");
+  const manualLabel = tr("User manual", "Manuel d’utilisation");
   const pageLabel = coursePath
-    ? "Eden Academy"
+    ? tr("Education", "Éducation")
     : certificatePath
       ? tr("Certificate verification", "Vérification du certificat")
-      : pathname === "/journal"
-        ? tr("Private journal", "Journal privé")
-        : pathname === "/sessions"
-          ? tr("Active sessions", "Sessions actives")
-          : pathname === "/studio"
-            ? tr("Instructor studio", "Studio enseignant")
-            : pathname === "/about"
-              ? tr("Our vision", "Notre vision")
-              : nav.find((n) => n.href === pathname)?.label || "Eden";
+      : pathname === "/manual"
+        ? manualLabel
+        : pathname === "/listen"
+          ? tr("Media", "Médias")
+          : pathname === "/sessions"
+            ? tr("Active sessions", "Sessions actives")
+            : pathname === "/studio"
+              ? tr("Instructor studio", "Studio enseignant")
+              : [...nav, ...tools].find((n) => n.href === pathname)?.label || "UFALME Group";
+  const renderLink = ({ href, icon: Icon, label }: typeof tools[number]) => (
+    <Link
+      key={href}
+      title={label}
+      aria-label={label}
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+      className={pathname === href ? "nav-link active" : "nav-link"}
+    >
+      <Icon size={20} />
+      <span>{label}</span>
+      {pathname === href && <span className="active-dot" />}
+    </Link>
+  );
   return (
     <div className="workspace">
       <a href="#main-content" className="skip-link" inert={mobile}>
@@ -494,93 +477,45 @@ function Workspace() {
               <X size={19} />
             </button>
           )}
-          <Link href="/" className="brand">
-            <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
-            <span>
-              EDEN NEXUS{" "}
-              <small>
-                {tr("LEARN. GROW. BELONG.", "APPRENDRE. GRANDIR. PARTAGER.")}
-              </small>
-            </span>
+          <Link href="/" className="brand group-brand" aria-label="UFALME Group">
+            <img src={publicPath("/logo.svg")} alt="" width="48" height="48" />
+            <span>UFALME <small>Group</small></span>
           </Link>
         </div>
-        <div className="workspace-select">
-          <span className="workspace-avatar">
-            <Globe2 size={19} />
-          </span>
-          <span>
-            {tr("The global campus", "Le campus mondial")}
-            <small>
-              {tr("A world of possibilities", "Un monde de possibilités")}
-            </small>
-          </span>
-          <span className="status-dot" />
-        </div>
-        <span className="nav-caption">
-          {tr("EXPLORE EDEN", "EXPLORER EDEN")}
+        <span className="nav-caption group-caption">
+          {tr("EXPLORE", "EXPLORER")}
         </span>
         <nav aria-label={tr("Main navigation", "Navigation principale")}>
-          {nav.map((n) => (
-            <Link
-              key={n.href}
-              title={n.label}
-              aria-label={n.label}
-              href={n.href}
-              aria-current={pathname === n.href ? "page" : undefined}
-              className={pathname === n.href ? "nav-link active" : "nav-link"}
-            >
-              <n.icon size={20} />
-              <span>{n.label}</span>
-              {pathname === n.href && <span className="active-dot" />}
-            </Link>
-          ))}
+          {nav.map(renderLink)}
         </nav>
-        <span className="nav-caption second-caption">
-          {tr("YOUR INNER SPACE", "VOTRE ESPACE INTÉRIEUR")}
-        </span>
-        <nav aria-label={tr("Personal navigation", "Navigation personnelle")}>
-          {!isPages && (
-            <Link
-              href="/journal"
-              title={tr("Private journal", "Journal privé")}
-              aria-label={tr("Private journal", "Journal privé")}
-              className={
-                pathname === "/journal" ? "nav-link active" : "nav-link"
-              }
-              aria-current={pathname === "/journal" ? "page" : undefined}
-            >
-              <Feather size={20} />
-              <span>{tr("Private journal", "Journal privé")}</span>
-              <LockKeyhole size={13} />
-            </Link>
-          )}
-          <Link
-            href="/about"
-            title={tr("Our vision", "Notre vision")}
-            aria-label={tr("Our vision", "Notre vision")}
-            className={pathname === "/about" ? "nav-link active" : "nav-link"}
-            aria-current={pathname === "/about" ? "page" : undefined}
-          >
-            <Leaf size={20} />
-            <span>{tr("Our vision", "Notre vision")}</span>
-          </Link>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="purpose-card">
-            <span className="purpose-icon">
-              <Sparkles size={20} />
+        {!isPages && (
+          <>
+            <span className="nav-caption second-caption">
+              {tr("LEARNING TOOLS", "MES OUTILS")}
             </span>
-            <p>
-              {tr("Your next chapter", "Votre prochain chapitre")}
-              <em>{tr("starts with purpose.", "commence avec un but.")}</em>
-            </p>
-            <Link href="/about">
-              {tr("Discover our mission", "Découvrir notre mission")}
-              <ArrowUpRight size={15} />
-            </Link>
+            <nav aria-label={tr("Personal navigation", "Navigation personnelle")}>
+              {tools.map(renderLink)}
+            </nav>
+          </>
+        )}
+        <div className="sidebar-bottom">
+          <div className="group-support">
+            {renderLink({ href: "/manual", label: manualLabel, icon: BookOpen })}
+            {isPages && (
+              <button type="button" className="nav-link" title={tr("Install app", "Installer l’application")}
+                aria-label={tr("Install app", "Installer l’application")} onClick={() => {
+                  setMobile(false);
+                  setAuthOpen(true);
+                }}>
+                <Download size={19} />
+                <span>{tr("Install app", "Installer l’application")}</span>
+              </button>
+            )}
           </div>
           <DisplayControls locale={locale} />
-          <div className="sidebar-signature">KNOWLEDGE · FAITH · HERITAGE</div>
+          <div className="sidebar-signature">
+            {tr("FAITH · KNOWLEDGE · CREATIVITY", "FOI · SAVOIR · CRÉATIVITÉ")}
+          </div>
         </div>
       </aside>
       <div className="main-shell" inert={mobile}>
@@ -599,12 +534,12 @@ function Workspace() {
               <Menu size={23} />
             </button>
             <span className="breadcrumb">
-              Eden Nexus <ChevronRight size={13} />
+              UFALME Group <ChevronRight size={13} />
             </span>
             <span className="page-label" key={pageLabel}>{pageLabel}</span>
           </div>
           <div className="topbar-actions">
-            {["/", "/library", "/heritage"].includes(pathname) && (
+            {["/", "/education", "/publishing", "/library", "/heritage"].includes(pathname) && (
               <label className="global-search">
                 <Search size={17} />
                 <input
@@ -643,7 +578,7 @@ function Workspace() {
                   className="account"
                 >
                     <span className="avatar" aria-hidden="true">
-                    {user.display_name?.slice(0, 1).toUpperCase() || "E"}
+                    {user.display_name?.slice(0, 1).toUpperCase() || "U"}
                   </span>
                   <span className="account-name">{user.display_name}</span>
                 </Link>
@@ -690,21 +625,12 @@ function Workspace() {
         )}
         <main id="main-content" className="main-content">
           {pathname === "/manual" && <ManualPage locale={locale} />}
-          {isPages && pathname !== "/manual" && (
-            <div className="public-edition">
-              <BookOpen size={16} />
-              <span>
-                {tr(
-                  "Public edition · Browse lessons and audio without an account.",
-                  "Édition publique · Cours et enregistrements en accès libre.",
-                )}
-              </span>
-              <button onClick={() => setAuthOpen(true)}>
-                {tr("Install app", "Installer l’application")}
-              </button>
-            </div>
+          {(pathname === "/" || pathname === "/education") && (
+            <Discover home={pathname === "/"} {...{ locale, tr, search, user }} />
           )}
-          {pathname === "/" && <Discover {...{ locale, tr, search, user }} />}
+          {pathname === "/projects" && <ProjectsPage locale={locale} />}
+          {pathname === "/contact" && <ContactPage locale={locale} />}
+          {pathname === "/forum" && <ForumPage locale={locale} />}
           {pathname === "/learn" && (
             <LearningPage
               {...{ locale, tr, user }}
@@ -718,8 +644,8 @@ function Workspace() {
               onAuth={() => setAuthOpen(true)}
             />
           )}
-          {pathname === "/listen" && preferencesReady && (
-            <Player {...{ locale, tr }} />
+          {(pathname === "/listen" || pathname === "/media") && preferencesReady && (
+            <Player media={pathname === "/media"} {...{ locale, tr }} />
           )}
           {pathname === "/campus" && (
             <CampusPage
@@ -765,6 +691,9 @@ function Workspace() {
               {...{ locale, tr, user }}
               onAuth={() => setAuthOpen(true)}
             />
+          )}
+          {pathname === "/publishing" && (
+            <LibraryPage publishing {...{ locale, tr, search }} />
           )}
           {pathname === "/library" &&
             (!isPages && user ? (
@@ -817,9 +746,7 @@ function Workspace() {
         </main>
         <footer className="footer">
           <span>
-            © {new Date().getFullYear()} EDEN NEXUS{" "}
-            <span className="footer-dot">·</span>
-            {tr("Knowledge with purpose.", "Le savoir avec un but.")}
+            © {new Date().getFullYear()} UFALME Group
           </span>
           <span>
             {tr("Demonstration learning content", "Contenus de démonstration")}
@@ -970,7 +897,7 @@ function CourseCard({
               ? tr("DISCIPLESHIP", "DISCIPULAT")
               : tone === "teaching"
                 ? tr("TEACHERS HUB", "ESPACE ENSEIGNANTS")
-                : "EDEN ACADEMY"}
+                : tr("EDUCATION", "ÉDUCATION")}
         </span>
         <span className="art-arrow">
           <ArrowUpRight size={18} />
@@ -1014,11 +941,13 @@ function CourseCard({
   );
 }
 function Discover({
+  home,
   locale,
   tr,
   search,
   user,
 }: {
+  home: boolean;
   locale: Locale;
   tr: Tr;
   search: string;
@@ -1029,7 +958,6 @@ function Discover({
     queryFn: () => api<Page<Course>>("/courses/"),
   });
   const [category, setCategory] = useState("all");
-  const reduced = useReducedMotion();
   const all = courses.data?.results || [];
   const filtered = all.filter(
     (c) =>
@@ -1042,133 +970,11 @@ function Discover({
   );
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <div className="intro-kicker">
-            <span />
-            {tr(
-              "A WORLD OF LEARNING, ROOTED IN PURPOSE",
-              "UN MONDE DE SAVOIR, ENRACINÉ DANS UN BUT",
-            )}
-          </div>
-          <h1>
-            {user
-              ? tr("Welcome back, ", "Heureux de vous revoir, ") +
-                user.display_name.split(" ")[0]
-              : tr(
-                  "A place to learn. A purpose to grow.",
-                  "Un lieu pour apprendre. Un but pour grandir.",
-                )}
-          </h1>
-          <p>
-            {tr(
-              "Enrich your mind, deepen your faith, and reconnect with your heritage.",
-              "Enrichissez votre esprit, approfondissez votre foi et retrouvez votre patrimoine.",
-            )}
-          </p>
-        </div>
-        <span className="edition-badge">
-          <span />
-          {tr("DEMO COLLECTION", "COLLECTION DÉMO")}
-        </span>
-      </div>
-      <motion.section
-        className="hero"
-        initial={reduced ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-      >
-        <div className="hero-copy">
-          <div className="hero-eyebrow">
-            <span className="tiny-line" />
-            {tr("KNOWLEDGE MEETS PURPOSE", "LE SAVOIR RENCONTRE LE SENS")}
-          </div>
-          <h2>
-            {tr("Rooted in heritage.", "Enracinés dans l’histoire.")}
-            <br />
-            <em>
-              {tr("Growing beyond borders.", "Grandissons sans frontières.")}
-            </em>
-          </h2>
-          <p>
-            {tr(
-              "Extraordinary learning begins with who you are. Explore education, faith, and African heritage — all in one connected world.",
-              "Un apprentissage extraordinaire commence avec votre identité. Explorez le savoir, la foi et le patrimoine africain dans un monde connecté.",
-            )}
-          </p>
-          <div className="hero-buttons">
-            <Button asChild variant="secondary">
-              <a href="#course-catalog">
-                {tr("Explore your possibilities", "Explorez vos possibilités")}
-                <ArrowUpRight size={17} />
-              </a>
-            </Button>
-            <Link className="hero-text-link" href="/about">
-              {tr("The Eden vision", "La vision Eden")}
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="hero-footnote">
-            <span className="hero-seal">
-              <Leaf size={15} />
-            </span>
-            {tr(
-              "Educate the mind. Transform the soul. Restore the identity.",
-              "Éduquer l’esprit. Transformer l’âme. Restaurer l’identité.",
-            )}
-          </div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <img src={publicPath("/hero-garden.svg")} alt="" />
-        </div>
-      </motion.section>
-      <div className="pillar-grid">
-        {[
-          {
-            icon: BookOpen,
-            title: tr("Expand your knowledge", "Élargissez vos connaissances"),
-            desc: tr(
-              "Learning that opens doors",
-              "Un savoir qui ouvre des portes",
-            ),
-            href: "#course-catalog",
-          },
-          {
-            icon: Heart,
-            title: tr("Deepen your faith", "Approfondissez votre foi"),
-            desc: tr("A journey of discipleship", "Un parcours de discipulat"),
-            href: all.find((c) => courseTone(c) === "faith")
-              ? "/courses/" + all.find((c) => courseTone(c) === "faith")!.slug
-              : "#course-catalog",
-          },
-          {
-            icon: Landmark,
-            title: tr("Rediscover your roots", "Retrouvez vos racines"),
-            desc: tr(
-              "Stories that shape who we are",
-              "Des récits qui nous façonnent",
-            ),
-            href: "/heritage",
-          },
-          {
-            icon: Users,
-            title: tr("Share your purpose", "Partagez votre vocation"),
-            desc: tr("A vision built on community", "Une vision de communauté"),
-            href: "/about",
-          },
-        ].map((p, i) => (
-          <Link className="pillar" key={p.title} href={p.href}>
-            <span className={"pillar-icon pillar-" + i}>
-              <p.icon size={21} />
-            </span>
-            <span>
-              <strong>{p.title}</strong>
-              <small>{p.desc}</small>
-            </span>
-            <ChevronRight size={16} />
-          </Link>
-        ))}
-      </div>
+      {home ? (
+        <Welcome locale={locale} />
+      ) : (
+        <EducationIntro locale={locale} name={user?.display_name} />
+      )}
       <div className="discovery-columns">
         <section className="catalog" id="course-catalog">
           <SectionHeading
@@ -1254,10 +1060,12 @@ function Discover({
                 <Feather size={14} />
               </Link>
             </Button>
-            <small>
-              <LockKeyhole size={11} />
-              {tr("Private. Personal. Yours.", "Privé. Personnel. À vous.")}
-            </small>
+            {!isPages && (
+              <small>
+                <LockKeyhole size={11} />
+                {tr("Private. Personal. Yours.", "Privé. Personnel. À vous.")}
+              </small>
+            )}
           </div>
           <Link href="/heritage" className="heritage-promo">
             <div className="heritage-promo-top">
@@ -1290,22 +1098,12 @@ function Discover({
           <img src={publicPath("/logo.svg")} alt="" width="44" height="48" />
         </div>
         <div>
-          <span className="eyebrow">
-            {tr(
-              "ONE VISION. GENERATIONS OF POSSIBILITY.",
-              "UNE VISION. DES GÉNÉRATIONS DE POSSIBILITÉS.",
-            )}
-          </span>
-          <h2>
-            {tr(
-              "More than learning. A legacy in the making.",
-              "Plus qu’apprendre. Un héritage à construire.",
-            )}
-          </h2>
+          <span className="eyebrow">UFALME Group</span>
+          <h2>{tr("Put learning into practice", "Mettre ses connaissances en pratique")}</h2>
         </div>
         <Button asChild variant="outline">
-          <Link href="/about">
-            {tr("Meet Eden Nexus", "Découvrir Eden Nexus")}
+          <Link href="/projects">
+            {tr("Explore projects", "Découvrir les projets")}
             <ArrowUpRight size={16} />
           </Link>
         </Button>
@@ -1429,9 +1227,9 @@ function AuthDialog({
       onOpenChange={(v) => !v && onClose()}
       title={
         isPages
-          ? tr("EDEN NEXUS · Public edition", "EDEN NEXUS · Édition publique")
+          ? tr("UFALME Group · Public edition", "UFALME Group · Édition publique")
           : create
-            ? tr("Begin your Eden journey", "Commencez votre parcours Eden")
+            ? tr("Join UFALME Group", "Rejoindre UFALME Group")
             : tr(
                 "Welcome to your next chapter",
                 "Bienvenue dans votre prochain chapitre",
@@ -1575,8 +1373,8 @@ function AuthDialog({
           )}
           <p className="auth-switch">
             {create
-              ? tr("Already part of Eden?", "Déjà membre d’Eden ?")
-              : tr("New to Eden Nexus?", "Nouveau sur Eden Nexus ?")}{" "}
+              ? tr("Already a member?", "Déjà membre ?")
+              : tr("New to UFALME Group?", "Nouveau sur UFALME Group ?")}{" "}
             <button type="button" disabled={isSubmitting} onClick={changeMode}>
               {create
                 ? tr("Sign in", "Se connecter")
@@ -1772,7 +1570,7 @@ function LearningPage({
               />
             </div>
             <div>
-              <span className="eyebrow">EDEN ACADEMY</span>
+              <span className="eyebrow">UFALME Group</span>
               <h3>{localize(e.course, locale)}</h3>
               <div className="progress-label">
                 <span>{tr("Your progress", "Votre progression")}</span>
@@ -1868,8 +1666,8 @@ function CoursePage({
         <div>
           <span className="eyebrow">
             {tr(
-              "EDEN ACADEMY · DEMONSTRATION COURSE",
-              "EDEN ACADEMY · COURS DE DÉMONSTRATION",
+              "UFALME Group · DEMONSTRATION COURSE",
+              "UFALME Group · COURS DE DÉMONSTRATION",
             )}
           </span>
           <h1>{localize(c, locale)}</h1>
@@ -2076,10 +1874,12 @@ function CoursePage({
   );
 }
 function LibraryPage({
+  publishing = false,
   locale,
   tr,
   search,
 }: {
+  publishing?: boolean;
   locale: Locale;
   tr: Tr;
   search: string;
@@ -2100,19 +1900,23 @@ function LibraryPage({
   return (
     <>
       <PageTitle
-        eyebrow={tr(
-          "EDEN LIBRARY & TEACHERS HUB",
-          "BIBLIOTHÈQUE ET ESPACE ENSEIGNANTS",
-        )}
-        title={tr(
+        eyebrow={publishing ? "UFALME Group" : tr("DIGITAL LIBRARY", "BIBLIOTHÈQUE")}
+        title={publishing ? tr("Publishing", "Éditions") : tr(
           "Good knowledge deserves to be shared.",
           "Le savoir mérite d’être partagé.",
         )}
         description={tr(
-          "Open educational resources for thoughtful teachers, curious students, and lifelong learners.",
-          "Des ressources éducatives ouvertes pour enseignants, étudiants et apprenants de tous horizons.",
+          "Read, teach and cite our open educational publications in English and French.",
+          "Lisez, enseignez et citez nos publications pédagogiques en français et en anglais.",
         )}
       />
+      {publishing && (
+        <div className="group-resource-links">
+          <Link className="button button-outline" href="/library"><Library size={17} />{tr("Digital library", "Bibliothèque")}</Link>
+          <Link className="button button-outline" href="/teachers"><Users size={17} />{tr("Teachers Hub", "Enseignants")}</Link>
+          <Link className="button button-outline" href="/contact"><ArrowUpRight size={17} />{tr("Propose a publication", "Proposer une publication")}</Link>
+        </div>
+      )}
       <div className="library-banner">
         <Library size={38} strokeWidth={1} />
         <div>
@@ -2167,7 +1971,7 @@ function LibraryPage({
             <div className={"resource-cover resource-cover-" + (i % 3)}>
               <FileText size={45} strokeWidth={1} />
               <span>
-                EDEN
+                UFALME
                 <br />
                 COLLECTION
               </span>
@@ -2252,7 +2056,7 @@ function HeritagePage({
   return (
     <>
       <PageTitle
-        eyebrow={tr("EDEN AFRICAN HERITAGE", "EDEN PATRIMOINE AFRICAIN")}
+        eyebrow={tr("UFALME · AFRICAN HERITAGE", "UFALME · PATRIMOINE AFRICAIN")}
         title={tr(
           "Our past is a beginning.",
           "Notre passé est un commencement.",
@@ -2648,7 +2452,7 @@ function CertificatePage({
       />
       <section className="certificate">
         <img src={publicPath("/logo.svg")} alt="" width={60} height={65} />
-        <span className="certificate-brand">EDEN NEXUS</span>
+        <span className="certificate-brand">UFALME Group</span>
         <span className="eyebrow">
           {tr("CERTIFICATE OF COMPLETION", "CERTIFICAT DE RÉUSSITE")}
         </span>
@@ -2775,121 +2579,11 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
   return (
     <>
       <PageTitle
-        eyebrow={tr("THE EDEN VISION", "LA VISION EDEN")}
-        title={tr(
-          "Knowledge with purpose. Growth with roots.",
-          "Un savoir qui a du sens. Une croissance enracinée.",
-        )}
-        description={tr(
-          "Educate the Mind. Transform the Soul. Restore the Identity.",
-          "Éduquer l’esprit. Transformer l’âme. Restaurer l’identité.",
-        )}
+        eyebrow="UFALME Group"
+        title={tr("About Us", "À propos")}
+        description={motto(tr)}
       />
-      <section className="about-vision">
-        <img src={publicPath("/logo.svg")} alt="" width={72} height={78} />
-        <blockquote>
-          {tr(
-            "An interconnected world where education, Christian discipleship, and African heritage help people shape a meaningful future.",
-            "Un monde connecté où l’éducation, le discipulat chrétien et le patrimoine africain aident chacun à bâtir un avenir porteur de sens.",
-          )}
-        </blockquote>
-      </section>
-      <SectionHeading
-        title={tr(
-          "Ten domains. One connected vision.",
-          "Dix domaines. Une vision connectée.",
-        )}
-      />
-      <div className="module-grid">
-        {[
-          [
-            "A",
-            "Academy",
-            tr(
-              "Available: courses, enrollment, lesson progress, and completion verification. Instructors can submit courses and practice quizzes for independent review.",
-              "Disponibles : cours, inscriptions, progression et vérification. Les enseignants peuvent soumettre des cours et des exercices à un autre relecteur.",
-            ),
-          ],
-          [
-            "B",
-            "Teachers Hub",
-            tr(
-              "Teachers can submit licensed texts for review. Readers can rate and report published resources.",
-              "Les enseignants peuvent soumettre des textes sous licence. Les lecteurs peuvent évaluer ou signaler les ressources publiées.",
-            ),
-          ],
-          [
-            "C",
-            "Discipleship",
-            tr(
-              "Available: introductory courses and owner-only journals. Safeguarded mentorship and reading plans are planned.",
-              "Disponibles : cours introductifs et journaux privés. Mentorat encadré et plans de lecture sont prévus.",
-            ),
-          ],
-          [
-            "D",
-            "African Heritage",
-            tr(
-              "Available: source-labeled introductory articles. Maps, timelines, archives, and expert review are planned.",
-              "Disponibles : articles introductifs avec sources. Cartes, chronologies, archives et validation experte sont prévues.",
-            ),
-          ],
-          [
-            "E",
-            "Media",
-            tr(
-              "Short audio lessons include transcripts, adjustable speed and offline copies. Protected video streaming is planned.",
-              "Leçons audio, transcriptions, vitesse réglable et copies hors ligne. La vidéo protégée est prévue.",
-            ),
-          ],
-          [
-            "F",
-            "Connect",
-            tr(
-              "Institutions can host moderated discussions. Members can report contributions and mute authors.",
-              "Les établissements proposent des discussions modérées avec signalement et masquage des auteurs.",
-            ),
-          ],
-          [
-            "G",
-            "Library",
-            tr(
-              "Available: a small licensed resource collection. Citation exports and protected books are planned.",
-              "Disponible : une petite collection sous licence. Exports de citations et livres protégés sont prévus.",
-            ),
-          ],
-          [
-            "H",
-            "AI",
-            tr(
-              "Eight study modes retrieve approved excerpts locally. Generative AI and semantic search are planned.",
-              "Huit modes de recherche locale utilisent des extraits approuvés. La génération et la recherche sémantique sont prévues.",
-            ),
-          ],
-          [
-            "I",
-            "Institutions",
-            tr(
-              "Campus administrators manage invitations, roles and private learning groups with enrollment totals.",
-              "Les administrateurs gèrent les invitations, les rôles et les groupes privés avec le suivi des inscriptions.",
-            ),
-          ],
-          [
-            "J",
-            "Administration",
-            tr(
-              "Available: staff content management in Django. Monitoring, billing, and advanced roles are planned.",
-              "Disponible : gestion des contenus dans Django. Suivi, facturation et rôles avancés sont prévus.",
-            ),
-          ],
-        ].map(([key, title, text]) => (
-          <article key={key}>
-            <span>{key}</span>
-            <h3>EDEN {title}</h3>
-            <p>{text}</p>
-          </article>
-        ))}
-      </div>
+      <GroupStory tr={tr} />
       <div className="about-columns">
         <section>
           <SectionHeading
@@ -2900,19 +2594,19 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
           />
           <p className="about-copy">
             {tr(
-              "Our founding edition is free. Essential discipleship and selected education and heritage materials will remain freely accessible. You can simulate plans and donations in the development sandbox. No money changes hands.",
-              "Notre édition fondatrice est gratuite. Les ressources essentielles de discipulat et une sélection de supports éducatifs et historiques resteront gratuites. Le mode de démonstration permet de simuler les abonnements et dons sans transaction réelle.",
+              "The public edition offers courses, publications and audio lessons without an account. The connected edition adds learning records, private journals and institutional spaces.",
+              "L’édition publique donne accès aux cours, aux publications et aux leçons audio sans compte. L’édition connectée ajoute le suivi des cours, le journal privé et les espaces institutionnels.",
             )}
           </p>
           <div className="free-plan">
             <span className="eyebrow">
-              {tr("FOUNDING MEMBERSHIP", "ADHÉSION FONDATRICE")}
+              {tr("OPEN ACCESS", "ACCÈS LIBRE")}
             </span>
             <h3>{tr("Free to begin.", "Commencez gratuitement.")}</h3>
             <p>
               {tr(
-                "Courses · Open resources · Private journal",
-                "Cours · Ressources ouvertes · Journal privé",
+                "Courses · Publications · Media",
+                "Cours · Publications · Médias",
               )}
             </p>
             <Button onClick={onAuth}>
@@ -2957,8 +2651,8 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
             ],
             [
               tr(
-                "Can I use Eden offline?",
-                "Puis-je utiliser Eden hors ligne ?",
+                "Can I use UFALME Group offline?",
+                "Puis-je utiliser UFALME Group hors ligne ?",
               ),
               tr(
                 "You can install the app and access the offline help page. Private courses and authenticated API responses are never cached. You can explicitly save public audio lessons with transcripts on this device.",
@@ -2967,12 +2661,12 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
             ],
             [
               tr(
-                "Does Eden respect different backgrounds?",
-                "Eden respecte-t-il les différents horizons ?",
+                "Does UFALME Group respect different backgrounds?",
+                "UFALME Group respecte-t-il les différents horizons ?",
               ),
               tr(
-                "Eden has an explicit Christian identity and welcomes respectful learners from all backgrounds. It does not rank spirituality, claim divine authority for AI, or invent historical evidence.",
-                "Eden affirme son identité chrétienne et accueille respectueusement tous les apprenants. Il ne classe pas la spiritualité, n’attribue aucune autorité divine à l’IA et n’invente pas de preuves historiques.",
+                "UFALME Group is rooted in a biblical worldview. We welcome learners of all backgrounds and encourage respectful discussion, critical thinking and cultural understanding.",
+                "UFALME Group s’appuie sur une vision biblique du monde. Nous accueillons les apprenants de tous horizons et encourageons le dialogue respectueux, l’esprit critique et la compréhension des cultures.",
               ),
             ],
           ].map(([q, a]) => (

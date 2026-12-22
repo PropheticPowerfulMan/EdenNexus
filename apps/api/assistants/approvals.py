@@ -51,7 +51,7 @@ def approve_demo_materials(courses, resources):
             institution=None, published=True, title=name, title_fr=french, kind=kind,
             description=desc, description_fr=desc_fr, body=body, body_fr=body_fr,
             license="CC BY 4.0 — original demonstration material",
-            author="EDEN demonstration editorial team · fictional",
+            author="UFALME Group demonstration editorial team · fictional",
         ).first()
         if resource:
             approve(resource)

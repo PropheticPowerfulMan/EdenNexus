@@ -244,7 +244,7 @@ export function MandatoryUpdate() {
         >
           <div className={styles.mark}>
             <img width="40" height="40" alt="" src={publicPath("/icon.svg")} />
-            EDEN NEXUS
+            UFALME Group
           </div>
           <Dialog.Title>
             {tr("Update required", "Mise à jour obligatoire")}
@@ -256,8 +256,8 @@ export function MandatoryUpdate() {
                   "Une nouvelle version a été téléchargée. Confirmez la mise à jour pour terminer et revenir à cette page.",
                 )
               : tr(
-                  "A new version of EDEN NEXUS is available. Update to continue on this page.",
-                  "Une nouvelle version d’EDEN NEXUS est disponible. Mettez à jour l’application pour continuer sur cette page.",
+                  "A new version of UFALME Group is available. Update to continue on this page.",
+                  "Une nouvelle version d’UFALME Group est disponible. Mettez à jour l’application pour continuer sur cette page.",
                 )}
           </Dialog.Description>
           <div className={styles.version}>Version {release.slice(0, 8)}</div>

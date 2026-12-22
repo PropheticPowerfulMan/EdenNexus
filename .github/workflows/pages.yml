@@ -1,4 +1,4 @@
-name: Publish EDEN NEXUS prototype
+name: Publish UFALME Group prototype
 on:
   push:
     branches: [main]
@@ -28,6 +28,7 @@ jobs:
     env:
       EDEN_PAGES: "true"
       NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_UFALME_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_UFALME_CONTACT_EMAIL }}
     steps:
       - uses: actions/checkout@v6
         with:

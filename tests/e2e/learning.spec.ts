@@ -89,6 +89,8 @@ test('English learner journey: register, enroll, complete, and verify a certific
 }) => {
   await page.goto('/');
   await expect(page.getByRole('navigation').first()).toBeVisible();
+  await expect(page.locator('main h1')).toHaveText('Where Faith, Knowledge, and Creativity Meet');
+  await expect(page.locator('#eden-sidebar a.brand')).toHaveAccessibleName('UFALME Group');
   await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
   await capture(page, 'home-desktop');
   const email = await register(page);
@@ -223,7 +225,7 @@ test('a local simulated Mobile Money checkout verifies the coupon and account hi
   await page.getByRole('radio', { name: /Mobile Money/ }).check();
   await page.getByRole('checkbox', { name: /Apply test coupon/ }).check();
   await page.getByRole('button', { name: 'Prepare simulation' }).click();
-  await expect(page.getByRole('article')).toContainText('EDEN-DEMO');
+  await expect(page.getByRole('article')).toContainText('UFALME-DEMO');
   await page.getByRole('button', { name: 'Simulate success' }).click();
   await expect(page.getByRole('heading', { name: 'Simulated success' })).toBeVisible();
   await capture(page, 'sandbox');
@@ -233,7 +235,7 @@ test('a local simulated Mobile Money checkout verifies the coupon and account hi
   expect(after.results[0]).toMatchObject({
     state: 'paid',
     payment_method: 'mobile_money',
-    coupon: 'EDEN-DEMO',
+    coupon: 'UFALME-DEMO',
   });
   const price = history.plans.find((p: { code: string }) => p.code === 'student').amount_minor;
   expect(after.results[0].amount_minor).toBe(Math.round(price * 0.8));
@@ -296,6 +298,7 @@ test('French interface is selectable and persists after navigation', async ({ pa
   await page.goto('/');
   await page.getByRole('button', { name: 'EN · Switch to French', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('main h1')).toHaveText('Là où se rencontrent foi, savoir et créativité');
   await expect(page.getByRole('button', { name: /Switch to English|Passer en anglais/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Apprendre à apprendre', exact: true })).toBeVisible();
   await capture(page, 'home-french');
@@ -443,7 +446,7 @@ test('the sign-in dialog offers installation and both editions of the user manua
   expect(deferred).toBe(true);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  const install = dialog.getByRole('button', { name: 'Install EDEN NEXUS', exact: true });
+  const install = dialog.getByRole('button', { name: 'Install UFALME Group', exact: true });
   await install.click();
   await expect(dialog.getByRole('status')).toContainText('Installation dismissed.');
   await expect(install).toHaveAttribute('aria-expanded', 'true');
@@ -478,7 +481,7 @@ test('PWA manifest and service-worker privacy boundary', async ({ page, request 
   const manifestResponse = await request.get(new URL(manifestHref!, page.url()).href);
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
-  expect(manifest.name).toContain('EDEN');
+  expect(manifest.name).toBe('UFALME Group');
   expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
     expect.arrayContaining(['192x192', '512x512']),
   );

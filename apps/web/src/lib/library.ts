@@ -50,7 +50,7 @@ export function citationRIS(book: Resource, locale: Locale) {
     ["TI", label],
     ["AU", book.author],
     ["LA", locale === "fr" && book.title_fr ? "fr" : "en"],
-    ["DB", "EDEN NEXUS"],
+    ["DB", "UFALME Group"],
     ["N1", book.license],
   ];
   return (

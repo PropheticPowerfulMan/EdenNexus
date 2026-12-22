@@ -99,7 +99,7 @@ class Command(BaseCommand):
             course, created = Course.objects.get_or_create(slug=slug, defaults={
                 "title": title, "title_fr": title_fr, "category": category, "image_key": image_key,
                 "duration_minutes": duration, "summary": summary, "summary_fr": summary_fr,
-                "instructor_name": "EDEN demonstration faculty · fictional",
+                "instructor_name": "UFALME Group demonstration faculty · fictional",
                 "status": Course.Status.PUBLISHED, "institution": None,
                 "prerequisite": starts.get(category),
             })
@@ -128,7 +128,7 @@ class Command(BaseCommand):
             Resource.objects.create(title=title, institution=None, **{
                 "title_fr": title_fr, "kind": kind, "description": desc, "description_fr": desc_fr,
                 "body": body, "body_fr": body_fr, "license": "CC BY 4.0 — original demonstration material",
-                "author": "EDEN demonstration editorial team · fictional", "published": True,
+                "author": "UFALME Group demonstration editorial team · fictional", "published": True,
             })
         for slug, title, title_fr, year, period in [
             ("research-ancient-civilizations", "Investigating ancient civilizations", "Étudier les civilisations anciennes", -3000, "Research theme · ancient history"),

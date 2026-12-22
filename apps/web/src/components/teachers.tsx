@@ -303,7 +303,7 @@ function Hub({ locale, tr, user, onAuth }: Props) {
     <section className={css.hub}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN TEACHERS HUB", "ESPACE ENSEIGNANTS EDEN")}
+          {tr("UFALME · TEACHERS HUB", "UFALME · ESPACE ENSEIGNANTS")}
         </span>
         <h1>
           {tr(

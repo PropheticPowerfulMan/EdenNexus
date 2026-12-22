@@ -412,7 +412,7 @@ function InstructorDesk({ tr, locale, user, onAuth }: Props) {
     <section className={css.studio}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN ACADEMY · INSTRUCTORS", "EDEN ACADEMY · ENSEIGNANTS")}
+          {tr("UFALME Group · INSTRUCTORS", "UFALME Group · ENSEIGNANTS")}
         </span>
         <h1>{tr("Course studio", "Atelier de cours")}</h1>
         <p>

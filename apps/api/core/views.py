@@ -149,7 +149,7 @@ class CertificateView(APIView):
         return Response({"verification_id": str(certificate.id), "course_title": certificate.course_title,
                          "course_title_fr": certificate.course_title_fr, "issued_at": certificate.issued_at,
                          "can_revoke": self.can_revoke(request.user, certificate),
-                         "valid": True, "type": "Course completion", "issuer": "EDEN NEXUS",
+                         "valid": True, "type": "Course completion", "issuer": "UFALME Group",
                          "notice": "Demonstration learning certificate; not an accredited qualification. Learner identity is private."})
 
     @extend_schema(request=RevocationInput, responses={204: None})
@@ -224,7 +224,7 @@ class APIGuideView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request):
-        return Response({"name": "EDEN NEXUS API", "version": "0.1.0",
+        return Response({"name": "UFALME Group API", "version": "0.1.0",
                          "schema": "/api/schema/", "base_url": "/api/v1/",
                          "authentication": "Same-origin Django session and X-CSRFToken",
                          "documentation": "See apps/api/README.md in the repository.",

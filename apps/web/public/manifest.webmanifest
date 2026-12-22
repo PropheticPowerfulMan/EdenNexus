@@ -1,7 +1,7 @@
 {
-  "name": "EDEN NEXUS",
-  "short_name": "Eden Nexus",
-  "description": "Educate the Mind. Transform the Soul. Restore the Identity.",
+  "name": "UFALME Group",
+  "short_name": "UFALME",
+  "description": "Advancing Knowledge - Upholding Truth - Transforming Generations.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

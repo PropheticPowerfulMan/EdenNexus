@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { publicSections } from "@/lib/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
@@ -90,6 +92,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
   const [page, move] = useState(1);
   const [zoom, scale] = useState(100);
   const [textMode, showText] = useState(false);
+  const [showSections, setShowSections] = useState(false);
   const reader = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const guide = useQuery({
@@ -199,37 +202,41 @@ export function ManualPage({ locale }: { locale: Locale }) {
     <div className={styles.guide}>
       <div className="page-title">
         <span className="eyebrow">
-          EDEN NEXUS ·{" "}
+          UFALME Group ·{" "}
           {isPages
             ? tr("Public edition", "Édition publique")
             : tr("Connected edition", "Édition connectée")}
         </span>
         <h1>{tr("User manual", "Manuel d’utilisation")}</h1>
         <p>
-          {isPages
-            ? tr(
-                "This guide covers the seven sections of the public menu. Read it online or download the PDF in your language.",
-                "Ce guide présente les sept rubriques du menu public. Lisez-le en ligne ou téléchargez le PDF dans votre langue.",
-              )
-            : tr(
-                "This guide covers the connected platform. Your account and permissions determine which tools you can use.",
-                "Ce guide présente la plateforme connectée. Les outils disponibles dépendent de votre compte et de vos droits.",
-              )}
+          {tr(
+            "Use the menu guide below for UFALME Group. The original EDEN NEXUS manuals retain their previous names, screenshots and navigation.",
+            "Consultez ci-dessous le menu actuel d’UFALME Group. Les manuels d’origine EDEN NEXUS conservent les anciens noms, captures et menus.",
+          )}
         </p>
       </div>
       <div className={styles.shortcuts}>
-        {isPages && (
-          <button
-            type="button"
-            disabled={!guide.data}
-            onClick={(event) => openGuide(event.currentTarget, locale, 3)}
-          >
-            <BookOpen size={16} aria-hidden="true" />
-            {tr("See the 7 menu sections", "Voir les 7 rubriques du menu")}
-          </button>
-        )}
+        <button
+          type="button"
+          aria-expanded={showSections}
+          aria-controls="guide-navigation"
+          onClick={() => setShowSections((visible) => !visible)}
+        >
+          <BookOpen size={16} aria-hidden="true" />
+          {tr("View the 8 menu sections", "Voir les 8 rubriques du menu")}
+        </button>
         <UpdateCheck locale={locale} />
       </div>
+      <nav
+        className="guide-navigation"
+        id="guide-navigation"
+        aria-label={tr("UFALME Group sections", "Rubriques UFALME Group")}
+        hidden={!showSections}
+      >
+        {publicSections.map(({ href, icon: Icon, ...names }) => (
+          <Link href={href} key={href}><Icon size={18} aria-hidden="true" />{names[locale]}</Link>
+        ))}
+      </nav>
       <div className={styles.editions}>
         {editions.map((code) => {
           const edition = guide.data?.[code];
@@ -420,7 +427,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
       )}
       <aside className={styles.install}>
         <div>
-          <h2>{tr("Take Eden with you", "Emportez Eden avec vous")}</h2>
+          <h2>{tr("Take UFALME Group with you", "Emportez UFALME Group avec vous")}</h2>
           <p>
             {tr(
               "Install the app and keep the manual PDF on your device for offline reading.",

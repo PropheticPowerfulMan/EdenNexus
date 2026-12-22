@@ -158,7 +158,7 @@ function SearchDesk({ user, onAuth, tr, locale }: Props) {
     <section className={css.desk}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN AI · LOCAL PREVIEW", "EDEN IA · APERÇU LOCAL")}
+          {tr("UFALME AI · LOCAL PREVIEW", "UFALME IA · APERÇU LOCAL")}
         </span>
         <h1>{tr("Study with sources", "Étudier à partir des sources")}</h1>
         <p>

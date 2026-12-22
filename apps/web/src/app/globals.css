@@ -4187,3 +4187,79 @@ body {
     gap: 3px;
   }
 }
+
+/* UFALME Group */
+.sidebar .group-brand {
+  flex: none;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0 8px;
+}
+.sidebar .group-brand > span,
+.sidebar.is-open .drawer-heading .group-brand > span {
+  font: 600 26px/1 var(--serif);
+  letter-spacing: 2.3px;
+  color: #fff7dd;
+}
+.sidebar .group-brand small,
+.sidebar.is-open .group-brand small {
+  display: block;
+  text-align: center;
+  font: 500 10px/1.25 var(--sans);
+  letter-spacing: 5px;
+  color: #e5c783;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.sidebar .group-caption {
+  margin-top: 24px;
+}
+.group-support {
+  margin-bottom: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff26;
+}
+.group-support button.nav-link {
+  width: 100%;
+  text-align: left;
+}
+.sidebar nav, .sidebar-bottom {flex-shrink:0}
+.sidebar .sidebar-signature {white-space:normal;line-height:1.6;text-align:center;font-size:9px;letter-spacing:1px}
+.group-resource-links, .guide-navigation:not([hidden]) {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin: 0 0 28px;
+}
+.group-resource-links .button, .guide-navigation a {
+  min-height:44px;
+  white-space:normal;
+}
+.guide-navigation a {
+  flex:1 1 185px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:12px 14px;
+  border-radius:10px;
+}
+.guide-navigation a:hover {border-color:var(--gold);background:var(--soft)}
+@media (min-width:761px) and (max-width:1250px){
+  .sidebar .group-brand > span {font-size:23px}
+  .sidebar .group-brand img {width:42px}
+}
+@media (min-width:761px) {
+  html[data-sidebar="compact"] .sidebar .group-brand {margin-bottom:16px}
+  html[data-sidebar="compact"] .group-support {margin-bottom:6px}
+}
+@media (max-height:900px) {
+  .sidebar .group-caption {margin-top:10px}
+  .group-support {margin-bottom:5px;padding-top:7px}
+  .sidebar .second-caption {margin-top:10px}
+}
+@media (max-width:480px) {
+  .group-resource-links .button {width:100%}
+}

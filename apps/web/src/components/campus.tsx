@@ -113,7 +113,7 @@ export function CampusPage({
     <div className={styles.space}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN CONNECT · INSTITUTIONS", "EDEN CONNECT · INSTITUTIONS")}
+          {tr("UFALME Group · INSTITUTIONS", "UFALME Group · INSTITUTIONS")}
         </span>
         <h1>{tr("Your campus", "Votre établissement")}</h1>
         <p>

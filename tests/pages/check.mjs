@@ -6,7 +6,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
-import { verifyPublicNavigation } from "./navigation.mjs";
+import { verifyPublicLinks, verifyPublicNavigation } from "./navigation.mjs";
 import { verifyMobileBar } from "./mobile.mjs";
 
 const root = resolve("apps/web/out");
@@ -123,22 +123,16 @@ const expectedGuide = JSON.parse(
   await readFile(guideRoot + "index.json", "utf8"),
 );
 
-async function verifyMenu(lang, guideQuery) {
-  const menu = page.locator("#eden-sidebar nav a");
+async function verifyArchivedGuide(lang, guideQuery) {
   await wait(page.locator("html")).toHaveAttribute("lang", lang);
-  await wait(menu).toHaveCount(7);
-  const actual = await menu.evaluateAll((links) =>
-    links.map((link) => ({
-      label: link.getAttribute("aria-label"),
-      path: new URL(link.href).pathname,
-    })),
-  );
+  // Preserve evidence for the original edition. Its seven-item chapter is
+  // historical and must not dictate the current eight-item application menu.
   const guide = expectedGuide[lang];
   assert.equal(guide.edition, "public");
   assert.equal(guide.pages.length, 12);
-  assert.deepEqual(actual, guide.navigation);
+  assert.equal(guide.navigation.length, 7);
   let previous = -1;
-  for (const { label } of actual) {
+  for (const { label } of guide.navigation) {
     const position = guide.pages[2].text.indexOf(label);
     assert.ok(position > previous, "Check the public menu on page 3: " + label);
     previous = position;
@@ -146,7 +140,7 @@ async function verifyMenu(lang, guideQuery) {
   const { log } = JSON.parse(await readFile(captures + lang + ".json", "utf8"));
   assert.equal(log.length, guide.pages.length - 2);
   for (const shot of log) {
-    assert.deepEqual(shot.nav, actual, shot.file);
+    assert.deepEqual(shot.nav, guide.navigation, shot.file);
     assert.equal(hash(await readFile(captures + shot.file)), shot.sha256);
   }
   for (const number of [3, 5, 11]) {
@@ -159,11 +153,19 @@ async function verifyMenu(lang, guideQuery) {
       hash(await readFile(guideRoot + file)),
     );
   }
-  console.log(
-    "Sidebar, public guide and screenshots agree",
-    lang,
-    actual.map((link) => link.label),
-  );
+  console.log("Archived guide and original screenshots agree", lang);
+}
+async function verifyGuideNavigation(lang) {
+  const original = page.url();
+  const toggle = page.getByRole("button", {
+    name: lang === "fr" ? "Voir les 8 rubriques du menu" : "View the 8 menu sections",
+    exact: true,
+  });
+  await toggle.click();
+  const links = page.locator(".guide-navigation a");
+  await verifyPublicLinks(links, lang, wait);
+  for (const link of await links.all()) await wait(link).toBeVisible();
+  await wait(page).toHaveURL(original);
 }
 await mkdir("tmp/pages", { recursive: true });
 const capture = (name) =>
@@ -197,6 +199,7 @@ try {
     .evaluate((el) => el.href);
   assert.equal(manifest, base + "manifest.webmanifest");
   const data = await (await context.request.get(manifest)).json();
+  assert.equal(data.name, "UFALME Group");
   for (const key of ["scope", "start_url"])
     assert.equal(new URL(data[key], manifest).href, base);
   const scope = await page.evaluate(async () =>
@@ -282,21 +285,21 @@ try {
     base + "manual/index.json" + guideQuery,
   );
   assert.deepEqual(await publishedIndex.json(), expectedGuide);
-  await verifyMenu("en", guideQuery);
+  await verifyArchivedGuide("en", guideQuery);
   await verifyPublicNavigation(page, expectedGuide, wait);
   await verifyMobileBar(page, wait, capture);
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
-  await wait(nav.locator("a.brand")).toHaveAccessibleName(/EDEN NEXUS.*LEARN/i);
+  await wait(nav.locator("a.brand")).toHaveAccessibleName("UFALME Group");
   await page.reload({ waitUntil: "domcontentloaded" });
   await wait(
     page.getByRole("button", { name: "Expand navigation" }),
   ).toBeVisible();
   await wait(nav).toBeVisible();
   await wait(nav).toHaveCSS("width", "76px");
-  const compactLink = nav.getByRole("link", { name: "Digital library" });
+  const compactLink = nav.getByRole("link", { name: "Publishing", exact: true });
   await compactLink.hover();
-  await wait(compactLink).toHaveAttribute("title", "Digital library");
+  await wait(compactLink).toHaveAttribute("title", "Publishing");
   await capture("menu-compact");
   await page.getByRole("button", { name: "Expand navigation" }).click();
   await wait(nav).toBeVisible();
@@ -335,7 +338,7 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await wait(dialog.locator("input")).toHaveCount(0);
-  const install = dialog.getByRole("button", { name: "Install EDEN NEXUS" });
+  const install = dialog.getByRole("button", { name: "Install UFALME Group" });
   await wait(install).toBeVisible();
   await checkThumb(".dialog-content", "rgb(57, 112, 91)");
   await capture("access");
@@ -347,6 +350,7 @@ try {
     page.getByRole("button", { name: /Read online/ }).first(),
   ).toBeEnabled();
   await capture("manual");
+  await verifyGuideNavigation("en");
   for (const lang of ["en", "fr"]) {
     const file = "eden-nexus-" + lang + ".pdf";
     const link = page
@@ -454,7 +458,7 @@ try {
   await reader.getByRole("button", { name: "Text", exact: true }).click();
   await wait(reader.getByRole("heading")).toContainText("Installer");
   await page.getByRole("button", { name: "Switch to French" }).click();
-  await verifyMenu("fr", guideQuery);
+  await verifyArchivedGuide("fr", guideQuery);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "manual/");
   await wait(
@@ -471,14 +475,14 @@ try {
   await wait(
     page.getByText("Application à jour", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Voir les 7 rubriques du menu" })
-    .click();
+  await verifyGuideNavigation("fr");
+  await capture("menu-fr-mobile");
+  await page.goto(base + "manual/#guide=fr-3");
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
     "src",
     prefix + "manual/fr/3.webp" + guideQuery,
   );
-  await capture("menu-fr-mobile");
+  await capture("archived-guide-fr-mobile");
   await wait(page).toHaveURL(base + "manual/#guide=fr-3");
   await page.reload();
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(
@@ -520,6 +524,7 @@ try {
   ]);
   assert.match(citation.suggestedFilename(), /-fr\.ris$/);
   const record = await readFile(await citation.path(), "utf8");
+  assert.ok(record.includes("DB  - UFALME Group\r\n"));
   assert.ok(record.includes("TI  - " + title + "\r\n"));
   assert.ok(record.includes("LA  - fr\r\n"));
   await page.keyboard.press("Escape");

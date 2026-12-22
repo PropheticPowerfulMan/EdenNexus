@@ -38,7 +38,7 @@ def read_page(route: str) -> Result:
             elif len(body) > BODY_LIMIT:
                 outcome = "body_limit"
             elif (response.headers.get_content_type() != "text/html"
-                  or b"EDEN NEXUS" not in body or b"</html>" not in body):
+                  or b"UFALME Group" not in body or b"</html>" not in body):
                 outcome = "invalid_document"
             else:
                 outcome = "ok"

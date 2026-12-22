@@ -129,7 +129,7 @@ export function PrivateLibrary({
     <>
       <header className="page-title">
         <span className="eyebrow">
-          {tr("EDEN LIBRARY", "BIBLIOTHÈQUE EDEN")}
+          {tr("UFALME LIBRARY", "BIBLIOTHÈQUE UFALME")}
         </span>
         <h1>{tr("Your reading room", "Votre espace de lecture")}</h1>
         <p>
@@ -215,7 +215,7 @@ export function PrivateLibrary({
                 >
                   <FileText size={42} strokeWidth={1} />
                   <span>
-                    EDEN
+                    UFALME
                     <br />
                     COLLECTION
                   </span>

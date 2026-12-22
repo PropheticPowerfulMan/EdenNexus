@@ -11,7 +11,7 @@ def password_change_in_app(request):
     if request.method in ("GET", "HEAD"):
         return HttpResponseRedirect(settings.EDEN_WEB_ORIGIN.rstrip("/") + "/sessions")
     return HttpResponseForbidden(
-        "Use Signed-in devices in EDEN NEXUS. Utilisez Appareils connectés dans EDEN NEXUS.",
+        "Use Signed-in devices in UFALME Group. Utilisez Appareils connectés dans UFALME Group.",
         content_type="text/plain; charset=utf-8",
     )
 

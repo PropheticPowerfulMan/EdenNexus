@@ -13,8 +13,8 @@ class EdenAdminAuthenticationForm(AdminAuthenticationForm):
 
         if not settings.DEVELOPMENT:
             raise ValidationError(
-                "Sign in with two-step verification through EDEN NEXUS before returning to administration. "
-                "Connectez-vous avec la double authentification d’EDEN NEXUS avant de revenir ici."
+                "Sign in with two-step verification through UFALME Group before returning to administration. "
+                "Connectez-vous avec la double authentification d’UFALME Group avant de revenir ici."
             )
         return super().clean()
 
@@ -22,8 +22,8 @@ class EdenAdminAuthenticationForm(AdminAuthenticationForm):
         super().confirm_login_allowed(user)
         if user.mfa_enabled or user.mfa_enrollment_required:
             raise ValidationError(
-                "Sign in through EDEN NEXUS and set up two-step verification before returning to administration. "
-                "Connectez-vous à EDEN NEXUS et activez la double authentification avant de revenir ici."
+                "Sign in through UFALME Group and set up two-step verification before returning to administration. "
+                "Connectez-vous à UFALME Group et activez la double authentification avant de revenir ici."
             )
 
 
@@ -64,10 +64,10 @@ class EdenUserAdmin(IdentityAdminPolicy, UserAdmin):
         return super().user_change_password(request, id, form_url)
 
     fieldsets = UserAdmin.fieldsets + (
-        ("EDEN NEXUS", {"fields": ("display_name", "locale", "private_profile")}),
+        ("UFALME Group", {"fields": ("display_name", "locale", "private_profile")}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ("EDEN NEXUS", {"fields": ("display_name", "email", "locale", "private_profile")}),
+        ("UFALME Group", {"fields": ("display_name", "email", "locale", "private_profile")}),
     )
     list_display = ("email", "display_name", "locale", "is_staff", "is_active")
     search_fields = ("username", "email", "display_name")

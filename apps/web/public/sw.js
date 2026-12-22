@@ -4,12 +4,13 @@ const scope = new URL(self.registration.scope);
 // application never rewrites a navigation or its query string.
 const pagesRelease = "__EDEN_PAGES_RELEASE__";
 const cachePrefix = "eden-public:" + scope.pathname + ":";
-const cacheName = cachePrefix + "v6";
+const cacheName = cachePrefix + "v7";
 const offline = new URL("offline.html", scope).href;
 const shell = [
   "offline.html",
   "offline.js",
   "scrollbars.css?v=6",
+  "logo.svg",
   "icon.svg",
   "icon-192.png",
   "icon-512.png",

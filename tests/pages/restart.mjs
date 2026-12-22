@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
+import { verifyPublicLinks } from "./navigation.mjs";
 
 const phase = process.argv[2];
 assert.ok(["before", "after", "reopen"].includes(phase));
@@ -91,13 +92,26 @@ async function run(step) {
     }
     await wait(read).toBeEnabled();
     await wait(page.getByText(/12 pages/)).toHaveCount(2);
-    await wait(page.locator("#eden-sidebar nav a")).toHaveCount(7);
+    const brand = page.locator("#eden-sidebar a.brand");
+    const links = page.locator("#eden-sidebar nav a");
+    // Only the pre-deployment profile can be on the previous brand.
+    const previousBrand =
+      step === "before" && (await brand.innerText()).includes("EDEN NEXUS");
+    if (previousBrand) {
+      await wait(links).toHaveCount(7);
+    } else {
+      await wait(brand).toHaveAccessibleName("UFALME Group");
+      await verifyPublicLinks(links, "fr", wait);
+    }
     await wait(dialog).toBeHidden();
     await page.screenshot({
       path: root + "/" + step + "-fr.png",
       animations: "disabled",
     });
-    console.log("Public manual, 12 pages in both languages, seven links");
+    console.log(
+      "Public manual, 12 pages in both languages, links:",
+      await links.count(),
+    );
   } finally {
     await context.close();
   }

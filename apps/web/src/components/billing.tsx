@@ -101,7 +101,7 @@ function Sandbox({ locale, tr, user, onAuth }: Props) {
       const body = {
         plan,
         payment_method: method,
-        coupon: discount && !option?.one_time ? "EDEN-DEMO" : "",
+        coupon: discount && !option?.one_time ? "UFALME-DEMO" : "",
       };
       const payload = JSON.stringify(body);
       if (retryKey.current?.payload !== payload)
@@ -124,7 +124,7 @@ function Sandbox({ locale, tr, user, onAuth }: Props) {
     <section className={css.billing}>
       <div className="page-title">
         <span className="eyebrow">
-          {tr("EDEN · MEMBERSHIP", "EDEN · ADHÉSION")}
+          {tr("UFALME Group · MEMBERSHIP", "UFALME Group · ADHÉSION")}
         </span>
         <h1>{tr("Membership and support", "Adhésion et soutien")}</h1>
         <p>
@@ -314,8 +314,8 @@ function Sandbox({ locale, tr, user, onAuth }: Props) {
                       onChange={(event) => setDiscount(event.target.checked)}
                     />
                     {tr(
-                      "Apply test coupon EDEN-DEMO (20% off)",
-                      "Appliquer le code EDEN-DEMO (−20 %)",
+                      "Apply test coupon UFALME-DEMO (20% off)",
+                      "Appliquer le code UFALME-DEMO (−20 %)",
                     )}
                   </label>
                 )}

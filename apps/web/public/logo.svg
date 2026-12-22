@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 70"><g fill="none" stroke="#e7c477" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 15v45M25 23h14M32 47Q19 37 5 42v15q14-4 27 6 13-10 27-6V42q-14-5-27 5ZM11 36q11-1 21 8 10-9 21-8"/><path d="M24 34Q8 33 10 18q14 0 14 16Zm16 0q16-1 14-16-14 0-14 16ZM7 32 3 19 14 9l11 2m14 0 11-2 11 10-4 13" stroke-width="1.5"/><g fill="#e7c477" stroke="none"><circle cx="32" cy="7" r="3.3"/><circle cx="5" cy="32" r="2.5"/><circle cx="59" cy="32" r="2.5"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 100" role="img" aria-label="UFALME Group">
+  <path fill="#E7C477" d="M45 4h6v9h9v6h-9v4c0 9 6 14 14 12 7-2 14-7 21-14l-8 26c-11 1-22 5-30 11-8-6-19-10-30-11l-8-26c7 7 14 12 21 14 8 2 14-3 14-12v-4h-9v-6h9Z"/>
+  <path fill="#E7C477" d="m24 16 5 6-5 6-5-6Zm48 0 5 6-5 6-5-6Z"/>
+  <path fill="#F5F1E8" d="M45 63C36 56 24 52 11 52v23c13 0 24 3 34 11Zm6 0c9-7 21-11 34-11v23c-13 0-24 3-34 11Z"/>
+  <path fill="#E7C477" d="M2 60h5v20c17-1 31 4 41 11 10-7 24-12 41-11V60h5v25C76 83 61 88 48 97 35 88 20 83 2 85Z"/>
+</svg>

@@ -10,11 +10,11 @@
   },
   {
     "file": "output/pdf/eden-nexus-illustrated-user-manual.pdf",
-    "pages": 16,
-    "bytes": 2951882,
-    "rendered_pages": 16,
-    "bookmarks": 16,
-    "screenshot_count": 15,
-    "sha256": "af5ea875b9a1436d6935c192dd07d41d4a71fa63bb7e0c78d761cb42028622ec"
+    "pages": 36,
+    "bytes": 24466730,
+    "rendered_pages": 36,
+    "bookmarks": 36,
+    "screenshot_count": 32,
+    "sha256": "3d1a7788f5400b9bc72e159d72cf59e854a1d1ebee282e683b69c160df4180dc"
   }
 ]

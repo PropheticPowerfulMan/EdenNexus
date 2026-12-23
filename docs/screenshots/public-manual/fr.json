@@ -2,7 +2,7 @@
   "release": {
     "app": "eden-nexus",
     "scope": "/EdenNexus/",
-    "version": "8467230e84703af8d7c0ac72fa051abadb9b76fd5ed35764747ee9d14f5e6d77"
+    "version": "e9c449d5ba28f08e81339b7e45d13039ab146f4cf2168d8c86ead830086bf41d"
   },
   "lang": "fr",
   "log": [
@@ -10,351 +10,657 @@
       "file": "fr-home.jpg",
       "nav": [
         {
-          "label": "Découvrir",
+          "label": "Accueil",
           "path": "/EdenNexus/"
         },
         {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
+          "label": "À propos",
           "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
         }
       ],
+      "width": 3840,
+      "height": 2160,
       "url": "https://propheticpowerfulman.github.io/EdenNexus/",
-      "sha256": "d4c11afb70069eab609bb7cf39152d98340a38cccd3dcb66fa17ac3e8e3bcb6d"
+      "sha256": "f59e23893d2ab35af568dabcb75de8b9746c4dab18fbd1f2e889f2b45d6c9179"
     },
     {
       "file": "fr-install.jpg",
       "nav": [
         {
-          "label": "Découvrir",
+          "label": "Accueil",
           "path": "/EdenNexus/"
         },
         {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
+          "label": "À propos",
           "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
         }
       ],
+      "width": 3840,
+      "height": 2160,
       "url": "https://propheticpowerfulman.github.io/EdenNexus/",
-      "sha256": "4433fd0494fb988118f92f66210e2d75dae28fac929b70cbc2f1b7e122b45d91"
+      "sha256": "cd99c952e14243b4e661705ff11276c40211663dd96e31d2bf396e68d7a99467"
     },
     {
       "file": "fr-compact.jpg",
       "nav": [
         {
-          "label": "Découvrir",
+          "label": "Accueil",
           "path": "/EdenNexus/"
         },
         {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
+          "label": "À propos",
           "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
         }
       ],
+      "width": 3840,
+      "height": 2160,
       "url": "https://propheticpowerfulman.github.io/EdenNexus/",
-      "sha256": "e927a46bb90c2a34d8c00bec9e17ca1a0ac6ff05a4313a92213e6a07f27b5e30"
-    },
-    {
-      "file": "fr-course.jpg",
-      "nav": [
-        {
-          "label": "Découvrir",
-          "path": "/EdenNexus/"
-        },
-        {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
-          "path": "/EdenNexus/about"
-        }
-      ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/courses/learning-how-to-learn/",
-      "sha256": "baa78039c7644f8d910fb423763bdd2fc71b73bfcf993cffd7829ad5c31810e5"
-    },
-    {
-      "file": "fr-teachers.jpg",
-      "nav": [
-        {
-          "label": "Découvrir",
-          "path": "/EdenNexus/"
-        },
-        {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
-          "path": "/EdenNexus/about"
-        }
-      ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/teachers/",
-      "sha256": "6b7e5c8cc24fa5530c91ee693d3a3ed18c578d0a89d6328b191fb9443f7464cf"
-    },
-    {
-      "file": "fr-library.jpg",
-      "nav": [
-        {
-          "label": "Découvrir",
-          "path": "/EdenNexus/"
-        },
-        {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
-          "path": "/EdenNexus/about"
-        }
-      ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/library/",
-      "sha256": "899209e79c5632e9d07796f5f2f43b258e9c728987cbccb882a3a7e221492112"
-    },
-    {
-      "file": "fr-listen.jpg",
-      "nav": [
-        {
-          "label": "Découvrir",
-          "path": "/EdenNexus/"
-        },
-        {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
-          "path": "/EdenNexus/about"
-        }
-      ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/listen/",
-      "sha256": "e053bd97db7fba38343ea0fb0f9cec1ca4753b469707b4ce92dc40863ff10190"
-    },
-    {
-      "file": "fr-heritage.jpg",
-      "nav": [
-        {
-          "label": "Découvrir",
-          "path": "/EdenNexus/"
-        },
-        {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
-          "path": "/EdenNexus/about"
-        }
-      ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/heritage/",
-      "sha256": "8f403f2eaec5c6362b26c48cb16e1a349dc07e6322c7f26f733f60cc54486700"
+      "sha256": "4d425af32d345b999b1cac3c92dbc159a17b9f83cd005b7f05ff7b61c0fa1ec9"
     },
     {
       "file": "fr-about.jpg",
       "nav": [
         {
-          "label": "Découvrir",
+          "label": "Accueil",
           "path": "/EdenNexus/"
         },
         {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
+          "label": "À propos",
           "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
         }
       ],
+      "width": 3840,
+      "height": 2160,
       "url": "https://propheticpowerfulman.github.io/EdenNexus/about/",
-      "sha256": "488cf9079c691d6eb6a8651d8379fde888b1b2a34109f1e5d5c29698d9dc41f1"
+      "sha256": "33aa2480276daa797f015fe2c61214c85357bf317d469e8b25c64431fe3f0750"
     },
     {
-      "file": "fr-drawer.jpg",
+      "file": "fr-education.jpg",
       "nav": [
         {
-          "label": "Découvrir",
+          "label": "Accueil",
           "path": "/EdenNexus/"
         },
         {
-          "label": "Enseignants",
-          "path": "/EdenNexus/teachers"
-        },
-        {
-          "label": "Bibliothèque",
-          "path": "/EdenNexus/library"
-        },
-        {
-          "label": "Eden Média",
-          "path": "/EdenNexus/listen"
-        },
-        {
-          "label": "Patrimoine africain",
-          "path": "/EdenNexus/heritage"
-        },
-        {
-          "label": "Manuel d’utilisation",
-          "path": "/EdenNexus/manual"
-        },
-        {
-          "label": "Notre vision",
+          "label": "À propos",
           "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
         }
       ],
-      "url": "https://propheticpowerfulman.github.io/EdenNexus/",
-      "sha256": "751a9b8e02bcd3f232de5a9b78ab2ff592086f3d9ee39570d08a678d5e99c5f9"
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/education/",
+      "sha256": "365ae453c0f966c2f5082bef95f754a9d1a61b2fe3966a0e1d409c1800c52a1d"
+    },
+    {
+      "file": "fr-course.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/courses/learning-how-to-learn/",
+      "sha256": "f2aff300191939100f2c6afd5dc2e573e429c035915b97e224c25ab00b753034"
+    },
+    {
+      "file": "fr-publishing.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/publishing/",
+      "sha256": "0bd37b495175693bb11f3bb9649803ed8db131ee2e0957a46a7d3cd147b4d63c"
+    },
+    {
+      "file": "fr-library.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/library/",
+      "sha256": "3e17866a792ed3f3eb0f46b4e0fc80c9351b5be980060557d319bc5c583916e1"
+    },
+    {
+      "file": "fr-listen.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/media/",
+      "sha256": "f575dec0a9958c7a23cceb26563a41634515bf80acd4fea2bc0c6f520787ebbc"
+    },
+    {
+      "file": "fr-projects.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/projects/",
+      "sha256": "a3b927ffb0c41d02bc034bfd9a7a420e213ced24e0e39699313c278c1cb0e2f5"
+    },
+    {
+      "file": "fr-contact.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/contact/",
+      "sha256": "8cbbe2c08659dcaf071de0a31a49dbe0a10c7e6291ce9488e54978deb996e7aa"
+    },
+    {
+      "file": "fr-calendar.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/calendar/?country=CD",
+      "sha256": "af7f3a4da07a6bcc5b2e96b721e284c7ce14fd7dac5c5115968bfda2724075b1"
+    },
+    {
+      "file": "fr-countries.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/calendar/?country=CD",
+      "sha256": "17a93198d63268995168aab4a8ade920b716daa15ca7495f8e49f38035e4c1e0"
+    },
+    {
+      "file": "fr-forum.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/forum/?country=CD",
+      "sha256": "d1e79968b76760280fb19fe066150a98edbc635b1e7e6329c284a10a7fcb74bd"
+    },
+    {
+      "file": "fr-activities.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/forum/?country=CD&year=2027&category=activities",
+      "sha256": "50c44d5ba183e77c5a4f46af4ea2649d5d2895028c33e04301efa665f7f50d81"
+    },
+    {
+      "file": "fr-newsletter.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/EdenNexus/"
+        },
+        {
+          "label": "À propos",
+          "path": "/EdenNexus/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/EdenNexus/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/EdenNexus/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/EdenNexus/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/EdenNexus/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/EdenNexus/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/EdenNexus/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://propheticpowerfulman.github.io/EdenNexus/forum/?country=CD&year=2027&category=activities",
+      "sha256": "2ca4c875add1e26c604e78f8570aae60f27e2961062a9b58df5f8f98736a9755"
     }
   ]
 }

@@ -1,169 +1,225 @@
 {
   "fr": {
-    "edition": "public",
-    "navigation": [
-      {
-        "label": "Découvrir",
-        "path": "/EdenNexus/"
-      },
-      {
-        "label": "Enseignants",
-        "path": "/EdenNexus/teachers"
-      },
-      {
-        "label": "Bibliothèque",
-        "path": "/EdenNexus/library"
-      },
-      {
-        "label": "Eden Média",
-        "path": "/EdenNexus/listen"
-      },
-      {
-        "label": "Patrimoine africain",
-        "path": "/EdenNexus/heritage"
-      },
-      {
-        "label": "Manuel d’utilisation",
-        "path": "/EdenNexus/manual"
-      },
-      {
-        "label": "Notre vision",
-        "path": "/EdenNexus/about"
-      }
-    ],
-    "bytes": 1407369,
+    "bytes": 14332205,
     "pages": [
       {
         "title": "Manuel d’utilisation",
-        "text": "EDEN NEXUS · Édition publique · GitHub Pages\n\nCe guide présente les sept rubriques de l’édition publique. Les dix chapitres expliquent aussi comment installer l’application, réduire le menu et utiliser le lecteur.\n\nLOKALA LOMBOTO Jonathan"
+        "text": "UFALME Group\n\nGuide du site public\n\nApprendre, explorer les indépendances africaines et participer à la vie du forum.\n\nLe royaume des cieux · Matthieu 13, 31-32"
       },
       {
         "title": "Sommaire",
-        "text": "Dans le PDF, chaque titre ouvre un chapitre. Dans le lecteur en ligne, utilisez « Choisir une page ».\n\n03   Les sept rubriques du menu\n04   Installer EDEN NEXUS\n05   Réduire et rouvrir le menu\n06   Ouvrir un cours\n07   Consulter une fiche pédagogique\n08   Retrouver et citer un document\n09   Écouter une leçon hors ligne\n10   Explorer le patrimoine africain\n11   Lire le manuel sur téléphone\n12   Découvrir la mission du projet\n\nCe guide présente les sept rubriques de l’édition publique. Les dix chapitres expliquent aussi comment installer l’application, réduire le menu et utiliser le lecteur."
+        "text": "Choisissez un chapitre dans le PDF. En ligne, ouvrez Choisir une page ou passez à la vue Texte. Les captures montrent le site public. Les fonctions connectées sont indiquées dans les étapes.\n\n03   Les huit rubriques du menu\n04   Installer l’application\n05   Réduire le menu\n06   Découvrir UFALME Group\n07   Choisir une formation\n08   Parcourir un cours\n09   Accéder aux livres\n10   Lire et citer une ressource\n11   Écouter hors connexion\n12   Préparer un projet\n13   Préparer un message\n14   Lire une fiche pays\n15   Ajouter un rappel annuel\n16   Participer au forum\n17   Présenter une activité\n18   Choisir ses courriels"
       },
       {
-        "title": "Les sept rubriques du menu",
-        "text": "Sur ordinateur, la rubrique active est mise en évidence.\n\n1. Ouvrez Découvrir pour les cours, Enseignants pour les fiches de cours et Bibliothèque pour les documents.\n\n2. Choisissez Eden Média pour écouter une leçon ou Patrimoine africain pour explorer la chronologie.\n\n3. Retrouvez ce guide dans Manuel d’utilisation. Ouvrez Notre vision pour lire la présentation du projet.\n\nCette édition publique contient sept liens de navigation. Les espaces personnels nécessitent une installation connectée à un serveur."
+        "title": "Les huit rubriques du menu",
+        "text": "Sur la page d’accueil, repérez le compteur et le lien vers le forum.\n\n1. Ouvrez le menu. Ses huit rubriques sont Accueil, À propos, Éducation, Éditions, Médias, Projets, Contact et Forum.\n\n2. Choisissez FR ou EN dans la barre du haut. La langue du manuel se choisit aussi dans le lecteur, indépendamment de celle du site.\n\n3. Sous l’arbre, repérez la prochaine commémoration. Sélectionnez Lire la suite pour ouvrir la fiche du pays, ou Voir le forum pour passer aux échanges.\n\nPour retrouver ce guide, ouvrez Manuel d’utilisation en bas du menu. Vous pouvez garder une copie du PDF sur votre appareil."
       },
       {
-        "title": "Installer EDEN NEXUS",
-        "text": "La fenêtre d’installation indique que vous êtes dans l’édition publique.\n\n1. Dans Découvrir, sélectionnez Installer l’application.\n\n2. Si votre navigateur propose l’installation, confirmez la demande. Sinon, suivez les indications affichées pour votre appareil.\n\n3. Ouvrez EDEN NEXUS depuis la liste des applications ou l’écran d’accueil.\n\nL’installation conserve le même menu public. Pour lire le manuel sans réseau, téléchargez également le PDF."
+        "title": "Installer l’application",
+        "text": "La fenêtre de connexion donne accès à l’installation et au manuel.\n\n1. Ouvrez le site dans votre navigateur habituel et choisissez Se connecter. Sur le prototype, vous pouvez aussi utiliser Installer l’application en bas du menu.\n\n2. Sélectionnez Installer UFALME Group. Si votre navigateur ne propose pas cette option, suivez les indications affichées. Sur iPhone ou iPad, utilisez le menu de partage pour ajouter le site à l’écran d’accueil.\n\n3. Lancez l’application depuis sa nouvelle icône. Si une mise à jour est demandée, terminez votre saisie et sélectionnez Mettre à jour avant de reprendre.\n\nAvant de partir sans réseau, téléchargez les documents utiles. L’installation seule ne rend pas tout le catalogue disponible hors connexion."
       },
       {
-        "title": "Réduire et rouvrir le menu",
-        "text": "Le menu réduit conserve une icône par rubrique.\n\n1. Utilisez Réduire la navigation pour donner plus de place au contenu.\n\n2. Placez le pointeur sur une icône ou utilisez la touche Tab pour retrouver son intitulé. Sélectionnez-la pour ouvrir la rubrique.\n\n3. Utilisez Développer la navigation pour réafficher les noms.\n\nLes commandes de thème et d’économie de données sont des réglages. Elles ne changent pas la liste des rubriques."
+        "title": "Réduire le menu",
+        "text": "Sur ordinateur, les icônes restent accessibles dans la barre réduite.\n\n1. Utilisez le bouton de volet à gauche du titre de la page. Survolez une icône ou placez le focus dessus au clavier pour retrouver son intitulé.\n\n2. Appuyez à nouveau sur le bouton pour rétablir les libellés. Sur téléphone, ouvrez le volet avec les trois lignes de la barre fixe et choisissez une rubrique.\n\n3. Au bas du menu, activez le mode sombre ou l’économie de données selon vos besoins. Appuyez sur Échap pour refermer le volet mobile.\n\nPour agrandir une page du manuel sans perdre son emplacement, ouvrez le lecteur en ligne et utilisez le zoom ou la vue Texte."
       },
       {
-        "title": "Ouvrir un cours",
-        "text": "Le cours « Apprendre à apprendre » est accessible depuis l’accueil.\n\n1. Dans Découvrir, repérez les cours proposés et choisissez Apprendre à apprendre.\n\n2. Consultez la présentation, puis ouvrez un chapitre dans la liste du cours.\n\n3. Revenez à Découvrir pour explorer un autre parcours, y compris les enseignements chrétiens.\n\nLa consultation est libre. Cette édition ne crée pas de dossier étudiant et ne synchronise aucune progression avec un compte."
+        "title": "Découvrir UFALME Group",
+        "text": "À propos présente les engagements éducatifs et chrétiens du site.\n\n1. Ouvrez À propos pour découvrir les objectifs du projet, sa vision biblique et la place donnée à la connaissance des cultures.\n\n2. Suivez le lien vers les projets pour choisir une initiative. Pour poser une question à l’équipe, passez par Contact.\n\n3. Sur l’accueil, l’arbre qui abrite les oiseaux évoque la parabole du grain de moutarde. Retrouvez le récit dans Matthieu 13, versets 31 et 32.\n\nLe prototype donne accès à des exemples de contenus. Les comptes, les échanges modérés et le suivi individuel nécessitent la version connectée."
       },
       {
-        "title": "Consulter une fiche pédagogique",
-        "text": "Extrait de la ressource ouverte dans la rubrique Enseignants.\n\n1. Ouvrez Enseignants et choisissez une fiche adaptée à votre séance.\n\n2. Sélectionnez Lire la ressource et repérez les activités proposées.\n\n3. Dépliez la traduction si elle est proposée. Refermez la fiche pour reprendre la consultation de la liste.\n\nAvant de réutiliser une ressource, vérifiez la licence indiquée et conservez les mentions de son auteur."
+        "title": "Choisir une formation",
+        "text": "La rubrique Éducation regroupe les cours et les liens vers les ressources.\n\n1. Sélectionnez Éducation, puis saisissez un mot du titre dans la recherche. Effacez le texte pour retrouver tous les résultats.\n\n2. Choisissez un cours. Pour essayer la lecture, ouvrez Apprendre à apprendre et consultez le premier chapitre.\n\n3. Pour préparer une séance en classe, explorez les ressources pédagogiques. Pour vérifier une source, ouvrez Histoire et patrimoine.\n\nUn contenu introuvable peut être masqué par votre recherche. Effacez le filtre avant de changer de langue ou de quitter la page."
       },
       {
-        "title": "Retrouver et citer un document",
-        "text": "Les filtres de la Bibliothèque permettent de cibler un type de document.\n\n1. Dans Bibliothèque, saisissez un mot du titre ou choisissez un type de ressource.\n\n2. Ouvrez un résultat pour lire son contenu et vérifier sa référence.\n\n3. Sélectionnez Exporter la référence (.ris) pour l’importer dans votre logiciel de bibliographie.\n\nLe fichier RIS contient les informations bibliographiques. Pour lire le document, ouvrez sa fiche dans la bibliothèque."
+        "title": "Parcourir un cours",
+        "text": "La liste des chapitres permet de revenir au passage qui vous intéresse.\n\n1. Choisissez une leçon accessible. Lisez le texte et réalisez l’exercice proposé avant de passer au chapitre suivant.\n\n2. Sur la version connectée, ouvrez une session puis sélectionnez S’inscrire gratuitement si le cours le permet. Choisissez Terminer la leçon pour enregistrer votre progression.\n\n3. Retrouvez le cours dans Mes formations. Si un certificat est disponible, ouvrez-le et utilisez son lien de vérification pour contrôler sa validité.\n\nSur le prototype, les leçons ouvertes se lisent librement. Cette lecture ne crée aucun relevé de notes ni certificat."
       },
       {
-        "title": "Écouter une leçon hors ligne",
-        "text": "Eden Média propose un lecteur et des commandes de sauvegarde.\n\n1. Dans Eden Média, lancez l’enregistrement de votre choix.\n\n2. Avec une connexion active, sélectionnez Enregistrer hors ligne et attendez la confirmation.\n\n3. Ouvrez les enregistrements sauvegardés pour écouter la leçon sans réseau. Utilisez Supprimer la copie pour libérer de la place.\n\nLa copie reste dans ce navigateur. D’autres personnes utilisant le même profil peuvent aussi y accéder."
+        "title": "Accéder aux livres",
+        "text": "Éditions distingue le livre du projet des ressources en libre accès.\n\n1. Consultez la disponibilité du livre d’UFALME. Si aucune édition n’est en vente, vous pouvez déjà parcourir les autres publications.\n\n2. Lorsque la vente est ouverte sur le site connecté, identifiez-vous. Vérifiez le titre, la langue, le prix et la devise, puis réglez sur la page du prestataire.\n\n3. Après confirmation, choisissez Télécharger le PDF. Enregistrez votre copie sur un appareil personnel et essayez de l’ouvrir en mode avion.\n\nVotre exemplaire porte une référence de licence. Ne le partagez pas. En cas de paiement en attente, vérifiez son état avant de recommencer."
       },
       {
-        "title": "Explorer le patrimoine africain",
-        "text": "La sélection de l’année 1400 affiche deux entrées de la chronologie.\n\n1. Ouvrez Patrimoine africain et sélectionnez 1400.\n\n2. Repérez Mbanza Kongo et lisez le contexte présenté pour cette période.\n\n3. Consultez les sources indiquées, puis choisissez une autre date pour comparer les entrées.\n\nUne date sur la frise sert de repère. Consultez la notice et ses sources pour connaître la période et les incertitudes historiques."
+        "title": "Lire et citer une ressource",
+        "text": "La bibliothèque numérique propose des documents et des outils de citation.\n\n1. Dans Éditions, ouvrez Bibliothèque. Choisissez un type de ressource ou recherchez un sujet. Réinitialisez le filtre avec Tout afficher.\n\n2. Sélectionnez Lire la ressource. Vérifiez le titre, l’auteur et la licence avant d’utiliser le texte dans un cours ou une publication.\n\n3. Utilisez l’outil de citation disponible sur la fiche. Sur le site connecté, ouvrez votre bibliothèque personnelle pour retrouver vos documents enregistrés.\n\nUne citation mentionne la source. Le droit de reproduire ou de redistribuer un document dépend de sa licence."
       },
       {
-        "title": "Lire le manuel sur téléphone",
-        "text": "Le volet de navigation donne accès aux mêmes sept rubriques.\n\n1. Touchez Ouvrir la navigation, puis Manuel d’utilisation.\n\n2. Choisissez Lire en ligne sous Français ou English. Utilisez Choisir une page pour aller directement à un chapitre.\n\n3. Choisissez Texte pour adapter la lecture au petit écran ou Télécharger le PDF pour garder une copie.\n\nLe réglage « Langue du manuel » permet de changer de langue sans quitter le chapitre. La langue des commandes dépend de celle de l’application."
+        "title": "Écouter hors connexion",
+        "text": "Dans Médias, chaque enregistrement possède sa propre transcription.\n\n1. Ouvrez Médias, choisissez la langue de l’enregistrement puis lancez la lecture. Suivez la transcription et adaptez la vitesse à votre rythme.\n\n2. Tant que vous êtes en ligne, sélectionnez Enregistrer hors ligne. Attendez la fin de l’enregistrement avant de couper la connexion.\n\n3. Retrouvez la piste dans les fichiers enregistrés. Testez la lecture sans réseau et retirez les copies inutiles si votre appareil manque de place.\n\nLe français et l’anglais correspondent à deux enregistrements distincts. Enregistrez les deux si vous prévoyez une séance bilingue."
       },
       {
-        "title": "Découvrir la mission du projet",
-        "text": "La page Notre vision présente EDEN NEXUS.\n\n1. Sélectionnez Notre vision pour découvrir les objectifs éducatifs du projet.\n\n2. Utilisez le sélecteur de langue dans l’en-tête pour passer du français à l’anglais.\n\n3. Choisissez Découvrir pour revenir aux cours. Sur téléphone, ouvrez d’abord le volet de navigation.\n\nVous utilisez le prototype public sur GitHub Pages. Si votre établissement propose un espace connecté, utilisez l’adresse qu’il vous a communiquée."
+        "title": "Préparer un projet",
+        "text": "Les fiches de projet contiennent une liste d’étapes à cocher.\n\n1. Ouvrez Projets et dépliez la fiche d’une initiative. Pour une première séance, choisissez un projet de lecture en groupe.\n\n2. Lisez les étapes avec les participants. Cochez celles que vous avez déjà réalisées et attribuez les suivantes à des volontaires.\n\n3. Téléchargez la fiche. Ouvrez le fichier texte et vérifiez les marques de progression avant de l’envoyer à votre groupe.\n\nLa fiche téléchargée garde l’état des cases au moment de l’export. Téléchargez une nouvelle copie après vos modifications."
+      },
+      {
+        "title": "Préparer un message",
+        "text": "La rubrique Contact vous permet de relire votre texte avant de l’envoyer.\n\n1. Indiquez un objet précis et rédigez votre demande. Pour une question sur un livre, indiquez son titre et sa langue.\n\n2. Sélectionnez Préparer le message, puis relisez le brouillon. Choisissez Modifier le message si vous souhaitez le corriger.\n\n3. Copiez le texte ou ouvrez votre messagerie. Vérifiez le destinataire ou ajoutez une adresse officielle confirmée, puis envoyez depuis votre messagerie.\n\nLe site prépare un brouillon. Il ne l’expédie pas. Ne transmettez jamais de mot de passe, de code de vérification ou de coordonnées bancaires."
+      },
+      {
+        "title": "Lire une fiche pays",
+        "text": "La fiche de la République démocratique du Congo présente la date du 30 juin.\n\n1. Sur l’accueil, choisissez Lire la suite ou Tout le calendrier. Le compteur suit le fuseau indiqué sur chaque fiche. J - 1 signifie que la commémoration aura lieu demain.\n\n2. Lisez la note historique et ouvrez Source historique pour consulter la référence. Distinguez indépendance, proclamation, union et autres repères nationaux.\n\n3. Sélectionnez une année pour lire les contributions approuvées sur le site connecté. Le rapport les regroupe par thème. Ouvrez une discussion pour lire les réponses.\n\nJour J reste affiché pendant la journée locale. Les pays qui partagent la prochaine date apparaissent ensemble sur l’accueil."
+      },
+      {
+        "title": "Ajouter un rappel annuel",
+        "text": "La liste permet de filtrer les 55 fiches par pays et par mois.\n\n1. Dans Tous les pays, saisissez le nom ou le code du pays. Essayez CD pour la République démocratique du Congo. Ouvrez le résultat pour afficher sa fiche.\n\n2. Choisissez Ajouter un rappel annuel sur la fiche, ou Télécharger le calendrier dans la liste pour récupérer l’ensemble des dates.\n\n3. Ouvrez le fichier .ics dans votre agenda et confirmez l’import. Vérifiez la répétition annuelle, l’alerte proposée une semaine avant et les autorisations de notification.\n\nL’agenda de votre appareil gère cette alerte. Pour recevoir des invitations par courriel, réglez séparément vos préférences dans le forum."
+      },
+      {
+        "title": "Participer au forum",
+        "text": "Les échanges sont regroupés par pays, par année et par thème.\n\n1. Choisissez un pays et l’année du rapport. Passez de Bilan à Erreurs et leçons ou Perspectives pour lire les questions proposées.\n\n2. Pour participer sur le site connecté, créez d’abord un compte ou connectez-vous. Saisissez un titre et votre texte, citez vos sources et confirmez avoir au moins 18 ans.\n\n3. Soumettez le message à la modération. Après validation, le texte est public et peut figurer dans le rapport. Ouvrez les réponses pour poursuivre la discussion.\n\nDistinguez un souvenir personnel d’un fait établi. Retirez les coordonnées privées et signalez les contenus problématiques à l’équipe de modération."
+      },
+      {
+        "title": "Présenter une activité",
+        "text": "La rubrique Activités met en relation les initiatives locales et la diaspora.\n\n1. Sélectionnez Forum, un pays, puis Activités. Suivez la référence associative pour vérifier l’organisme et ses annonces publiques.\n\n2. Avec l’accord de l’association, présentez la ville, la date, l’heure locale, le public attendu, les conditions d’accès et une source officielle.\n\n3. Proposez une rencontre autour de l’indépendance ou un projet mené pendant l’année. Après l’activité, partagez un bilan utile à la prochaine équipe.\n\nLa présence d’une association dans l’annuaire n’implique aucun partenariat. Vérifiez toujours le programme avant de vous déplacer."
+      },
+      {
+        "title": "Choisir ses courriels",
+        "text": "La lettre d’information et les invitations aux débats sont indépendantes.\n\n1. Dans Forum, ouvrez Lettre d’information et rappels. Sur le site connecté, identifiez-vous avec le compte qui doit recevoir les messages.\n\n2. Cochez la lettre pour les actualités. Pour les invitations, activez les rappels et choisissez les pays concernés. Choisissez aussi la langue des courriels.\n\n3. Confirmez votre majorité si nécessaire et enregistrez vos préférences. Pour vous désabonner, décochez l’option et enregistrez à nouveau.\n\nLes invitations sont prévues 30 jours, 7 jours et 1 jour avant la date. Sur le prototype, utilisez le rappel de votre agenda en attendant les envois."
+      }
+    ],
+    "edition": "public",
+    "navigation": [
+      {
+        "label": "Accueil",
+        "path": "/EdenNexus/"
+      },
+      {
+        "label": "À propos",
+        "path": "/EdenNexus/about"
+      },
+      {
+        "label": "Éducation",
+        "path": "/EdenNexus/education"
+      },
+      {
+        "label": "Éditions",
+        "path": "/EdenNexus/publishing"
+      },
+      {
+        "label": "Médias",
+        "path": "/EdenNexus/media"
+      },
+      {
+        "label": "Projets",
+        "path": "/EdenNexus/projects"
+      },
+      {
+        "label": "Contact",
+        "path": "/EdenNexus/contact"
+      },
+      {
+        "label": "Forum",
+        "path": "/EdenNexus/forum"
       }
     ]
   },
   "en": {
-    "edition": "public",
-    "navigation": [
-      {
-        "label": "Discover",
-        "path": "/EdenNexus/"
-      },
-      {
-        "label": "Teachers Hub",
-        "path": "/EdenNexus/teachers"
-      },
-      {
-        "label": "Digital library",
-        "path": "/EdenNexus/library"
-      },
-      {
-        "label": "Eden Media",
-        "path": "/EdenNexus/listen"
-      },
-      {
-        "label": "African heritage",
-        "path": "/EdenNexus/heritage"
-      },
-      {
-        "label": "User manual",
-        "path": "/EdenNexus/manual"
-      },
-      {
-        "label": "Our vision",
-        "path": "/EdenNexus/about"
-      }
-    ],
-    "bytes": 1347636,
+    "bytes": 13836711,
     "pages": [
       {
         "title": "User manual",
-        "text": "EDEN NEXUS · Public edition · GitHub Pages\n\nThis guide covers the seven sections of the public edition. Its ten chapters also explain how to install the app, collapse the menu and use the reader.\n\nLOKALA LOMBOTO Jonathan"
+        "text": "UFALME Group\n\nPublic website guide\n\nLearn, explore African independence days and take part in the forum.\n\nThe kingdom of heaven · Matthew 13, 31-32"
       },
       {
         "title": "Contents",
-        "text": "In the PDF, select a title to open its chapter. In the online reader, use Choose a page.\n\n03   The seven menu sections\n04   Install EDEN NEXUS\n05   Collapse and reopen the menu\n06   Open a course\n07   Read a teaching resource\n08   Find and cite a document\n09   Listen to a lesson offline\n10   Explore African heritage\n11   Read the manual on a phone\n12   Explore the project mission\n\nThis guide covers the seven sections of the public edition. Its ten chapters also explain how to install the app, collapse the menu and use the reader."
+        "text": "Select a chapter in the PDF. Online, use Choose a page or switch to Text. Screenshots show the public site. The steps identify features requiring a connected account.\n\n03   The eight menu sections\n04   Install the app\n05   Collapse the menu\n06   Explore UFALME Group\n07   Choose a course\n08   Work through a course\n09   Get a digital book\n10   Read and cite a resource\n11   Listen offline\n12   Plan a group project\n13   Prepare a message\n14   Read a country record\n15   Save an annual reminder\n16   Join the forum\n17   Share an activity\n18   Choose your emails"
       },
       {
-        "title": "The seven menu sections",
-        "text": "On desktop, the sidebar highlights the current section.\n\n1. Open Discover for courses, Teachers Hub for teaching materials and Digital library for documents.\n\n2. Choose Eden Media to listen to a lesson or African heritage to explore the timeline.\n\n3. Return to this guide through User manual. Open Our vision to read about the project.\n\nThere are seven navigation links in this public edition. Personal workspaces require an installation connected to a server."
+        "title": "The eight menu sections",
+        "text": "On the home page, find the countdown and the link to the forum.\n\n1. Open the menu. The eight sections are Home, About Us, Education, Publishing, Media, Projects, Contact and Forum.\n\n2. Select EN or FR in the top bar. The manual reader also lets you choose its language independently of the site.\n\n3. Below the tree, find the next anniversary. Select Read more to open the country record, or Visit the forum to explore the discussion.\n\nTo return to this guide, choose User manual near the bottom of the menu. You can keep a PDF copy on your device."
       },
       {
-        "title": "Install EDEN NEXUS",
-        "text": "The installation window identifies the public edition.\n\n1. Open Discover and select Install app.\n\n2. Confirm the installation if your browser offers it. Otherwise, follow the instructions shown for your device.\n\n3. Launch EDEN NEXUS from your apps list or home screen.\n\nInstalling the app keeps the same public menu. Download the manual PDF separately for offline reading."
+        "title": "Install the app",
+        "text": "The sign-in window includes installation options and a link to the guide.\n\n1. Open the site in your usual browser and choose Sign in. On the public prototype you can also choose Install app near the bottom of the menu.\n\n2. Select Install UFALME Group. If your browser offers no direct installation, follow the instructions on screen. On an iPhone or iPad, open the share menu and add the site to your home screen.\n\n3. Launch the app from its new icon. If an update is required, finish any work in progress and choose Update now before continuing.\n\nDownload the documents you need before travelling. Installing the app alone does not save the entire catalogue for offline use."
       },
       {
-        "title": "Collapse and reopen the menu",
-        "text": "The compact menu keeps one icon for each section.\n\n1. Choose Collapse navigation to give the content more room.\n\n2. Hover over an icon or use the Tab key to see its label. Select it to open the section.\n\n3. Choose Expand navigation to restore all the labels.\n\nThe theme and data-saving controls adjust your preferences. They leave the list of sections unchanged."
+        "title": "Collapse the menu",
+        "text": "The compact desktop sidebar keeps the navigation icons within reach.\n\n1. Use the panel button to the left of the page title. Hover over an icon or move keyboard focus to it to identify a section.\n\n2. Press the panel button again to restore labels. On a phone, use the three lines in the fixed top bar to open the drawer and choose a destination.\n\n3. Use dark mode or low data mode at the bottom of the menu when needed. Press Escape to close the mobile drawer.\n\nIn the online reader, use zoom or Text to enlarge the content while keeping your place in the guide."
       },
       {
-        "title": "Open a course",
-        "text": "The home page includes a course called Learning how to learn.\n\n1. In Discover, browse the available courses and choose Learning how to learn.\n\n2. Read the overview and open a chapter in the course list.\n\n3. Return to Discover to explore other courses, including Christian teaching.\n\nYou can read freely. This edition does not create student records or sync progress to an account."
+        "title": "Explore UFALME Group",
+        "text": "About Us presents the educational and Christian commitments of the site.\n\n1. Open About Us to read about the project’s purpose, its biblical outlook and its commitment to understanding cultures.\n\n2. Follow the link to the projects to choose an activity. Open Contact if you would like to ask the team a question.\n\n3. The tree sheltering birds on the home page illustrates the parable of the mustard seed. Read the passage in Matthew 13, verses 31 and 32.\n\nThe prototype includes demonstration resources. Accounts, moderated exchanges and personal progress require the connected site."
       },
       {
-        "title": "Read a teaching resource",
-        "text": "A teaching resource opened in Teachers Hub.\n\n1. Open Teachers Hub and choose material for your lesson.\n\n2. Select Read material and review the suggested activities.\n\n3. Expand the translation if one is available. Close the resource to return to the list.\n\nCheck the licence before reusing a resource and keep the author attribution."
+        "title": "Choose a course",
+        "text": "Education brings courses and teaching resources together.\n\n1. Open Education and enter part of a title in the search box. Clear the search to return to all results.\n\n2. Select a course. To try reading a chapter, open Learning how to learn and start with its first lesson.\n\n3. Explore teaching resources to prepare a class. Open History and heritage to compare the evidence behind a historical claim.\n\nA search can hide a course. Clear the filter before changing the language or leaving the page."
       },
       {
-        "title": "Find and cite a document",
-        "text": "Digital library filters narrow your results by resource type.\n\n1. In Digital library, enter a word from the title or choose a resource type.\n\n2. Open a result to read its content and check the citation.\n\n3. Select Export citation (.ris) to import the record into a reference manager.\n\nThe RIS file contains bibliographic information. Open the resource in the library to read the document."
+        "title": "Work through a course",
+        "text": "The chapter list lets you return to a particular section of a course.\n\n1. Choose an available lesson. Read the material and try the activity before moving on to the next chapter.\n\n2. On the connected site, sign in and select Enroll for free where offered. Choose Mark lesson complete to record your progress.\n\n3. Return to the course in My learning. If a certificate is available, open it and use the verification link to check its validity.\n\nOpen lessons are free to read on the prototype. Reading there does not create a grade or a certificate."
       },
       {
-        "title": "Listen to a lesson offline",
-        "text": "Eden Media includes playback and offline controls.\n\n1. Open Eden Media and play a recording.\n\n2. While connected, select Save for offline listening and wait for confirmation.\n\n3. Open your saved recordings to listen without a connection. Choose Remove offline copy to free up space.\n\nThe copy stays in this browser. Other people who use the same browser profile can access it."
+        "title": "Get a digital book",
+        "text": "Publishing separates the project’s book from the open collection.\n\n1. Check the availability of the UFALME book. If it is not yet on sale, you can still browse the other publications.\n\n2. Once sales open on the connected site, sign in. Check the title, language, price and currency before paying on the provider’s checkout page.\n\n3. After confirmation, choose Download PDF. Save your copy on a personal device and try opening it in airplane mode.\n\nYour copy carries a licence reference. Keep it private. If payment is pending, check its status before starting a new order."
       },
       {
-        "title": "Explore African heritage",
-        "text": "Selecting the year 1400 displays two timeline entries.\n\n1. Open African heritage and select 1400.\n\n2. Find Mbanza Kongo and read the context for this period.\n\n3. Consult the sources, then select another date to compare the entries.\n\nA timeline date is a guide. Read the entry and its sources to understand the period and any historical uncertainty."
+        "title": "Read and cite a resource",
+        "text": "The digital library includes reading materials and citation tools.\n\n1. In Publishing, open Digital library. Filter by resource type or search for a topic. Choose All resources to clear the filter.\n\n2. Select Read resource. Check the title, author and licence before using the material in a lesson or publication.\n\n3. Use the citation tool on the record. On the connected site, open your personal library to revisit saved documents.\n\nA citation credits the source. Check the licence for permission to reproduce or distribute the document."
       },
       {
-        "title": "Read the manual on a phone",
-        "text": "The mobile navigation drawer offers the same seven sections.\n\n1. Tap Open navigation, then User manual.\n\n2. Select Read online under English or Français. Use Choose a page to jump to a chapter.\n\n3. Choose Text for easier reading on a small screen or Download PDF to keep a copy.\n\nUse Manual language to switch languages without losing your place. The controls follow the app language."
+        "title": "Listen offline",
+        "text": "Each recording in Media has its own transcript.\n\n1. Open Media, choose a recording language and start playback. Follow the transcript and set a comfortable speed.\n\n2. While online, select Save for offline listening. Wait for the download to finish before disconnecting.\n\n3. Find the recording in saved audio. Test it without a network connection and remove old copies if your device is short on space.\n\nEnglish and French have separate recordings. Save both before a bilingual session."
       },
       {
-        "title": "Explore the project mission",
-        "text": "Our vision introduces EDEN NEXUS.\n\n1. Choose Our vision to learn about the educational goals of the project.\n\n2. Use the language control in the header to switch between English and French.\n\n3. Choose Discover to return to the courses. On a phone, open the navigation drawer first.\n\nYou are using the public prototype on GitHub Pages. If your institution offers a connected workspace, use the address it provides."
+        "title": "Plan a group project",
+        "text": "A project brief includes a checklist for the group.\n\n1. Open Projects and expand an initiative. For a first session, try the reading circle.\n\n2. Review the steps together. Check the ones you have completed and ask volunteers to take responsibility for the next steps.\n\n3. Download the brief. Open the text file and review the completion marks before sharing it with your group.\n\nThe downloaded brief records your choices at the time of export. Download a fresh copy after making changes."
+      },
+      {
+        "title": "Prepare a message",
+        "text": "Contact lets you review a draft before sending it.\n\n1. Write a specific subject and a short message. For a question about a book, include its title and language.\n\n2. Select Prepare message and review the draft. Choose Edit message to make corrections.\n\n3. Copy the text or open your email app. Verify the recipient or add a confirmed official address, then send from your email app.\n\nThe site only prepares a draft. Keep passwords, verification codes and bank details out of the message."
+      },
+      {
+        "title": "Read a country record",
+        "text": "The record for the Democratic Republic of the Congo marks 30 June.\n\n1. Select Read more or Full calendar on the home page. The countdown follows the time zone on each record. D - 1 means the anniversary is tomorrow.\n\n2. Read the historical note and follow Historical source to the reference. Distinguish independence, proclamations, unions and other national milestones.\n\n3. Choose a report year to read approved contributions on the connected site. The report groups them by topic. Open a discussion to read replies.\n\nToday remains visible for the local calendar day. Countries sharing the next anniversary appear together on the home page."
+      },
+      {
+        "title": "Save an annual reminder",
+        "text": "The calendar lets you filter 55 records by country and month.\n\n1. Under All countries, enter a country name or code. Try CD for the Democratic Republic of the Congo. Select the result to open the record.\n\n2. Choose Add annual reminder on the record, or Download calendar in the list to save all dates.\n\n3. Open the .ics file in your calendar app and confirm the import. Check the annual recurrence, the suggested one-week alert and your notification permissions.\n\nYour calendar app manages the alert. To receive invitations by email, set your preferences separately in the forum."
+      },
+      {
+        "title": "Join the forum",
+        "text": "Discussions are organised by country, year and topic.\n\n1. Choose a country and report year. Switch from Progress to Lessons learned or Outlook to read different questions.\n\n2. To contribute on the connected site, first create an account or sign in. Add a title and your text, cite your sources and confirm you are at least 18.\n\n3. Submit your message for review. Once approved, your writing becomes public and may appear in the report. Open Replies to continue the discussion.\n\nDistinguish personal memories from established facts. Omit private contact details and report inappropriate content to the moderation team."
+      },
+      {
+        "title": "Share an activity",
+        "text": "Activities brings local initiatives and the diaspora into the conversation.\n\n1. Open Forum, choose a country and select Activities. Follow the association reference to check its identity and public announcements.\n\n2. With the association’s permission, describe the town, date, local time, intended audience and accessibility. Include an official source.\n\n3. Suggest an independence celebration or a year-round project. After the event, share lessons that the next organising team can use.\n\nAn association listing does not imply a partnership. Check event details before travelling."
+      },
+      {
+        "title": "Choose your emails",
+        "text": "The newsletter and invitations to discussions are separate subscriptions.\n\n1. In Forum, open Newsletter and reminders. On the connected site, sign in with the account where you want to receive the messages.\n\n2. Choose the newsletter for general news. For invitations, enable reminders and choose the countries to follow. Set your preferred email language.\n\n3. Confirm you are an adult if requested and save your preferences. To unsubscribe, clear the relevant box and save again.\n\nInvitations are scheduled 30, 7 and 1 day before each anniversary. On the prototype, you can already use the calendar reminder."
+      }
+    ],
+    "edition": "public",
+    "navigation": [
+      {
+        "label": "Home",
+        "path": "/EdenNexus/"
+      },
+      {
+        "label": "About Us",
+        "path": "/EdenNexus/about"
+      },
+      {
+        "label": "Education",
+        "path": "/EdenNexus/education"
+      },
+      {
+        "label": "Publishing",
+        "path": "/EdenNexus/publishing"
+      },
+      {
+        "label": "Media",
+        "path": "/EdenNexus/media"
+      },
+      {
+        "label": "Projects",
+        "path": "/EdenNexus/projects"
+      },
+      {
+        "label": "Contact",
+        "path": "/EdenNexus/contact"
+      },
+      {
+        "label": "Forum",
+        "path": "/EdenNexus/forum"
       }
     ]
   }

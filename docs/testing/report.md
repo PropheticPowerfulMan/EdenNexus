@@ -76,7 +76,7 @@ Playwright used one worker, headless Chrome 158, a compiled Next.js application 
 
 ## Visual documents
 
-The [presentation](../../output/pdf/eden-nexus-project-presentation.pdf) contains 12 pages. The separate [illustrated manual](../../output/pdf/eden-nexus-illustrated-user-manual.pdf) contains 16 pages. The generator verifies the source image digests against the browser capture log. All 28 pages rendered with Poppler. Visual review covered the covers, diagrams, text, captions, screenshots, watermark, page numbers and footers. See the [generated verification record](../../output/pdf/verification.json) for image and bookmark counts and document digests.
+The original [presentation](../../output/pdf/eden-nexus-project-presentation.pdf) contains 12 pages. The current [illustrated user manual](../../output/pdf/eden-nexus-illustrated-user-manual.pdf) combines French and English editions of 18 pages each. The separate 11-page management manual uses its own Django reader. Use the [generation and verification steps](../presentation/README.md) to check image hashes, dimensions, navigation, language indexes and the separation between the two audiences. See the [generated verification record](../../output/pdf/verification.json) for the presentation and combined manual.
 
 ## Local performance observations
 

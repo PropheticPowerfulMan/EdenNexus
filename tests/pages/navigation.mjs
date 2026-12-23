@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-// These are the live product requirements, independent of the earlier manuals.
+// Both the interface and the illustrated guides must match this contract.
 const destinations = [
   ["", "Home", "Accueil"],
   ["about", "About Us", "À propos"],
@@ -28,6 +28,33 @@ function menu(lang) {
 
 const normalize = (path) => path.replace(/\/$/, "");
 
+export function verifyPublicGuide(guide, lang) {
+  assert.equal(guide.edition, "public");
+  assert.ok(Number.isSafeInteger(guide.bytes) && guide.bytes > 0);
+  assert.equal(guide.pages.length, 18);
+  const titles = lang === "fr"
+    ? ["Manuel d’utilisation", "Sommaire", "Les huit rubriques du menu", "Installer l’application", "Réduire le menu"]
+    : ["User manual", "Contents", "The eight menu sections", "Install the app", "Collapse the menu"];
+  assert.deepEqual(guide.pages.slice(0, titles.length).map((page) => page.title), titles);
+  assert.match(guide.pages[0].text, /UFALME Group/i);
+  assert.equal(guide.pages.at(-1).title, lang === "fr" ? "Choisir ses courriels" : "Choose your emails");
+  for (const { title, text } of guide.pages) {
+    assert.ok(title.trim() && text.trim());
+    assert.doesNotMatch(title + "\n" + text, /EDEN NEXUS|Founder and Concept Designer|Fondateur et concepteur|superadmin|\/admin\//i);
+  }
+  const expected = menu(lang);
+  assert.equal(guide.navigation.length, expected.length);
+  let offset = 0;
+  for (const [index, { label, path }] of expected.entries()) {
+    const entry = guide.navigation[index];
+    assert.equal(entry.label, label);
+    assert.equal(normalize(entry.path), normalize(path), label);
+    const position = guide.pages[2].text.indexOf(label, offset);
+    assert.ok(position >= offset, "Check the public menu on page 3: " + label);
+    offset = position + label.length;
+  }
+}
+
 export async function verifyPublicLinks(links, lang, wait) {
   const expected = menu(lang);
   await wait(links).toHaveCount(expected.length);
@@ -42,7 +69,7 @@ export async function verifyPublicLinks(links, lang, wait) {
   }
 }
 
-export async function verifyPublicNavigation(page, archive, wait) {
+export async function verifyPublicNavigation(page, wait) {
   const viewport = page.viewportSize();
   const root = page.locator("html");
   const sidebar = page.locator("#eden-sidebar");
@@ -135,16 +162,15 @@ export async function verifyPublicNavigation(page, archive, wait) {
       }
       console.log("Eight public destinations verified", lang, mode);
     }
-    await verifyArchivedRoutes(page, archive[lang], lang, wait);
+    await verifyStandaloneRoutes(page, lang, wait);
   }
   await language.click();
   await wait(root).toHaveAttribute("lang", "en");
   await wait(active).toHaveAttribute("aria-label", "Home");
 }
 
-// The archived guides still refer to these standalone pages. Open their links
-// directly, like a reader with a bookmark, in both languages.
-async function verifyArchivedRoutes(page, guide, lang, wait) {
+// Older bookmarks and the manual remain directly addressable outside the main menu.
+async function verifyStandaloneRoutes(page, lang, wait) {
   const headings = {
     teachers: [
       "Materials for your classroom",
@@ -161,11 +187,11 @@ async function verifyArchivedRoutes(page, guide, lang, wait) {
   const current = page.url();
   for (const [slug, labels] of Object.entries(headings)) {
     const path = "/EdenNexus/" + slug;
-    assert.ok(guide.navigation.some((link) => normalize(link.path) === path));
     const response = await page.goto(new URL(path + "/", current).href, {
       waitUntil: "domcontentloaded",
     });
     assert.equal(response?.status(), 200, path);
+    assert.equal(normalize(new URL(page.url()).pathname), path);
     await wait(page.locator("html")).toHaveAttribute("lang", lang);
     await wait(page.locator("main h1")).toHaveText(
       labels[Number(lang === "fr")],

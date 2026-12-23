@@ -6,7 +6,11 @@ import { extname, join, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
-import { verifyPublicLinks, verifyPublicNavigation } from "./navigation.mjs";
+import {
+  verifyPublicGuide,
+  verifyPublicLinks,
+  verifyPublicNavigation,
+} from "./navigation.mjs";
 import { verifyMobileBar } from "./mobile.mjs";
 
 const root = resolve("apps/web/out");
@@ -123,27 +127,29 @@ const expectedGuide = JSON.parse(
   await readFile(guideRoot + "index.json", "utf8"),
 );
 
-async function verifyArchivedGuide(lang, guideQuery) {
+async function verifyIllustratedGuide(lang, guideQuery) {
   await wait(page.locator("html")).toHaveAttribute("lang", lang);
-  // Preserve evidence for the original edition. Its seven-item chapter is
-  // historical and must not dictate the current eight-item application menu.
   const guide = expectedGuide[lang];
-  assert.equal(guide.edition, "public");
-  assert.equal(guide.pages.length, 12);
-  assert.equal(guide.navigation.length, 7);
-  let previous = -1;
-  for (const { label } of guide.navigation) {
-    const position = guide.pages[2].text.indexOf(label);
-    assert.ok(position > previous, "Check the public menu on page 3: " + label);
-    previous = position;
-  }
+  verifyPublicGuide(guide, lang);
   const { log } = JSON.parse(await readFile(captures + lang + ".json", "utf8"));
   assert.equal(log.length, guide.pages.length - 2);
+  assert.equal(new Set(log.map((shot) => shot.file)).size, log.length);
   for (const shot of log) {
     assert.deepEqual(shot.nav, guide.navigation, shot.file);
-    assert.equal(hash(await readFile(captures + shot.file)), shot.sha256);
+    assert.deepEqual([shot.width, shot.height], [3840, 2160], shot.file);
+    const source = await readFile(captures + shot.file);
+    assert.equal(hash(source), shot.sha256, shot.file);
+    // Verify the decoded screenshot, not just the dimensions in the log.
+    const size = await page.evaluate(async (encoded) => {
+      const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes]));
+      const dimensions = [image.width, image.height];
+      image.close();
+      return dimensions;
+    }, source.toString("base64"));
+    assert.deepEqual(size, [3840, 2160], shot.file);
   }
-  for (const number of [3, 5, 11]) {
+  for (const number of [3, 5, 11, 18]) {
     const file = lang + "/" + number + ".webp";
     const image = await context.request.get(
       base + "manual/" + file + guideQuery,
@@ -153,7 +159,7 @@ async function verifyArchivedGuide(lang, guideQuery) {
       hash(await readFile(guideRoot + file)),
     );
   }
-  console.log("Archived guide and original screenshots agree", lang);
+  console.log("Verified 18 pages and 16 original 4K screenshots", lang);
 }
 async function verifyGuideNavigation(lang) {
   const original = page.url();
@@ -285,7 +291,7 @@ try {
     base + "manual/index.json" + guideQuery,
   );
   assert.deepEqual(await publishedIndex.json(), expectedGuide);
-  await verifyArchivedGuide("en", guideQuery);
+  await verifyIllustratedGuide("en", guideQuery);
   const hero = page.locator("main img[src$='kingdom.webp']");
   await wait(hero).toBeVisible();
   await hero.evaluate((image) => image.decode());
@@ -305,7 +311,7 @@ try {
   await page.goto(base);
   await wait(hero).toBeVisible();
   console.log("Kingdom hero, calendar, RDC record, association and public forum gate verified");
-  await verifyPublicNavigation(page, expectedGuide, wait);
+  await verifyPublicNavigation(page, wait);
   await verifyMobileBar(page, wait, capture);
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await wait(nav).toHaveCSS("width", "76px");
@@ -378,6 +384,7 @@ try {
     const pending = page.waitForEvent("download", { timeout: 60000 });
     await link.click();
     const item = await pending;
+    assert.equal(item.suggestedFilename(), "UFALME-Group-public-" + lang + ".pdf");
     const downloaded = await readFile(await item.path());
     assert.equal(downloaded.length, expectedGuide[lang].bytes);
     assert.equal(hash(downloaded), hash(await readFile(guideRoot + file)));
@@ -475,9 +482,9 @@ try {
   );
   console.log("Reader height, keyboard and scrolling on both axes OK");
   await reader.getByRole("button", { name: "Text", exact: true }).click();
-  await wait(reader.getByRole("heading")).toContainText("Installer");
+  await wait(reader.getByRole("heading")).toHaveText("Installer l’application");
   await page.getByRole("button", { name: "Switch to French" }).click();
-  await verifyArchivedGuide("fr", guideQuery);
+  await verifyIllustratedGuide("fr", guideQuery);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "manual/");
   await wait(
@@ -501,7 +508,7 @@ try {
     "src",
     prefix + "manual/fr/3.webp" + guideQuery,
   );
-  await capture("archived-guide-fr-mobile");
+  await capture("guide-fr-mobile");
   await wait(page).toHaveURL(base + "manual/#guide=fr-3");
   await page.reload();
   await wait(page.locator('section[tabindex="-1"] img')).toHaveAttribute(

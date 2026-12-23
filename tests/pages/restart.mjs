@@ -91,7 +91,8 @@ async function run(step) {
       ).toBeVisible();
     }
     await wait(read).toBeEnabled();
-    await wait(page.getByText(/12 pages/)).toHaveCount(2);
+    const pages = step === "before" ? 12 : 18;
+    await wait(page.getByText(new RegExp("\\b" + pages + " pages\\b"))).toHaveCount(2);
     const brand = page.locator("#eden-sidebar a.brand");
     const links = page.locator("#eden-sidebar nav a");
     // Only the pre-deployment profile can be on the previous brand.
@@ -109,7 +110,7 @@ async function run(step) {
       animations: "disabled",
     });
     console.log(
-      "Public manual, 12 pages in both languages, links:",
+      "Public manual, " + pages + " pages in both languages, links:",
       await links.count(),
     );
   } finally {

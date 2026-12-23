@@ -16,7 +16,7 @@ We seek to equip present and future generations with the knowledge, values, and 
 
 ## Public prototype
 
-[Open UFALME Group](https://propheticpowerfulman.github.io/EdenNexus/) · [Current menu and original manuals](https://propheticpowerfulman.github.io/EdenNexus/manual/)
+[Open UFALME Group](https://propheticpowerfulman.github.io/EdenNexus/) · [Read the illustrated manual in English or French](https://propheticpowerfulman.github.io/EdenNexus/manual/)
 
 | English | Français | Path |
 |---|---|---|
@@ -33,9 +33,11 @@ The app retains its `/EdenNexus/` scope. The [African calendar](https://propheti
 
 Consultez le [guide de mise en ligne et de configuration du domaine](docs/mise-en-ligne.md), le [calendrier](docs/anniversaries.md), le [forum et les envois](docs/participation.md), la [librairie](docs/bookshop.md) et la [gestion éditoriale](docs/editorial.md). Les comptes, les envois et les ventes nécessitent le serveur connecté. Les références aux associations ne constituent pas des partenariats.
 
-The [English PDF](docs/user-guides/public/eden-nexus-en.pdf) and [French PDF](docs/user-guides/public/eden-nexus-fr.pdf) preserve the original EDEN NEXUS edition, including its credits, screenshots and seven-section menu. The bilingual online reader offers the current eight-section menu separately. Install the app from the sign-in dialog or the manual page.
+The [English PDF](docs/user-guides/public/eden-nexus-en.pdf) and [French PDF](docs/user-guides/public/eden-nexus-fr.pdf) each have 18 pages, a linked table of contents and 16 screenshots captured at 3840 × 2160. Page 3 shows the same eight sections as the public site. Open the online reader to change language or use text mode. Download a PDF for offline access.
 
-For a deployment with Django, use the 18-page connected guide in [English](apps/web/public/manual/eden-nexus-en.pdf) or [French](apps/web/public/manual/eden-nexus-fr.pdf). Personal workspaces require the connected application. Access depends on account permissions. See [deployment and verification](docs/operations/github-pages.md).
+For a deployment with Django, use the connected user guide in [English](apps/web/public/manual/eden-nexus-en.pdf) or [French](apps/web/public/manual/eden-nexus-fr.pdf). Both user guides end with subscription preferences. The administration manual is distributed separately. See [deployment and verification](docs/operations/github-pages.md).
+
+[Manuel en français](https://propheticpowerfulman.github.io/EdenNexus/manual/#guide=fr-1) · [User manual in English](https://propheticpowerfulman.github.io/EdenNexus/manual/#guide=en-1)
 
 ## Security and learning update
 

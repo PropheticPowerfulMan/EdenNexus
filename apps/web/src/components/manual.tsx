@@ -36,7 +36,7 @@ const names = { en: "English", fr: "Français" };
 const pdf = (language: Locale) =>
   manualAsset("eden-nexus-" + language + ".pdf");
 const filename = (language: Locale) =>
-  "EDEN-NEXUS-" + (isPages ? "public-" : "") + language + ".pdf";
+  "UFALME-Group-" + (isPages ? "public-" : "") + language + ".pdf";
 
 function UpdateCheck({ locale }: { locale: Locale }) {
   const fr = locale === "fr";
@@ -210,8 +210,8 @@ export function ManualPage({ locale }: { locale: Locale }) {
         <h1>{tr("User manual", "Manuel d’utilisation")}</h1>
         <p>
           {tr(
-            "Use the menu guide below for UFALME Group. The original EDEN NEXUS manuals retain their previous names, screenshots and navigation.",
-            "Consultez ci-dessous le menu actuel d’UFALME Group. Les manuels d’origine EDEN NEXUS conservent les anciens noms, captures et menus.",
+            "Explore the eight sections of UFALME Group. Read the illustrated guide in English or French, switch to text view or download the PDF for offline use.",
+            "Découvrez les huit rubriques d’UFALME Group. Lisez le guide illustré en français ou en anglais, passez en mode texte ou téléchargez le PDF pour le consulter hors ligne.",
           )}
         </p>
       </div>

@@ -34,3 +34,16 @@ Thumbs.db
 
 /tmp/
 /output/distribution/
+
+# Private documentation is installed with the API, outside the static export.
+/apps/api/management_guides/
+/docs/screenshots/ufalme/management.json
+/docs/screenshots/ufalme/fr-*.jpg
+/docs/screenshots/ufalme/en-*.jpg
+/docs/user-guides/acces-gestion-fr.md
+/scripts/gestion-locale.cmd
+/scripts/check_handbooks.py
+/scripts/management_chapters.py
+/scripts/management_handbook.py
+/scripts/preview_management.py
+/scripts/capture_management.mjs

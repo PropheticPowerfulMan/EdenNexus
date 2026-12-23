@@ -172,7 +172,7 @@ def line(c, x1, y1, x2, y2):
     c.setFillColor(GOLD); c.circle(x2, y2, 2.3, fill=1, stroke=0)
 
 
-def cover(c, manual=False):
+def cover(c):
     c.bookmarkPage('cover')
     c.addOutlineEntry('EDEN NEXUS', 'cover')
     c.setFillColor(OBSIDIAN); c.rect(0, 0, W, H, fill=1, stroke=0)
@@ -184,8 +184,8 @@ def cover(c, manual=False):
     paragraph(c, 'EDEN<br/>NEXUS', M, H-224, size=66, font='Editorial', color=IVORY, leading=76)
     paragraph(c, 'Educate the Mind.<br/>Transform the Soul.<br/>Restore the Identity.', M, 400, size=20, font='Editorial', color=IVORY, leading=29)
     c.setStrokeColor(GOLD); c.line(M, 270, 190, 270)
-    paragraph(c, 'ILLUSTRATED USER MANUAL' if manual else 'PROJECT PRESENTATION', M, 241, size=12, font='InterfaceBold', color=GOLD)
-    paragraph(c, 'A practical guide to the implemented learning journey.' if manual else 'An educational network for learning, Christian faith and African heritage.', M, 211, width=410, size=12, color=IVORY)
+    paragraph(c, 'PROJECT PRESENTATION', M, 241, size=12, font='InterfaceBold', color=GOLD)
+    paragraph(c, 'An educational network for learning, Christian faith and African heritage.', M, 211, width=410, size=12, color=IVORY)
     paragraph(c, 'Founder and Concept Designer<br/><b>LOKALA LOMBOTO Jonathan</b>', M, 123, size=12, color=IVORY)
     paragraph(c, 'Foundation edition | 14 December 2026<br/>Actual application captures. Development build. Production acceptance remains pending.', M, 63, width=470, size=7.5, color=GOLD, leading=11)
     c.setFont('Interface', 8)
@@ -321,119 +321,8 @@ def presentation():
 
 
 def manual():
-    dest=OUT/'eden-nexus-illustrated-user-manual.pdf'
-    c=canvas.Canvas(str(dest),pagesize=(W,H)); c.setTitle('EDEN NEXUS - Illustrated user manual'); c.setAuthor('LOKALA LOMBOTO Jonathan')
-    cover(c,True)
-    y=page(c,2,'Getting started','Create your learning account','The screenshots show the development application using fictional demonstration data.')
-    y=screenshot(c,'account-dialog.png',y,315,'The account form before you enter your details.')
-    y=bullet(c,'Choose <b>Sign in</b>, then <b>Create account</b>. Enter your name, email and a strong password.',y)
-    y=bullet(c,'Submit the form. If an error appears in the dialog, correct the stated problem and try again.',y)
-    y=bullet(c,'Account creation signs you in. For this development exercise, use a fictional name, a test email address and a unique password with at least 12 characters.',y)
-    y=paragraph(c,'<b>FR</b> · choisissez <b>Se connecter</b>, puis la création de compte. Renseignez votre nom, votre adresse électronique et un mot de passe robuste. Corrigez les erreurs indiquées avant de continuer.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,3,'Discover a course','Find a course and enroll','Explore published courses and review the available lessons before enrolling.')
-    y=screenshot(c,'course-overview.png',y,320,'Actual course detail before enrollment.')
-    y=bullet(c,'Open the learning catalog and choose a course. Review its summary, category and lesson structure.',y)
-    y=bullet(c,'Choose <b>Enroll for free</b> for an available demonstration course. Sign in first if prompted.',y)
-    y=bullet(c,'Institution-only courses require an eligible organization membership. A direct link does not bypass access checks.',y)
-    paragraph(c,'<b>FR</b> · ouvrez le catalogue, choisissez un cours et consultez sa présentation. Inscrivez-vous pour accéder au parcours. Les cours privés restent réservés aux membres autorisés.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,4,'Learn and progress','Read. Reflect. Complete.','Your completed lessons are saved with your authenticated account.')
-    y=screenshot(c,'learning-lesson.png',y,315,'Actual enrolled lesson view.')
-    y=bullet(c,'Choose a lesson from the course structure and read the material.',y)
-    y=bullet(c,'When finished, choose <b>Mark lesson complete</b>. Repeat for each lesson in the course.',y)
-    y=bullet(c,'Progress is stored on the server. If a request fails or the network is unavailable, wait for confirmation before assuming it was saved.',y)
-    paragraph(c,'<b>FR</b> · sélectionnez une leçon, étudiez son contenu, puis marquez-la comme terminée. Votre progression est enregistrée lorsque le serveur confirme l’opération.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,5,'Verify completion','Check a completion certificate','A certificate becomes available after all required course lessons are completed.')
-    y=screenshot(c,'certificate.png',y,320,'A completion record for a public demonstration course.')
-    y=bullet(c,'Choose <b>View certificate</b>. Check the course title and issue date. Use <b>Print certificate</b> to print or save a PDF.',y)
-    y=bullet(c,'Share a public course link only with your intended recipients. Private course links require active institutional membership.',y)
-    y=bullet(c,'The certificate records course completion. It does not confer academic credit.',y)
-    paragraph(c,'<b>FR</b> · après avoir terminé les leçons, ouvrez le certificat. Son lien permet de vérifier la fin du parcours sans donner accès à vos informations privées.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,6,'Resources and heritage','Explore with context','Compare two types of historical material and check the source of each claim.')
-    y=screenshot(c,'heritage.png',y,305,'Two entries share a timeline marker. Only one links to a published source.')
-    y=bullet(c,'Open <b>Digital library</b>, choose <b>Read resource</b> and check its license before sharing or adapting it.',y)
-    y=bullet(c,'Use <b>African Heritage</b> to explore content with source context. Distinguish verified facts, scholarly interpretation and oral tradition.',y)
-    y=bullet(c,'Choose the year <b>1400</b>. Open a research prompt, then compare it with <b>Read with source</b>. Consult the cited work and check whether editorial review is complete.',y)
-    paragraph(c,'<b>FR</b> · consultez les ressources et leurs licences. Pour les articles historiques, examinez le type de contenu et les sources. Respectez les droits de diffusion.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,7,'Private reflection','Your journal stays personal','Only the signed-in author can open an entry in the application.')
-    y=screenshot(c,'private-journal.png',y,305,'A fictional entry in a demonstration account.')
-    y=bullet(c,'Open <b>Private journal</b>. Enter a title and a fictional example. Choose <b>Save private entry</b> and check that its title appears under your reflections.',y)
-    y=bullet(c,'Only the owning account may access its journal entries through the API. Staff access does not automatically override this boundary.',y)
-    y=bullet(c,'To remove an entry, select its trash icon and confirm. Choose <b>Keep entry</b> to cancel. This development build uses local encryption keys. Use fictional examples only.',y)
-    paragraph(c,'<b>FR</b> · votre journal est privé et réservé à son auteur. Vérifiez la confirmation d’enregistrement. Évitez de saisir des informations concernant d’autres personnes sans nécessité.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,8,'Language and connectivity','Learn in your context','Language selection and conservative offline behavior support the initial experience.')
-    y=screenshot(c,'home-french.png',y,300,'Actual French interface. Additional languages remain planned.')
-    y=bullet(c,'Use the language control to switch between English and French. The selected interface language persists during navigation.',y)
-    y=bullet(c,'Use your browser’s installation option when supported. Installation availability depends on the browser, device and secure connection.',y)
-    y=bullet(c,'Offline access covers the help page and audio lessons you have saved. Enrollment, course progress and journal entries need a connection.',y)
-    y=bullet(c,'Sign out on shared devices. The full acceptance matrix describes deferred features and production requirements.',y)
-    paragraph(c,'<b>FR</b> · utilisez le sélecteur de langue. Les opérations privées nécessitent une connexion. Déconnectez-vous sur un appareil partagé. L’installation dépend des capacités du navigateur.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,9,'Mobile access','Find your way on a phone','On smaller screens, the main navigation moves into the menu at the top left.')
-    y=screenshot(c,'home-mobile.png',y,369,'Discovery at 390 by 844 pixels in a desktop Chromium browser with a narrow viewport.')
-    y=bullet(c,'Open the menu and choose <b>My learning</b> to return to an enrolled course. Choose <b>Digital library</b> to find teaching material.',y)
-    y=bullet(c,'Switch to <b>Dark mode</b> in the menu for a darker background. Select the theme control again to return to the light display.',y)
-    paragraph(c,'<b>FR</b> · ouvrez le menu en haut à gauche. Sélectionnez <b>Mes formations</b> pour reprendre un cours ou <b>Bibliothèque</b> pour lire une ressource. Le réglage du thème se trouve en bas du menu.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    y=page(c,10,'Teachers Hub','Read and rate teaching material','The Teachers Hub shows approved public resources. Readers can compare the two language editions.')
-    y=screenshot(c,'teachers.png',y,320,'A signed-in demonstration learner opens a lesson plan and checks a saved rating.')
-    y=bullet(c,'Choose <b>Read material</b>. Expand <b>Read in French</b> to compare the French text with the English edition.',y)
-    y=bullet(c,'For another contributor’s work, choose a score under <b>Your rating</b> and select <b>Save rating</b>. Check for the confirmation before leaving.',y)
-    y=bullet(c,'If the content raises a concern, open <b>Report a problem</b>. Describe the issue without including a learner’s personal information.',y)
-    paragraph(c,'<b>FR</b> · ouvrez <b>Lire la ressource</b> et comparez les deux versions. Choisissez <b>Votre note</b> puis <b>Enregistrer la note</b>. Utilisez <b>Signaler un problème</b> pour transmettre un signalement à l’équipe.',M,y-7,size=10,color=MUTED)
-    c.showPage()
-    chapters = [
-      ('Audio lessons','Listen in English or French','Three short public lessons offer transcripts and synthetic narration.',
-       'audio-lesson.png','A public audio lesson with playback and offline controls.',
-       ['Choose a topic, press play and select a listening <b>Speed</b>. Scroll down for the complete transcript.',
-        'Change the language to hear the other edition. Each language has a separate local copy.',
-        'Choose <b>Save for offline listening</b>. Wait for <b>Open saved audio</b> before disconnecting.'],
-       'Choisissez le sujet et la vitesse de lecture. Passez au français pour écouter la version française. Sélectionnez <b>Enregistrer hors ligne</b> puis attendez la confirmation.'),
-      ('Offline library','Play a saved recording','Anyone using this browser profile can access these saved public lessons.',
-       'offline-audio.png','The saved recording and transcript opened while the test browser was offline.',
-       ['Open <b>Open saved audio</b> from the player. While offline, visiting the app also opens the offline library.',
-        'Press play to use the local copy. The transcript appears below the player.',
-        'Choose <b>Remove copy</b> when finished. Reconnect to save another copy or return to your account.'],
-       'Ouvrez la bibliothèque hors ligne pour écouter un fichier enregistré. La transcription accompagne chaque leçon. Cliquez sur <b>Supprimer la copie</b> pour effacer le fichier de cet appareil.'),
-      ('Research tools','Check a source before citing it','The study preview searches approved texts by keyword. It does not generate new answers.',
-       'source-search.png','A student tutor search for active recall returns passages with links to the corresponding course.',
-       ['Sign in and select <b>Student tutor</b>. Enter a topic such as “Active recall” and select <b>Find passages</b>.',
-        'Open the cited course to read the passage in context. A match shows shared words and requires your judgment.',
-        'If no passage matches, revise your terms. The daily allowance is shared across study modes. Keep private information out of searches.'],
-       'Choisissez <b>Tuteur</b>, saisissez « rappel actif » puis sélectionnez <b>Trouver des passages</b>. Consultez le cours cité pour vérifier le contexte. Évitez les informations privées.'),
-      ('Campus membership','Join your institution','Your institution supplies a private invitation code. An account alone does not grant access.',
-       'campus-invitation.png','An account without an institution sees the invitation form.',
-       ['Open <b>My campus</b>. Enter the one-time code from your administrator and select <b>Join campus</b>.',
-        'If the invitation has expired or was used already, ask your administrator for a new one. Keep all invitation codes private.',
-        'Once admitted, submit a discussion topic for review. Leave out personal records and report inappropriate contributions.'],
-       'Saisissez le code transmis par votre établissement puis choisissez <b>Rejoindre</b>. Gardez ce code confidentiel. En cas de refus, contactez votre administrateur.'),
-      ('Development payments','Try a simulated checkout','This development tool uses fictional amounts. No payment credentials or money change hands.',
-       'sandbox.png','A simulated Mobile Money payment with a test coupon. This screen is a demonstration receipt.',
-       ['Sign in, select <b>Student Premium</b> and choose <b>Mobile Money</b>. Apply the test coupon if desired.',
-        'Select <b>Prepare simulation</b>. Check the sample amount, then select <b>Simulate success</b> or <b>Simulate failure</b>.',
-        'Review the result under <b>Simulation history</b>. Simulation status does not change your real account permissions.'],
-       'Sélectionnez une formule et un moyen de paiement fictifs. Choisissez <b>Préparer la simulation</b> puis simulez le résultat. Aucun paiement réel ne sera effectué.'),
-      ('Account security','End a session on another device','You can sign out a second session while keeping this browser signed in.',
-       'devices.png','Two active sessions for the same fictional account.',
-       ['Open <b>Signed-in devices</b>. Review the dates and look for <b>This session</b> to identify the current browser.',
-        'Choose <b>End session</b> next to the session you want to close. Verify your choice and select <b>Confirm sign-out</b>.',
-        'Check for the confirmation and updated session count. Anyone using the signed-out session will need to sign in again.'],
-       'Ouvrez <b>Appareils connectés</b>. Repérez la session concernée, choisissez <b>Fermer la session</b> et confirmez. La session actuelle reste active.')
-    ]
-    for n, (chapter, title, description, filename, caption, steps, french) in enumerate(chapters, start=11):
-        y=page(c,n,chapter,title,description)
-        y=screenshot(c,filename,y,331,caption)
-        for step in steps:
-            y=bullet(c,step,y)
-        paragraph(c,'<b>FR</b> · '+french,M,y-7,size=10,color=MUTED)
-        c.showPage()
-    c.save()
-    return dest
+    from ufalme_handbook import main
+    return main()
 
 
 def verify(paths):
@@ -460,7 +349,7 @@ def verify(paths):
                     raise RuntimeError(f'Content outside page {p} page {i+1}')
         report.append({'file':p.relative_to(ROOT).as_posix(), 'pages':len(doc), 'bytes':p.stat().st_size, 'rendered_pages':len(doc),
                        'bookmarks':len(doc.get_toc()),
-                       'screenshot_count':sum(len(pg.get_images()) for pg in doc),
+                       'screenshot_count':sum(len(pg.get_images()) for pg in doc if p.name != 'eden-nexus-illustrated-user-manual.pdf' or pg.number % 18 >= 2),
                        'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
     (OUT/'verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(report,indent=2))

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
+import { verifyPublicGuide } from "./navigation.mjs";
 
 const commit = process.argv[2] || process.env.GITHUB_SHA;
 assert.match(commit, /^[a-f0-9]{40}$/, "Pass the full deployment commit");
@@ -43,9 +44,7 @@ const index = JSON.parse(
 const files = ["index.json"];
 for (const lang of ["en", "fr"]) {
   const edition = index[lang];
-  assert.equal(edition.edition, "public");
-  assert.equal(edition.navigation.length, 7);
-  assert.equal(edition.pages.length, 12);
+  verifyPublicGuide(edition, lang);
   files.push("eden-nexus-" + lang + ".pdf");
   for (const n of edition.pages.keys())
     files.push(lang + "/" + (n + 1) + ".webp");
@@ -61,7 +60,7 @@ async function compareGuide(file) {
       const res = await fetch(url, {
         cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(file.endsWith(".pdf") ? 45000 : 12000),
       });
       assert.equal(res.status, 200, file);
       if (file === "index.json") assert.deepEqual(await res.json(), index);
@@ -86,4 +85,4 @@ async function verifyQueue() {
   while (nextFile < files.length) await compareGuide(files[nextFile++]);
 }
 await Promise.all(Array.from({ length: 4 }, verifyQueue));
-console.log("Verified live index, two PDF downloads and 24 illustrated pages.");
+console.log("Verified live index, two PDF downloads and 36 illustrated pages.");

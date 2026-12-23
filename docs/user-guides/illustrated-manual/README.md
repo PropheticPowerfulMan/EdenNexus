@@ -1,7 +1,7 @@
-# Illustrated user manual
+# UFALME Group · Illustrated user manual
 
-The bilingual guide uses screenshots from the running application. It covers accounts, course progress, certificate verification, resources, historical research prompts, private journals, language and mobile navigation, teacher ratings, saved audio, local source searches, campus invitations, payment simulations and session revocation.
+Choose the [English](../public/eden-nexus-en.pdf) or [French](../public/eden-nexus-fr.pdf) public guide. Both have a clickable contents page and a walkthrough of the eight menu sections, including the country calendar, forum activities and newsletter preferences. Use [the online reader](https://propheticpowerfulman.github.io/EdenNexus/manual/) for text mode or download the PDF for offline access.
 
-Le guide illustré présente les comptes, les cours, les certificats, les ressources, le journal privé et les outils d’étude. Les exemples utilisent des données fictives et aucun paiement réel.
+Le [manuel bilingue du site connecté](../../../output/pdf/eden-nexus-illustrated-user-manual.pdf) regroupe l’édition française, puis l’édition anglaise. Les pages 18 et 36 expliquent le choix des courriels. Le manuel du superadministrateur est distribué séparément.
 
-Follow the [generation guide](../../presentation/README.md) to create `output/pdf/eden-nexus-illustrated-user-manual.pdf` from the local browser captures.
+See the [capture and generation guide](../../presentation/README.md) for the 4K sources and validation steps.

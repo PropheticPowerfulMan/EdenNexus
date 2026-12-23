@@ -1,13 +1,13 @@
 import hashlib
-from io import BytesIO
+import zlib
+from base64 import b64decode
+from struct import pack
 
 import pytest
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.test import Client
-from PIL import Image
-from PIL.PngImagePlugin import PngInfo
 
 from accounts.models import User
 from core.models import AuditEvent
@@ -32,15 +32,47 @@ def staff_client(superuser, *, csrf=False):
     return client, user
 
 
-def png(*, size=(64, 32), color="green", mime="image/png", animated=False):
-    out = BytesIO()
-    info = PngInfo()
-    info.add_text("private", "secret-metadata")
-    frames = [Image.new("RGBA", size, "black")] if animated else []
-    Image.new("RGBA", size, color).save(
-        out, "PNG", pnginfo=info, save_all=animated, append_images=frames,
-    )
-    return SimpleUploadedFile("example.png", out.getvalue(), content_type=mime)
+# Fixed synthetic fixtures independent of the production decoder. The 24x46
+# blue stills carry EXIF orientation 6 and the description "location-to-strip".
+# The 2x2 animations alternate blue and red.
+JPEG = b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/4QBARXhpZgAATU0AKgAAAAgAAgEOAAIAAAASAAAAJgESAAMAAAABAAYA"
+    "AAAAAABsb2NhdGlvbi10by1zdHJpcAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwg"
+    "JC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIy"
+    "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAuABgDASIAAhEBAxEB/8QAFQABAQAA"
+    "AAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAUH/8QA"
+    "FBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AjgDcUwAAAAAAAAAB/9k="
+)
+WEBP = b64decode(
+    "UklGRpoAAABXRUJQVlA4WAoAAAAIAAAAFwAALQAAVlA4IDwAAAAwAwCdASoYAC4APm02l0ikIyIhJWgAgA2J"
+    "ZwB2AABX74bgAP75Hdv//kB//kB//kB//ID//iF3sgMAAABFWElGOAAAAE1NACoAAAAIAAIBDgACAAAAEgAA"
+    "ACYBEgADAAAAAQAGAAAAAAAAbG9jYXRpb24tdG8tc3RyaXAA"
+)
+APNG = b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAA"
+    "AAAAAAACAAAAAgAAAAAAAAAAAAMAFAAAhCwBGgAAABJJREFUeJxjZGD4z8DAwMQABgALHwEDFOMLAAAAABpm"
+    "Y1RMAAAAAQAAAAIAAAACAAAAAAAAAAAAAwAUAAAfX+vOAAAAFGZkQVQAAAACeJxj/M8AAkxgkgEADR0BA+Db"
+    "/38AAAAASUVORK5CYII="
+)
+ANIMATED_WEBP = b64decode(
+    "UklGRsQAAABXRUJQVlA4WAoAAAACAAAAAQAAAQAAQU5JTQYAAAAAAAAAAABBTk1GRgAAAAAAAAAAAAEAAAEA"
+    "AJYAAAJWUDggLgAAADABAJ0BKgIAAgABQCYloAADcAD++1Xj//9Lg//6XB//0uD/0uD/+tXlV6yroABBTk1G"
+    "SgAAAAAAAAAAAAEAAAEAAJYAAABWUDggMgAAADQBAJ0BKgIAAgAAACYloAADcAD+8ut///mwP/bz/wR6Af//"
+    "0uD//pcH//S4P/SkAAAA"
+)
+
+
+def png(*, size=(64, 32), color=(0, 128, 0, 255), mime="image/png"):
+    def chunk(name, payload):
+        return pack(">I", len(payload)) + name + payload + pack(">I", zlib.crc32(name + payload))
+
+    width, height = size
+    body = b"\x89PNG\r\n\x1a\n"
+    body += chunk(b"IHDR", pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+    body += chunk(b"tEXt", b"private\x00secret-metadata")
+    body += chunk(b"IDAT", zlib.compress((b"\x00" + bytes(color) * width) * height))
+    body += chunk(b"IEND", b"")
+    return SimpleUploadedFile("example.png", body, content_type=mime)
 
 
 def test_defaults_and_read_only_contract(client):
@@ -74,6 +106,8 @@ def test_admin_enforces_csrf_and_singleton():
 
 
 def test_editorial_update_replace_remove_and_audit(client):
+    import pyvips
+
     editor, user = staff_client(True)
     response = editor.post(EDIT, {
         "headline_fr": "  Sagesse et créativité  ",
@@ -97,14 +131,13 @@ def test_editorial_update_replace_remove_and_audit(client):
         digest = hashlib.sha256(image.content).hexdigest()
         assert result[slot] == f"{BASE}{slot}/{digest}.webp"
         assert b"secret-metadata" not in image.content
-        with Image.open(BytesIO(image.content)) as decoded:
-            assert decoded.format == "WEBP"
-            assert max(decoded.size) == maximum
-            if slot == "logo":
-                assert decoded.getpixel((0, 0))[3] == 64
+        decoded = pyvips.Image.webpload_buffer(image.content)
+        assert max(decoded.width, decoded.height) == maximum
+        if slot == "logo":
+            assert decoded(0, 0)[3] == 64
     # Binary model fields and hashes are never editable in a forged form.
     assert editor.post(EDIT, {
-        "hero_upload": png(color="red"), "logo": "unsafe", "logo_digest": "a" * 64,
+        "hero_upload": png(color=(255, 0, 0, 255)), "logo": "unsafe", "logo_digest": "a" * 64,
     }).status_code == 302
     after = client.get(BASE).json()
     assert after["logo"] == result["logo"] and after["hero"] != result["hero"]
@@ -129,7 +162,11 @@ def test_editorial_update_replace_remove_and_audit(client):
     lambda: SimpleUploadedFile("photo.png", b"x" * (MAX_UPLOAD + 1), content_type="image/png"),
     lambda: png(mime="image/jpeg"),
     lambda: png(size=(4097, 1)),
-    lambda: png(animated=True),
+    lambda: SimpleUploadedFile("animated.png", APNG, content_type="image/png"),
+    lambda: SimpleUploadedFile("animated.webp", ANIMATED_WEBP, content_type="image/webp"),
+    lambda: SimpleUploadedFile("truncated.webp", WEBP[:-1], content_type="image/webp"),
+    lambda: SimpleUploadedFile("truncated.png", png().read()[:-1], content_type="image/png"),
+    lambda: SimpleUploadedFile("bad.jpg", b"\xff\xd8\xffjunk\xff\xd9", content_type="image/jpeg"),
 ])
 def test_invalid_media_never_published(bad_upload):
     editor, _ = staff_client(True)
@@ -152,21 +189,22 @@ def test_markup_and_conflicting_actions_are_rejected():
     assert Homepage.objects.get().logo is None
 
 
-@pytest.mark.parametrize(("fmt", "mime"), [("JPEG", "image/jpeg"), ("WEBP", "image/webp")])
-def test_metadata_removed_and_original_reencoded(fmt, mime):
+@pytest.mark.parametrize(("data", "mime"), [
+    pytest.param(JPEG, "image/jpeg", id="jpeg"),
+    pytest.param(WEBP, "image/webp", id="webp"),
+])
+def test_metadata_removed_and_original_reencoded(data, mime):
+    import pyvips
+
     editor, _ = staff_client(True)
-    out = BytesIO()
-    exif = Image.Exif()
-    exif[0x010E] = "location-to-strip"
-    exif[0x0112] = 6
-    Image.new("RGB", (24, 46), "blue").save(out, format=fmt, exif=exif)
-    upload = SimpleUploadedFile("photo", out.getvalue(), content_type=mime)
+    assert b"location-to-strip" in data
+    upload = SimpleUploadedFile("photo", data, content_type=mime)
     assert editor.post(EDIT, {"hero_upload": upload}).status_code == 302
     page = Homepage.objects.get()
     assert b"location-to-strip" not in page.hero
-    with Image.open(BytesIO(page.hero)) as image:
-        assert image.format == "WEBP" and image.size == (46, 24)
-        assert not image.getexif()
+    image = pyvips.Image.webpload_buffer(bytes(page.hero))
+    assert (image.width, image.height) == (46, 24)
+    assert not image.get_typeof("exif-data")
 
 
 def test_invalid_replacement_preserves_published_version(client):

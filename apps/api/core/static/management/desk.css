@@ -1,4 +1,10 @@
 #header{background:#0d3026;color:#ffefc9;}
+:root{--primary:#174b3c;--secondary:#0d3026;--link-fg:#17654d;--accent:#f5d58e;--link-hover-color:#855b1d;}
+html[data-theme="dark"]{--link-fg:#aadac7;--link-hover-color:#f2d08f;}
+@media(prefers-color-scheme:dark){html[data-theme="auto"]{--link-fg:#aadac7;--link-hover-color:#f2d08f;}}
+.dashboard #content-related{border-radius:12px;overflow:hidden;}
+.dashboard #content-main .module{border-radius:10px;overflow:hidden;}
+.dashboard #content-main .module caption{background:#174b3c;}
 .dashboard #content{width:auto;max-width:1440px;}
 .dashboard #content-main{width:100%;}
 .uf-desk{margin:0 0 32px;max-width:1200px;}

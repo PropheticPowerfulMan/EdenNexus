@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.contrib.auth import logout
 from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
+from django.utils import translation
 
 from .factors import VERIFIED
 from .models import AccountSession
@@ -45,4 +46,8 @@ class AccountSecurityMiddleware:
                 )
                 response["Cache-Control"] = "no-store, private"
                 return response
+            elif user.is_staff and request.path_info.startswith("/admin/"):
+                # Scope Django's standard navigation and model labels to this request.
+                with translation.override(user.locale):
+                    return self.get_response(request)
         return self.get_response(request)

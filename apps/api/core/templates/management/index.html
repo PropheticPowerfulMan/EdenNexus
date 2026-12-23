@@ -1,5 +1,7 @@
 {% extends "admin/index.html" %}
 {% load static management %}
+{% block content_title %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}
+{% block extrahead %}<meta charset="utf-8">{{ block.super }}{% endblock %}
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'management/desk.css' %}">

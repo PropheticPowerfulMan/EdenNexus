@@ -7,8 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
-from reportlab.pdfgen.canvas import Canvas
-
+from pypdf import PdfWriter
 
 from core.models import AuditEvent
 from . import ingest
@@ -35,17 +34,15 @@ def staff(superuser, csrf=False):
     user.user_permissions.set(Permission.objects.filter(content_type__app_label="bookshop"))
     client = Client(enforce_csrf_checks=csrf)
     client.force_login(user)
-
     return client
 
 
 def upload(data=None):
     if data is None:
         output = BytesIO()
-        pdf = Canvas(output, invariant=1)
-        pdf.drawString(30, 300, "Private contents")
-        pdf.showPage()
-        pdf.save()
+        pdf = PdfWriter()
+        pdf.add_blank_page(width=595, height=842)
+        pdf.write(output)
         data = output.getvalue()
     return {
         "title": "Document test", "language": "fr", "amount_minor": 350, "currency": "EUR",

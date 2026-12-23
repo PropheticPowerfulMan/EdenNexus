@@ -9,6 +9,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from accounts.factors import limit
@@ -75,7 +76,13 @@ class ReportPost(APIView):
         return Response({"status": "reported"})
 
 
+class ReportRate(AnonRateThrottle):
+    scope = "country_reports"
+    rate = "120/hour"
+
+
 class Report(APIView):
+    throttle_classes = [ReportRate, UserRateThrottle]
     permission_classes = [AllowAny]
 
     @extend_schema(parameters=[ReportQuery], responses=OpenApiTypes.OBJECT)

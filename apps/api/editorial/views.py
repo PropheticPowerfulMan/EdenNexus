@@ -10,6 +10,7 @@ from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.renderers import BaseRenderer
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from .models import Homepage, TEXT_FIELDS
@@ -46,7 +47,15 @@ def localized_copy(page, locale):
     }
 
 
+class HomepageRate(AnonRateThrottle):
+    # Every hard navigation reads this public resource, including signed-in users.
+    # It must never consume the global anonymous allowance for account requests.
+    scope = "homepage"
+    rate = "120/hour"
+
+
 class HomepageView(APIView):
+    throttle_classes = (HomepageRate,)
     permission_classes = (AllowAny,)
     authentication_classes = ()
 
@@ -73,6 +82,7 @@ class WebPRenderer(BaseRenderer):
 
 
 class HomepageImageView(APIView):
+    throttle_classes = (HomepageRate,)
     permission_classes = (AllowAny,)
     authentication_classes = ()
     renderer_classes = (WebPRenderer,)

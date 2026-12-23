@@ -82,7 +82,7 @@ python -m pytest bookshop
 
 | Contrôle | Résultat observé |
 | --- | --- |
-| `python -m pytest bookshop` | 12 cas réussis sous SQLite. Les premiers essais attendaient l’installation de ReportLab. La fixture d’administration qui dupliquait la session de connexion a été corrigée. |
+| `python -m pytest bookshop` | 13 cas réussis sous SQLite après remplacement de ReportLab par les opérations typées de pypdf. La référence de licence est contrôlée et tient sur une page de 240 points. La fixture qui dupliquait la session a été corrigée. |
 | `python manage.py check` | Aucun problème signalé. |
 | TypeScript strict, compilation ciblée du composant `bookshop.tsx` avec la configuration Next.js et `noEmit` | Réussie. Le contrôle initial de l’ensemble du site avait été lancé pendant la création des modules Forum et calendrier. Ce contrôle ciblé ne valide que le composant et ses dépendances. |
 

@@ -15,7 +15,22 @@ def test_management_home_is_staff_scoped(client):
     response = client.get(home)
     assert response.status_code == 200
     assert "Gestion du site" in response.content.decode()
+    assert 'lang="fr"' in response.content.decode()
+    assert "À modérer" in response.content.decode()
     assert "no-store" in response["Cache-Control"]
     for model in ("editorial_homepage", "bookshop_edition", "participation_issue", "participation_post"):
         assert reverse(f"admin:{model}_changelist") in response.content.decode()
     assert "privatejournal" not in response.content.decode().lower()
+
+
+@pytest.mark.django_db
+def test_public_page_and_report_have_separate_bounded_budgets(client, monkeypatch):
+    from editorial.views import HomepageRate
+    from participation.views import ReportRate
+
+    monkeypatch.setattr(HomepageRate, "rate", "1/minute")
+    monkeypatch.setattr(ReportRate, "rate", "1/minute")
+    for url in ("/api/v1/editorial/", "/api/v1/participation/report/?country=CD&year=2026"):
+        assert client.get(url, REMOTE_ADDR="192.0.2.17").status_code == 200
+        assert client.get(url, REMOTE_ADDR="192.0.2.17").status_code == 429
+    assert client.get("/api/v1/auth/csrf/", REMOTE_ADDR="192.0.2.17").status_code == 200

@@ -23,7 +23,9 @@ Upload only images you have permission to publish. Prefer a wide landscape photo
 
 ## Operations and review
 
-Install the API requirements with [Pillow](https://pillow.readthedocs.io/en/stable/reference/Image.html) and WebP support. Run `python manage.py migrate` under the migration role. The data migration creates the one row with primary key 1. The runtime role needs SELECT and UPDATE on `editorial_homepage` and the existing permissions for sessions, the Django admin log and audit events. Do not grant runtime DELETE. A database check constrains the singleton. Include this table in encrypted backups. Restore both text and image fields together from a consistent snapshot.
+Install the API requirements with the [pyvips binary distribution](https://pypi.org/project/pyvips/) and verify JPEG, PNG and WebP support. Run `python manage.py migrate` under the migration role. The data migration creates the one row with primary key 1. The runtime role needs SELECT and UPDATE on `editorial_homepage` and the existing permissions for sessions, the Django admin log and audit events. Do not grant runtime DELETE. A database check constrains the singleton. Include this table in encrypted backups. Restore both text and image fields together from a consistent snapshot.
+
+Only the JPEG, PNG and WebP memory decoders are selected. Do not pass uploaded paths to the decoder or switch to automatic format detection. The container checks reject APNG and animated WebP before decoding, even when a native reader would otherwise return a still first frame. Static JPEG and WebP fixtures include synthetic orientation and description tags. The tests use no Pillow imports.
 
 The admin requires an active staff superuser even if a staff member has all individual model permissions. The editor does not allow adding or deleting the homepage. Successful changes write `editorial.homepage.text`, `editorial.homepage.hero.replace`, `editorial.homepage.hero.remove`, `editorial.homepage.logo.replace` or `editorial.homepage.logo.remove` audit events in the same transaction. The audit includes the actor and object ID. It omits the uploaded bytes and submitted text.
 
@@ -33,11 +35,12 @@ From `apps/api`, use `python -m pytest tests/test_editorial.py`, `python manage.
 
 ## Verification record
 
-Local verification used Python 3.11.9, Django 5.2.20, Pillow 13.0.0 with WebP support and the isolated SQLite test database. The first run passed one test and failed thirteen before exercising the admin because the test helper duplicated a session already registered at login. Removing that duplicate in the test helper left the application’s session checks in place.
+Local verification used Windows, Python 3.11.9, Django 5.2.20, pyvips 3.2.0, libvips 8.18.8 and the isolated SQLite test database. The initial test helper duplicated a session already registered at login, causing thirteen failures before the admin checks could run. Removing that duplicate left the application’s session checks in place. The original fourteen cases passed before the decoder change. The current suite includes four further rejection cases.
 
 | Check | Result |
 | --- | --- |
-| `python -m pytest tests/test_editorial.py --tb=short --disable-warnings --maxfail=5` | 14 passed in 20.44 seconds. Covers singleton enforcement, anonymous read-only access, staff denial, CSRF, both languages, JPEG/PNG/WebP processing, metadata removal, invalid uploads, preservation on error, replacement, deletion and audit events. |
+| `python -m pytest tests/test_editorial.py --tb=short --maxfail=3` | 18 passed in 36.02 seconds with libvips. Covers singleton enforcement, anonymous read-only access, staff denial, CSRF, both languages, JPEG/PNG/WebP processing, orientation, transparency, metadata removal, invalid uploads, preservation on error, replacement, deletion and audit events. |
+| `python -m pytest tests/test_editorial.py --tb=short --maxfail=4` | 18 passed in 32.87 seconds with the explicit zero metadata mask. Includes animated PNG and WebP, truncated PNG and WebP, malformed JPEG and rejected SVG. |
 | `python manage.py makemigrations editorial --settings=config.test_settings --dry-run --check` | No pending model changes. |
 | `python manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file NUL` | Exited successfully on Windows. |
 | `python -m bandit -q -r editorial -x editorial/migrations` | Successful static check of the application code. |

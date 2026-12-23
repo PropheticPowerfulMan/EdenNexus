@@ -44,7 +44,7 @@ class Order(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "edition"], condition=models.Q(state__in=["open", "paid"]),
+                fields=["user", "edition"], condition=models.Q(state="open") | models.Q(state="paid"),
                 name="book_one_current_order",
             ),
         ]

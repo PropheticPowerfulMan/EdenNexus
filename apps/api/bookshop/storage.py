@@ -1,13 +1,15 @@
 """Only a trusted operator imports finished, malware-scanned, print-ready PDFs."""
 import hashlib
+import math
 import os
+import re
 from io import BytesIO
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from pypdf import PdfReader, PdfWriter, Transformation
-from reportlab.pdfgen.canvas import Canvas
+from pypdf.generic import ContentStream, DictionaryObject, FloatObject, NameObject, NumberObject, TextStringObject
 
 
 MAX_SIZE = 32 * 1024 * 1024
@@ -85,16 +87,42 @@ def load_pdf(data):
 
 
 def stamp(reference, width):
-    output = BytesIO()
-    sheet = Canvas(output, pagesize=(width, 14), invariant=1)
-    sheet.setFillColorRGB(1, 1, 1)
-    sheet.rect(0, 0, width, 14, fill=1, stroke=0)
-    sheet.setFillColorRGB(0.07, 0.24, 0.19)
-    sheet.setFont("Helvetica", 7)
-    sheet.drawCentredString(width / 2, 4, "UFALME Group   |   Licence " + reference)
-    sheet.save()
-    output.seek(0)
-    return PdfReader(output).pages[0]
+    if not re.fullmatch(r"[0-9a-f]{32}", reference) or not math.isfinite(width) or width < 240:
+        raise BookError("Invalid licence or page size.")
+    # Use a built-in monospaced font and keep 6 pt clear at each edge even on narrow pages.
+    label = "UFALME Group   |   Licence " + reference
+    natural = len(label) * 7 * 0.6
+    scale = min(1.0, (width - 12) / natural)
+    left = (width - natural * scale) / 2
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=width, height=14)
+    face = NameObject("/UFALME")
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Courier"),
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({face: font}),
+    })
+    # pypdf encodes each operand. Never interpolate user-controlled strings into a PDF stream.
+    stream = ContentStream(None, writer)
+    stream.operations = [
+        ([], b"q"),
+        ([NumberObject(1)], b"g"),
+        ([NumberObject(0), NumberObject(0), FloatObject(width), NumberObject(14)], b"re"),
+        ([], b"f"),
+        ([FloatObject(0.07), FloatObject(0.24), FloatObject(0.19)], b"rg"),
+        ([], b"BT"),
+        ([face, NumberObject(7)], b"Tf"),
+        ([FloatObject(100 * scale)], b"Tz"),
+        ([FloatObject(left), NumberObject(4)], b"Td"),
+        ([TextStringObject(label)], b"Tj"),
+        ([], b"ET"),
+        ([], b"Q"),
+    ]
+    page.replace_contents(stream)
+    return page
 
 
 def personalize(reader, order_id):

@@ -14,13 +14,12 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from pypdf import PdfReader
-from reportlab.pdfgen.canvas import Canvas
+from pypdf import PdfReader, PdfWriter
 from rest_framework.test import APIClient
 
 from . import provider
 from .models import Edition, Order, Receipt
-from .storage import location, vault
+from .storage import BookError, location, stamp, vault
 
 pytestmark = pytest.mark.django_db
 BASE = "/api/v1/bookshop/"
@@ -52,11 +51,10 @@ def config(monkeypatch, tmp_path):
 
 def publish(tmp_path):
     source = tmp_path / "fixture.pdf"
-    canvas = Canvas(str(source))
-    for i in [1, 2]:
-        canvas.drawString(40, 300, f"Test copy {i}")
-        canvas.showPage()
-    canvas.save()
+    writer = PdfWriter()
+    writer.add_blank_page(width=240, height=320)
+    writer.add_blank_page(width=595, height=842)
+    writer.write(source)
     call_command(
         "import_book", str(source), "--approved", "--amount-minor", "700", "--currency", "EUR",
         "--language", "fr", "--title", "Document test",
@@ -108,6 +106,19 @@ def test_local_private_delivery_and_repeated_downloads(buyer, tmp_path):
             assert licence in page.extract_text()
             assert "@example.test" not in page.extract_text()
     assert buyer.get(path, HTTP_SEC_FETCH_SITE="cross-site").status_code == 404
+
+
+def test_narrow_stamp_spacing_and_reference_format():
+    for invalid in ["f" * 31, "f" * 33, "g" * 32, "0" * 31 + ")"]:
+        with pytest.raises(BookError):
+            stamp(invalid, 240)
+    page = stamp("f" * 32, 240)
+    operators = {op: values for values, op in page.get_contents().operations}
+    label = str(operators[b"Tj"][0])
+    assert label == "UFALME Group   |   Licence " + "f" * 32
+    offset = float(operators[b"Td"][0])
+    advance = len(label) * float(operators[b"Tf"][1]) * 0.6 * float(operators[b"Tz"][0]) / 100
+    assert offset >= 5.99 and offset + advance <= 234.01
 
 
 def test_disabled_and_environment_boundaries(settings, monkeypatch, buyer, tmp_path):

@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'management/desk.css' %}">
+  <link rel="stylesheet" href="{% static 'management/guide.css' %}">
+{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<article class="uf-guide" lang="{{ language }}" aria-labelledby="guide-title">
+  <a class="uf-back" href="{% url 'admin:index' %}">← {% if fr %}Gestion du site{% else %}Site management{% endif %}</a>
+  <header>
+    <div>
+      <small>UFALME GROUP</small>
+      <h1 id="guide-title">{{ title }}</h1>
+    </div>
+    <nav aria-label="{% if fr %}Langue du manuel{% else %}Manual language{% endif %}">
+      <a href="{% url 'management-guide-language' 'fr' %}{% if text_mode %}?mode=text{% endif %}" lang="fr" hreflang="fr" {% if fr %}aria-current="page"{% endif %}>Français</a>
+      <a href="{% url 'management-guide-language' 'en' %}{% if text_mode %}?mode=text{% endif %}" lang="en" hreflang="en" {% if not fr %}aria-current="page"{% endif %}>English</a>
+    </nav>
+  </header>
+  <div class="uf-reader">
+    <aside>
+      <a class="uf-download" href="{% url 'management-guide-download' language %}" download="UFALME-Group-superadmin-{{ language }}.pdf">
+        <span>↓ {% if fr %}Télécharger le PDF{% else %}Download PDF{% endif %}</span>
+        <small>{{ guide.bytes|filesizeformat }}</small>
+      </a>
+      <a class="uf-mode" href="{% url 'management-guide-language' language %}{% if not text_mode %}?mode=text{% endif %}">
+        {% if text_mode %}
+          {% if fr %}Afficher les pages illustrées{% else %}View illustrated pages{% endif %}
+        {% else %}
+          {% if fr %}Lire en mode texte{% else %}Read in text mode{% endif %}
+        {% endif %}
+      </a>
+      <nav aria-label="{% if fr %}Sommaire{% else %}Contents{% endif %}">
+        <h2 id="contents">{% if fr %}Sommaire{% else %}Contents{% endif %}</h2>
+        <ol>
+        {% for item in guide.pages %}
+          <li><a href="#page-{{ forloop.counter }}"><span>{{ forloop.counter|stringformat:"02d" }}</span> {{ item.title }}</a></li>
+        {% endfor %}
+        </ol>
+      </nav>
+    </aside>
+    <div class="uf-pages">
+      {% for item in guide.pages %}
+      <section id="page-{{ forloop.counter }}" tabindex="-1" aria-labelledby="label-{{ forloop.counter }}">
+        <h2 id="label-{{ forloop.counter }}" {% if not text_mode %}class="visually-hidden"{% endif %}>{{ forloop.counter }} · {{ item.title }}</h2>
+        {% if text_mode %}
+          <div class="uf-transcript">{{ item.text }}</div>
+        {% else %}
+          <img src="{% url 'management-guide-page' language forloop.counter %}" width="{{ guide.width|stringformat:'d' }}" height="{{ guide.height|stringformat:'d' }}"
+               alt="{{ item.title }}" decoding="async" fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}">
+        {% endif %}
+      </section>
+      {% endfor %}
+      <a class="uf-back" href="#guide-title">↑ {% if fr %}Haut du manuel{% else %}Back to top{% endif %}</a>
+    </div>
+  </div>
+</article>
+{% endblock %}

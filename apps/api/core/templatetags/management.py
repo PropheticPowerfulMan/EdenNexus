@@ -5,6 +5,7 @@ from django import template
 from django.urls import reverse
 
 from bookshop.models import Edition, Order
+from core.management_guide import guide_available
 from participation.models import Post, Preference
 
 register = template.Library()
@@ -42,6 +43,7 @@ def management_data(context):
     ]
     return {
         "fr": fr,
+        "has_guide": guide_available(),
         "metrics": [{"value": count, "title": label, "url": url(model)} for label, count, model in metrics],
         "links": [{"section": section, "title": label, "url": url(model)} for model, section, label in links],
     }

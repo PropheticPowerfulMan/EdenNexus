@@ -10,3 +10,7 @@ argon2-cffi>=25,<26
 cryptography>=50.0.2,<51
 autobahn>=26.11.2,<27
 pyOpenSSL>=26.5.1,<27
+pypdf>=7.4.2,<8
+reportlab>=4.5.1,<5
+Pillow>=13.0.0,<14
+stripe>=17.2,<18

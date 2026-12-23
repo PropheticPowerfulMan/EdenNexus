@@ -14,6 +14,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { School, CreditCard } from "lucide-react";
 import { publicSections } from "@/lib/navigation";
 import { Welcome, EducationIntro, GroupStory, motto } from "./group";
+import { useEditorial } from "./editorial";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -80,7 +81,9 @@ import {
 import dynamic from "next/dynamic";
 const ManualPage = dynamic(() => import("./manual").then((m) => m.ManualPage));
 const ContactPage = dynamic(() => import("./community").then((m) => m.ContactPage));
-const ForumPage = dynamic(() => import("./community").then((m) => m.ForumPage));
+const ForumPage = dynamic(() => import("./forum").then((m) => m.ForumPage));
+const CalendarPage = dynamic(() => import("./anniversaries").then((m) => m.CalendarPage));
+const Bookshop = dynamic(() => import("./bookshop").then((m) => m.Bookshop));
 const ProjectsPage = dynamic(() => import("./projects").then((m) => m.ProjectsPage));
 const TeachersPage = dynamic(
   () => import("./teachers").then((m) => m.TeachersPage),
@@ -196,7 +199,7 @@ function Workspace() {
   const [locale, setLocale] = useState<Locale>("en"),
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
-    [authOpen, setAuthOpen] = useState(false),
+    [authOpen, setAuthOpen] = useState<boolean | "register">(false),
     [recovery, setRecovery] = useState<string | null>(null),
     [search, setSearch] = useState(""),
     [offline, setOffline] = useState(false),
@@ -217,6 +220,7 @@ function Workspace() {
     [401, 403].includes(me.error.status) &&
     !!me.data;
   const user = revoked ? undefined : me.data;
+  const { logo } = useEditorial(locale);
   useEffect(() => {
     if (!revoked) return;
     qc.setQueryData(["me"], null);
@@ -413,6 +417,8 @@ function Workspace() {
     ? tr("Education", "Éducation")
     : certificatePath
       ? tr("Certificate verification", "Vérification du certificat")
+      : pathname === "/calendar"
+        ? tr("African calendar", "Calendrier africain")
       : pathname === "/manual"
         ? manualLabel
         : pathname === "/listen"
@@ -478,7 +484,7 @@ function Workspace() {
             </button>
           )}
           <Link href="/" className="brand group-brand" aria-label="UFALME Group">
-            <img src={publicPath("/logo.svg")} alt="" width="48" height="48" />
+            <img src={logo} alt="" width="48" height="48" />
             <span>UFALME <small>Group</small></span>
           </Link>
         </div>
@@ -495,6 +501,14 @@ function Workspace() {
             </span>
             <nav aria-label={tr("Personal navigation", "Navigation personnelle")}>
               {tools.map(renderLink)}
+              {user?.can_manage_site && (
+                <a className="nav-link" aria-label={tr("Site management", "Gestion du site")}
+                  title={tr("Site management", "Gestion du site")}
+                  href={process.env.NODE_ENV==="development" && ["localhost","127.0.0.1"].includes(window.location.hostname)
+                    ? "http://"+window.location.hostname+":8000/admin/" : "/admin/"}>
+                  <ShieldCheck size={19} /><span>{tr("Site management","Gestion du site")}</span>
+                </a>
+              )}
             </nav>
           </>
         )}
@@ -630,7 +644,10 @@ function Workspace() {
           )}
           {pathname === "/projects" && <ProjectsPage locale={locale} />}
           {pathname === "/contact" && <ContactPage locale={locale} />}
-          {pathname === "/forum" && <ForumPage locale={locale} />}
+          {pathname === "/calendar" && <CalendarPage locale={locale} />}
+          {pathname === "/forum" && (
+            <ForumPage key={user?.id || "guest"} {...{locale, user}} onJoin={() => setAuthOpen("register")} />
+          )}
           {pathname === "/learn" && (
             <LearningPage
               {...{ locale, tr, user }}
@@ -693,7 +710,9 @@ function Workspace() {
             />
           )}
           {pathname === "/publishing" && (
-            <LibraryPage publishing {...{ locale, tr, search }} />
+            <LibraryPage publishing {...{ locale, tr, search }} shop={
+              <Bookshop key={user?.id || "guest"} {...{ locale, user }} onAuth={() => setAuthOpen(true)} />
+            } />
           )}
           {pathname === "/library" &&
             (!isPages && user ? (
@@ -762,7 +781,8 @@ function Workspace() {
       </div>
       {authOpen && (
         <AuthDialog
-          open={authOpen}
+          open={!!authOpen}
+          registerFirst={authOpen === "register"}
           onClose={() => setAuthOpen(false)}
           onRecover={() => {
             setAuthOpen(false);
@@ -1117,18 +1137,20 @@ z.config({ jitless: true });
 
 function AuthDialog({
   open,
+  registerFirst,
   onClose,
   onRecover,
   tr,
   locale,
 }: {
   open: boolean;
+  registerFirst: boolean;
   onClose: () => void;
   onRecover: () => void;
   tr: Tr;
   locale: Locale;
 }) {
-  const [create, setCreate] = useState(false),
+  const [create, setCreate] = useState(registerFirst),
     [code, setCode] = useState<string | null>(null),
     [emailCode, setEmailCode] = useState<string | null>(null),
     [error, setError] = useState("");
@@ -1875,11 +1897,13 @@ function CoursePage({
 }
 function LibraryPage({
   publishing = false,
+  shop,
   locale,
   tr,
   search,
 }: {
   publishing?: boolean;
+  shop?: React.ReactNode;
   locale: Locale;
   tr: Tr;
   search: string;
@@ -1910,6 +1934,7 @@ function LibraryPage({
           "Lisez, enseignez et citez nos publications pédagogiques en français et en anglais.",
         )}
       />
+      {shop}
       {publishing && (
         <div className="group-resource-links">
           <Link className="button button-outline" href="/library"><Library size={17} />{tr("Digital library", "Bibliothèque")}</Link>

@@ -1,6 +1,7 @@
 import { isPages, publicPath } from "./base-path";
 export type Locale = "en" | "fr";
 export type User = {
+  can_manage_site?: boolean;
   id: string;
   email: string;
   display_name: string;

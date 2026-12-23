@@ -28,6 +28,9 @@ class EdenAdminAuthenticationForm(AdminAuthenticationForm):
 
 
 admin.site.login_form = EdenAdminAuthenticationForm
+admin.site.site_header = "UFALME Group"
+admin.site.site_title = "UFALME Group"
+admin.site.index_template = "management/index.html"
 
 
 class IdentityAdminPolicy:

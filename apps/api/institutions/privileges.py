@@ -16,15 +16,20 @@ TABLE_GROUPS = {
     "SELECT, INSERT": (
         "core_auditevent", "django_admin_log", "academy_lessoncompletion",
         "campus_report", "campus_mute", "studio_practiceattempt",
+        "bookshop_receipt",
     ),
+    "SELECT, UPDATE": ("editorial_homepage",),
     "SELECT, INSERT, DELETE": (
         "accounts_accountsession", "accounts_user_groups", "accounts_user_user_permissions",
-        "auth_group_permissions", "studio_question",
+        "auth_group_permissions", "studio_question", "participation_follow",
     ),
     "SELECT, INSERT, UPDATE": (
         "accounts_user", "institutions_membership", "academy_enrollment", "academy_certificate",
         "assistants_dailyusage", "campus_invite", "campus_contribution", "studio_submission",
         "teachers_work", "teachers_revision", "teachers_report", "teachers_rating",
+        "bookshop_order", "participation_post", "participation_flag", "participation_preference",
+        "participation_issue", "participation_delivery",
+        "bookshop_edition",
     ),
     "SELECT, INSERT, UPDATE, DELETE": (
         "django_session", "auth_group", "academy_course", "academy_lesson", "library_resource",
@@ -37,6 +42,8 @@ SEQUENCES = tuple(table + "_id_seq" for table in (
     "core_auditevent", "teachers_rating", "studio_submission", "studio_question",
     "studio_practiceattempt", "campus_invite", "campus_mute", "campus_report",
     "assistants_dailyusage",
+    "participation_post", "participation_flag", "participation_preference", "participation_issue",
+    "participation_delivery", "participation_follow",
 ))
 GRANTS = {name: set(permissions.split(", ")) for permissions, names in TABLE_GROUPS.items() for name in names}
 GRANTS.update({name: {"USAGE"} for name in SEQUENCES})

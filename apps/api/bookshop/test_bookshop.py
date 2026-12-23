@@ -1,0 +1,218 @@
+import hashlib
+import hmac
+import json
+import os
+import time
+from io import BytesIO
+from types import SimpleNamespace
+from unittest.mock import Mock
+from uuid import uuid4
+
+import pytest
+from cryptography.fernet import Fernet
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from pypdf import PdfReader
+from reportlab.pdfgen.canvas import Canvas
+from rest_framework.test import APIClient
+
+from . import provider
+from .models import Edition, Order, Receipt
+from .storage import location, vault
+
+pytestmark = pytest.mark.django_db
+BASE = "/api/v1/bookshop/"
+
+
+def customer(name):
+    client = APIClient()
+    user = get_user_model().objects.create_user(username=name, email=name + "@example.test")
+    client.force_authenticate(user)
+    return client
+
+
+@pytest.fixture
+def buyer():
+    return customer("buyer")
+
+
+@pytest.fixture(autouse=True)
+def config(monkeypatch, tmp_path):
+    cache.clear()
+    monkeypatch.setenv("UFALME_BOOK_ROOT", str(tmp_path))
+    monkeypatch.setenv("UFALME_BOOK_MODE", "sandbox")
+    monkeypatch.setenv("UFALME_BOOK_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("UFALME_STRIPE_KEY", "sk_test_" + uuid4().hex)
+    monkeypatch.setenv("UFALME_STRIPE_WEBHOOK_SECRET", "whsec_" + uuid4().hex)
+    yield
+    cache.clear()
+
+
+def publish(tmp_path):
+    source = tmp_path / "fixture.pdf"
+    canvas = Canvas(str(source))
+    for i in [1, 2]:
+        canvas.drawString(40, 300, f"Test copy {i}")
+        canvas.showPage()
+    canvas.save()
+    call_command(
+        "import_book", str(source), "--approved", "--amount-minor", "700", "--currency", "EUR",
+        "--language", "fr", "--title", "Document test",
+    )
+    return Edition.objects.get()
+
+
+def order(buyer, book):
+    response = buyer.post(f"{BASE}{book.id}/order/")
+    assert response.status_code == 200, response.content
+    return f"{BASE}orders/{response.data['id']}/checkout/"
+
+
+def test_local_private_delivery_and_repeated_downloads(buyer, tmp_path):
+    book = publish(tmp_path)
+    encrypted = location(vault()[0], book).read_bytes()
+    assert b"%PDF-" not in encrypted
+    public = APIClient()
+    path = f"{BASE}{book.pk}/download/"
+    assert public.get(BASE).data["results"][0]["access"] is None
+    assert public.post(f"{BASE}{book.pk}/order/").status_code == 403
+    assert public.get(path).status_code == 403
+    assert buyer.post(f"{BASE}{book.pk}/order/", {"amount_minor": 1}, format="json").status_code == 400
+    checkout = order(buyer, book)
+    assert order(buyer, book) == checkout
+    assert buyer.get(path).status_code == 404
+    other = customer("other")
+    assert other.post(checkout).status_code == 404
+    assert buyer.post(checkout, {"card": "never accepted"}, format="json").status_code == 400
+    for _ in range(2):
+        assert buyer.post(checkout).data["status"] == "paid"
+    assert Order.objects.count() == 1
+    assert other.get(path).status_code == 404
+    assert other.post(order(other, book)).data["status"] == "paid"
+    assert Order.objects.count() == 2
+    book.listed = False
+    book.save()
+    assert public.get(BASE).data["count"] == 0
+    assert buyer.get(BASE).data["results"][0]["access"] == "paid"
+    for client in [buyer, buyer, other]:
+        result = client.get(path)
+        assert result.status_code == 200
+        assert "attachment" in result["Content-Disposition"]
+        assert "no-store" in result["Cache-Control"]
+        reader = PdfReader(BytesIO(b"".join(result.streaming_content)))
+        licence = Order.objects.get(user=client.handler._force_user).id.hex
+        assert len(reader.pages) == 2
+        for page in reader.pages:
+            assert licence in page.extract_text()
+            assert "@example.test" not in page.extract_text()
+    assert buyer.get(path, HTTP_SEC_FETCH_SITE="cross-site").status_code == 404
+
+
+def test_disabled_and_environment_boundaries(settings, monkeypatch, buyer, tmp_path):
+    book = publish(tmp_path)
+    checkout = order(buyer, book)
+    monkeypatch.setenv("UFALME_BOOK_MODE", "off")
+    assert buyer.get(BASE).data["count"] == 0
+    assert buyer.post(checkout).status_code == 404
+    monkeypatch.setenv("UFALME_BOOK_MODE", "stripe_test")
+    assert buyer.post(checkout).status_code == 404
+    monkeypatch.setenv("UFALME_BOOK_MODE", "stripe_live")
+    monkeypatch.setenv("UFALME_STRIPE_KEY", "sk_live_" + uuid4().hex)
+    assert provider.mode() is None
+    monkeypatch.setenv("UFALME_BOOK_MODE", "sandbox")
+    settings.DEVELOPMENT = False
+    assert provider.mode() is None
+
+
+def test_invalid_and_tampered_master(tmp_path, buyer, monkeypatch):
+    book = publish(tmp_path)
+    with pytest.raises(CommandError):
+        call_command(
+            "import_book", str(tmp_path / "fixture.pdf"), "--approved", "--amount-minor", "700",
+            "--currency", "EUR", "--language", "fr", "--title", "Test",
+        )
+    checkout = order(buyer, book)
+    root, old_cipher = vault()
+    with monkeypatch.context() as changed:
+        changed.setenv("UFALME_BOOK_KEY", Fernet.generate_key().decode())
+        assert buyer.post(checkout).status_code == 503
+        assert Order.objects.get().state == "open"
+    assert buyer.post(checkout).data["status"] == "paid"
+    for damaged in [b"not encrypted", old_cipher.encrypt(b"another file")]:
+        location(root, book).write_bytes(damaged)
+        assert buyer.get(f"{BASE}{book.pk}/download/").status_code == 503
+
+
+@pytest.fixture
+def stripe_order(buyer, tmp_path, monkeypatch):
+    monkeypatch.setenv("UFALME_BOOK_MODE", "stripe_test")
+    sdk = Mock()
+    original_client = provider.client()
+    assert original_client.checkout.sessions
+    monkeypatch.setattr(provider, "client", lambda: sdk)
+    book = publish(tmp_path)
+    checkout = order(buyer, book)
+    current = Order.objects.get()
+    metadata = {"ufalme_order": str(current.id)}
+    sdk.payment_intents.retrieve.return_value.metadata.to_dict.return_value = metadata
+    sessions = sdk.checkout.sessions
+    session = SimpleNamespace(
+        id="cs_test_123", status="open", amount_total=700, currency="eur", livemode=False,
+        url="https://checkout.stripe.com/c/pay/example",
+    )
+    sessions.create.return_value = sessions.retrieve.return_value = session
+    assert buyer.post(checkout).data["url"] == session.url
+    assert buyer.post(checkout).data["url"] == session.url
+    assert sessions.create.call_count == 1
+    assert sessions.create.call_args.kwargs["options"]["idempotency_key"] == "ufalme-" + str(current.id)
+    assert sessions.create.call_args.kwargs["params"]["line_items"][0]["price_data"]["unit_amount"] == 700
+    return {
+        "id": "evt_" + uuid4().hex, "object": "event", "livemode": False,
+        "type": "checkout.session.completed",
+        "data": {"object": {
+            "object": "checkout.session", "id": session.id, "amount_total": 700, "currency": "eur",
+            "client_reference_id": str(current.id), "payment_intent": "pi_test_123", "metadata": metadata,
+            "mode": "payment", "payment_status": "paid", "status": "complete",
+        }},
+    }
+
+
+def send(event, delay=0, changed=False):
+    raw = json.dumps(event).encode()
+    now = str(int(time.time()) - delay)
+    secret = os.environ["UFALME_STRIPE_WEBHOOK_SECRET"]
+    signature = hmac.new(secret.encode(), now.encode() + b"." + raw, hashlib.sha256).hexdigest()
+    return APIClient().post(
+        BASE + "webhook/", raw + b" " if changed else raw, content_type="application/json",
+        HTTP_STRIPE_SIGNATURE=f"t={now},v1={signature}",
+    ).status_code
+
+
+def test_unconfirmed_order_and_inconsistent_receipts(stripe_order, buyer):
+    assert send(stripe_order, changed=True) == 403
+    assert send(stripe_order, delay=360) == 403
+    assert send({**stripe_order, "livemode": True}) == 403
+    for invalid in [{"amount_total": 2}, {"currency": "usd"}, {"id": "wrong"}, {"payment_status": "unpaid"}]:
+        assert send({**stripe_order, "data": {"object": {**stripe_order["data"]["object"], **invalid}}}) == 400
+    assert not Receipt.objects.exists()
+    assert buyer.get(f"{BASE}{Edition.objects.get().pk}/download/").status_code == 404
+
+
+@pytest.mark.parametrize("reason", ["charge.refunded", "charge.dispute.created"])
+@pytest.mark.parametrize("early", [False, True])
+def test_settlement_idempotence_and_reversals(stripe_order, buyer, reason, early):
+    path = f"{BASE}{Edition.objects.get().pk}/download/"
+    if not early:
+        assert send(stripe_order) == send(stripe_order) == 204
+        assert Receipt.objects.count() == 1
+        assert buyer.get(path).status_code == 200
+    reversal = {
+        **stripe_order, "type": reason, "id": "evt_" + uuid4().hex,
+        "data": {"object": {"object": "charge", "payment_intent": "pi_test_123"}},
+    }
+    assert send(reversal) == send(reversal) == 204
+    assert send({**stripe_order, "id": "evt_" + uuid4().hex}) == 204
+    assert Order.objects.get().state == "revoked"
+    assert buyer.get(path).status_code == 404

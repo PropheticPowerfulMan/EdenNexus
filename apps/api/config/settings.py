@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "rest_framework", "drf_spectacular", "channels", "accounts", "institutions",
     "academy", "library", "heritage", "discipleship", "core", "teachers", "studio", "billing", "campus", "assistants",
+    "participation", "bookshop", "editorial",
 ]
 MIDDLEWARE = [
     "core.middleware.SecurityHeadersMiddleware",
@@ -92,12 +93,21 @@ else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 CELERY_BROKER_URL = REDIS_URL or "memory://"
+SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"]["ForumCategory"] = "participation.models.Post.Category"
+SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"]["CourseCategory"] = [
+    ("academy", "Academy"), ("discipleship", "Discipleship"), ("heritage", "African heritage"),
+]
 CELERY_RESULT_BACKEND = REDIS_URL or "cache+memory://"
 CELERY_TASK_ALWAYS_EAGER = DEVELOPMENT and not REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+UFALME_PARTICIPATION_MAIL = os.getenv("UFALME_PARTICIPATION_MAIL", "false").lower() == "true"
+CELERY_BEAT_SCHEDULE = {
+    "participation-reminders": {"task": "participation.tasks.send_reminders", "schedule": 3600.0},
+    "participation-newsletter": {"task": "participation.tasks.send_newsletters", "schedule": 300.0},
+}
 EDEN_VERIFY_REGISTRATION_EMAIL = not DEVELOPMENT or os.getenv(
     "EDEN_VERIFY_REGISTRATION_EMAIL", "false"
 ).lower() == "true"

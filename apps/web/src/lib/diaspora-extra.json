@@ -1,0 +1,177 @@
+{
+  "AO": {
+    "name": "Associação da Comunidade Angolana de Almada",
+    "url": "https://acaa5.webnode.pt/sobre-nos/",
+    "location": "Almada · PT"
+  },
+  "CV": {
+    "name": "União dos Estudantes Cabo-Verdianos de Lisboa",
+    "url": "https://ueclisboa.wixsite.com/uecl",
+    "location": "Lisboa · PT"
+  },
+  "GW": {
+    "name": "Casa da Cultura da Guiné-Bissau",
+    "url": "https://casadaculturagb.org/faq",
+    "location": "Cacém · PT"
+  },
+  "MZ": {
+    "name": "Associação de Estudantes Moçambicanos em Portugal — Núcleo de Lisboa",
+    "url": "https://aemop-nl.webnode.pt/",
+    "location": "Lisboa · PT"
+  },
+  "GQ": {
+    "name": "Capellanías de Católicos Guineoecuatorianos en España",
+    "url": "https://www.capellaniascatolicosguineoecuatorianos.es/quienes-somos/",
+    "location": "Madrid · ES"
+  },
+  "GN": {
+    "name": "Association des Jeunes Guinéens de France",
+    "url": "https://ajgf.org/lassociation/",
+    "location": "Paris · FR"
+  },
+  "DZ": {
+    "name": "Amitié Franco-Algérienne",
+    "url": "https://www.helloasso.com/associations/amitie-franco-algerienne",
+    "location": "Île-de-France · FR"
+  },
+  "TN": {
+    "name": "Association Démocratique des Tunisiens en France",
+    "url": "https://adtf.fr/a-propos/",
+    "location": "Paris · FR"
+  },
+  "MA": {
+    "name": "Assas Maroc",
+    "url": "https://www.assas-universite.fr/fr/campus/associations/associations-etudiantes/assas-maroc",
+    "location": "Paris · FR"
+  },
+  "LY": {
+    "name": "Libyan Community Association Manchester",
+    "url": "https://libyancommunityassociation.com/",
+    "location": "Manchester · GB"
+  },
+  "EG": {
+    "name": "UCL Egyptian Society",
+    "url": "https://studentsunionucl.org/index.php/clubs-societies/egyptian-society/",
+    "location": "London · GB"
+  },
+  "EH": {
+    "name": "Asociación de Mujeres Saharauis en el País Vasco — La Liga",
+    "url": "https://www.euskadi.eus/gobierno-vasco/-/asociacion/asociacion-de-mujeres-saharauis-en-el-pais-vasco-la-liga/",
+    "location": "Bilbao · ES"
+  },
+  "MR": {
+    "name": "Association des jeunes Mauritaniens en France",
+    "url": "https://www.helloasso.com/associations/association-des-jeunes-mauritaniens-en-france",
+    "location": "France · FR"
+  },
+  "MG": {
+    "name": "Club1808 France",
+    "url": "https://club1808.com/club-1808-monde/",
+    "location": "Paris · FR"
+  },
+  "MU": {
+    "name": "Mauritius Port Louis Association (UK)",
+    "url": "https://mpla.uk/about-us",
+    "location": "London · GB"
+  },
+  "SC": {
+    "name": "Seychelles Social Club of Melbourne",
+    "url": "https://seychellesabroad.org/communities/australia/",
+    "location": "Melbourne · AU"
+  },
+  "KM": {
+    "name": "Association de la diaspora comorienne de Foumbouni",
+    "url": "https://maisondesassociations.marseille.fr/services/annuaire/association-de-la-diaspora-comorienne-de-foumbouni",
+    "location": "Marseille · FR"
+  },
+  "RW": {
+    "name": "Communauté Rwandaise de France",
+    "url": "https://www.crfrance.org/",
+    "location": "Paris · FR"
+  },
+  "NA": {
+    "name": "Community of Namibians in Great Britain",
+    "url": "https://www.thecngb.com/Services.php",
+    "location": "Great Britain · GB"
+  },
+  "BW": {
+    "name": "Botswana Community UK",
+    "url": "https://botswanauk.com/",
+    "location": "London · GB"
+  },
+  "LS": {
+    "name": "Basotho West Coast Association",
+    "url": "https://www.thelesothoconnection.org/tlc-board",
+    "location": "West Coast · US"
+  },
+  "SZ": {
+    "name": "United Eswatini Diaspora",
+    "url": "https://www.united-eswatini-diaspora.org/",
+    "location": "Pretoria · ZA"
+  },
+  "GA": {
+    "name": "Conseil des Gabonais de France",
+    "url": "https://gabonaisdefrance.org/le-cgf/le-bureau-executif/",
+    "location": "Paris · FR"
+  },
+  "TD": {
+    "name": "ACTRA",
+    "url": "https://www.helloasso.com/associations/actra",
+    "location": "Lyon · FR"
+  },
+  "CF": {
+    "name": "Communauté Centrafricaine de France",
+    "url": "https://www.helloasso.com/associations/communaute-centrafricaine-de-france",
+    "location": "Paris · FR"
+  },
+  "LR": {
+    "name": "Organization of Liberians in Minnesota",
+    "url": "https://www.olmbp.org/",
+    "location": "Minnesota · US"
+  },
+  "GM": {
+    "name": "Kombo Sillah Association UK",
+    "url": "https://www.ksa-uk.org/",
+    "location": "Bristol · GB"
+  },
+  "NE": {
+    "name": "Association des Nigériens en Île-de-France",
+    "url": "https://www.helloasso.com/associations/association-des-nigeriens-en-ile-de-france",
+    "location": "Île-de-France · FR"
+  },
+  "BF": {
+    "name": "Union des Associations Burkinabé de France",
+    "url": "https://www.coordinationsud.org/membre/union-des-associations-burkinabe-de-france/",
+    "location": "Paris · FR"
+  },
+  "ML": {
+    "name": "Conseil supérieur de la diaspora malienne de France",
+    "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/837939545",
+    "location": "Paris · FR"
+  },
+  "SN": {
+    "name": "Association des Étudiants Sénégalais de Sorbonne",
+    "url": "https://www.helloasso.com/associations/association-des-etudiants-senegalais-de-sorbonne",
+    "location": "Paris · FR"
+  },
+  "CG": {
+    "name": "Diaspora Congo Brazzaville",
+    "url": "https://www.pappers.fr/entreprise/diaspora-congo-brazzaville-dcb-752228676",
+    "location": "Paris · FR"
+  },
+  "ER": {
+    "name": "Eritrean Community Association for Development and Support",
+    "url": "https://ecads.org.uk/about/",
+    "location": "London · GB"
+  },
+  "DJ": {
+    "name": "Association Djiboutienne de France pour l’Amitié et la Solidarité",
+    "url": "https://www.helloasso.com/associations/association-djiboutienne-de-france-pour-l-amitie-et-la-solidarite",
+    "location": "Paris · FR"
+  },
+  "ET": {
+    "name": "Ethiopian Community in Britain",
+    "url": "https://www.ethiopiancommunity.co.uk/index.php",
+    "location": "London · GB"
+  }
+}

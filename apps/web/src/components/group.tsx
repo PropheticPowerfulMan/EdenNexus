@@ -12,6 +12,8 @@ import {
   MessagesSquare,
 } from "lucide-react";
 import { publicPath } from "@/lib/base-path";
+import { AnniversarySpotlight } from "./spotlight";
+import { useEditorial } from "./editorial";
 import type { Locale } from "@/lib/api";
 import styles from "./group.module.css";
 
@@ -68,18 +70,26 @@ function Scripture({ tr }: { tr: Tr }) {
 
 export function Welcome({ locale }: { locale: Locale }) {
   const tr = translate(locale);
+  const { copy, hero } = useEditorial(locale);
   return (
     <>
       <section className={styles.welcome} aria-labelledby="group-welcome">
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
-            {tr("Welcome to UFALME Group", "Bienvenue chez UFALME Group")}
+            {copy.welcome ||
+              tr("Welcome to UFALME Group", "Bienvenue chez UFALME Group")}
           </p>
           <h1 id="group-welcome">
-            {tr("Where Faith, Knowledge,", "Là où se rencontrent foi,")}{" "}
-            <em>{tr("and Creativity Meet", "savoir et créativité")}</em>
+            {copy.headline ||
+              tr("Where Faith, Knowledge,", "Là où se rencontrent foi,")}{" "}
+            <em>
+              {copy.emphasis ||
+                tr("and Creativity Meet", "savoir et créativité")}
+            </em>
           </h1>
-          <p className={styles.introduction}>{introduction(tr)}</p>
+          <p className={styles.introduction}>
+            {copy.introduction || introduction(tr)}
+          </p>
           <div className={styles.actions}>
             <Link className="button button-secondary" href="/education">
               {tr("Explore education", "Explorer les formations")}{" "}
@@ -90,23 +100,28 @@ export function Welcome({ locale }: { locale: Locale }) {
             </Link>
           </div>
         </div>
-        <div className={styles.landscape} aria-hidden="true">
+        <figure className={styles.landscape}>
           <img
-            src={publicPath("/hero-garden.svg")}
-            alt=""
+            src={hero}
+            width={1536}
+            height={1024}
             fetchPriority="high"
-            width={720}
-            height={440}
+            alt={
+              copy.heroAlt ||
+              tr(
+                "Birds shelter in the branches of a great tree grown from a mustard seed.",
+                "Les oiseaux trouvent refuge dans les branches d’un grand arbre né d’un grain de moutarde.",
+              )
+            }
           />
-          <img
-            src={publicPath("/ufalme-book.svg")}
-            alt=""
-            width={560}
-            height={242}
-          />
-        </div>
-        <p className={styles.motto}>{motto(tr)}</p>
+          <figcaption>
+            <em>{tr("The kingdom of heaven", "Le royaume des cieux")}</em>
+            <span>{tr("Matthew 13:31–32", "Matthieu 13:31–32")}</span>
+          </figcaption>
+        </figure>
+        <p className={styles.motto}>{copy.tagline || motto(tr)}</p>
       </section>
+      <AnniversarySpotlight locale={locale} />
       <Scripture tr={tr} />
       <div className={styles.portals}>
         {[
@@ -160,8 +175,8 @@ export function Welcome({ locale }: { locale: Locale }) {
           </h2>
         </div>
         <div>
-          <p>{foundations(tr)}</p>
-          <p>{generations(tr)}</p>
+          <p>{copy.foundations || foundations(tr)}</p>
+          <p>{copy.generations || generations(tr)}</p>
         </div>
       </section>
     </>

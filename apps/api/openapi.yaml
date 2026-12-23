@@ -501,6 +501,112 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/bookshop/:
+    get:
+      operationId: v1_bookshop_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/bookshop/{id}/download/:
+    get:
+      operationId: v1_bookshop_download_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/bookshop/{id}/order/:
+    post:
+      operationId: v1_bookshop_order_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/bookshop/orders/{id}/checkout/:
+    post:
+      operationId: v1_bookshop_orders_checkout_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/bookshop/webhook/:
+    post:
+      operationId: v1_bookshop_webhook_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/campus/:
     get:
       operationId: campus_memberships
@@ -840,6 +946,52 @@ paths:
               schema:
                 $ref: '#/components/schemas/Course'
           description: ''
+  /api/v1/editorial/:
+    get:
+      operationId: v1_editorial_retrieve
+      description: Current bilingual copy. Empty strings and null images select the
+        built-in defaults.
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomepageOutput'
+          description: ''
+  /api/v1/editorial/{slot}/{digest}.webp:
+    get:
+      operationId: v1_editorial_.webp_retrieve
+      description: Return the current hero or logo. Removed and superseded versions
+        return 404.
+      parameters:
+      - in: path
+        name: digest
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slot
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '404':
+          description: No response body
   /api/v1/health/:
     get:
       operationId: v1_health_retrieve
@@ -1119,6 +1271,202 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/participation/posts/:
+    get:
+      operationId: v1_participation_posts_retrieve
+      parameters:
+      - in: query
+        name: all
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: category
+        schema:
+          enum:
+          - progress
+          - mistakes
+          - outlook
+          - heritage
+          - education
+          - activities
+          - other
+          type: string
+          minLength: 1
+        description: |-
+          * `progress` - Progress
+          * `mistakes` - Lessons from mistakes
+          * `outlook` - Outlook
+          * `heritage` - Heritage
+          * `education` - Education
+          * `activities` - Community and diaspora activities
+          * `other` - Other
+      - in: query
+        name: country
+        schema:
+          type: string
+          maxLength: 2
+          minLength: 1
+      - in: query
+        name: page
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+          default: 1
+      - in: query
+        name: parent
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 9999
+          minimum: 1800
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+          description: ''
+    post:
+      operationId: v1_participation_posts_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForumPostForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ForumPostForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ForumPostForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/participation/posts/{id}/report/:
+    post:
+      operationId: v1_participation_posts_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlagForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FlagForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FlagForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/participation/preferences/:
+    get:
+      operationId: v1_participation_preferences_retrieve
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+          description: ''
+    patch:
+      operationId: v1_participation_preferences_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferences'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferences'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferences'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+          description: ''
+  /api/v1/participation/report/:
+    get:
+      operationId: v1_participation_report_retrieve
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+          maxLength: 2
+          minLength: 1
+        required: true
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 9999
+          minimum: 1800
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/resources/:
     get:
       operationId: v1_resources_list
@@ -1673,16 +2021,6 @@ components:
       - revision
       - title
       - title_fr
-    CategoryEnum:
-      enum:
-      - academy
-      - discipleship
-      - heritage
-      type: string
-      description: |-
-        * `academy` - Academy
-        * `discipleship` - Discipleship
-        * `heritage` - African heritage
     ChangePassword:
       type: object
       properties:
@@ -1763,9 +2101,12 @@ components:
       - recovery_codes
     CouponEnum:
       enum:
+      - UFALME-DEMO
       - EDEN-DEMO
       type: string
-      description: '* `EDEN-DEMO` - EDEN-DEMO'
+      description: |-
+        * `UFALME-DEMO` - UFALME-DEMO
+        * `EDEN-DEMO` - EDEN-DEMO
     Course:
       type: object
       properties:
@@ -1788,7 +2129,7 @@ components:
         summary_fr:
           type: string
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/CourseCategory'
         level:
           type: string
           maxLength: 30
@@ -1843,6 +2184,16 @@ components:
       - summary_fr
       - title
       - title_fr
+    CourseCategory:
+      enum:
+      - academy
+      - discipleship
+      - heritage
+      type: string
+      description: |-
+        * `academy` - Academy
+        * `discipleship` - Discipleship
+        * `heritage` - African heritage
     Decision:
       type: object
       properties:
@@ -1915,7 +2266,7 @@ components:
           type: string
           maxLength: 100
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/CourseCategory'
         lessons:
           type: array
           items:
@@ -2009,6 +2360,64 @@ components:
         * `interpretation` - Scholarly interpretation
         * `oral-tradition` - Oral tradition
         * `demonstration` - Demonstration content
+    FlagForm:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 5
+      required:
+      - reason
+    ForumCategory:
+      enum:
+      - progress
+      - mistakes
+      - outlook
+      - heritage
+      - education
+      - activities
+      - other
+      type: string
+      description: |-
+        * `progress` - Progress
+        * `mistakes` - Lessons from mistakes
+        * `outlook` - Outlook
+        * `heritage` - Heritage
+        * `education` - Education
+        * `activities` - Community and diaspora activities
+        * `other` - Other
+    ForumPostForm:
+      type: object
+      properties:
+        country:
+          type: string
+          maxLength: 2
+        year:
+          type: integer
+          maximum: 9999
+          minimum: 1800
+        category:
+          $ref: '#/components/schemas/ForumCategory'
+        title:
+          type: string
+          maxLength: 140
+          minLength: 3
+        body:
+          type: string
+          maxLength: 3000
+          minLength: 10
+        parent:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        adult:
+          type: boolean
+          writeOnly: true
+      required:
+      - adult
+      - body
     HistoricalArticle:
       type: object
       properties:
@@ -2066,6 +2475,24 @@ components:
       - title
       - title_fr
       - year
+    HomepageOutput:
+      type: object
+      properties:
+        en:
+          $ref: '#/components/schemas/LocalizedHomepage'
+        fr:
+          $ref: '#/components/schemas/LocalizedHomepage'
+        hero:
+          type: string
+          nullable: true
+        logo:
+          type: string
+          nullable: true
+      required:
+      - en
+      - fr
+      - hero
+      - logo
     JoinForm:
       type: object
       properties:
@@ -2149,6 +2576,42 @@ components:
       description: |-
         * `en` - en
         * `fr` - fr
+    LocalizedHomepage:
+      type: object
+      properties:
+        welcome:
+          type: string
+          maxLength: 120
+        headline:
+          type: string
+          maxLength: 130
+        emphasis:
+          type: string
+          maxLength: 90
+        introduction:
+          type: string
+          maxLength: 1200
+        tagline:
+          type: string
+          maxLength: 200
+        foundations:
+          type: string
+          maxLength: 1200
+        generations:
+          type: string
+          maxLength: 1200
+        heroAlt:
+          type: string
+          maxLength: 240
+      required:
+      - emphasis
+      - foundations
+      - generations
+      - headline
+      - heroAlt
+      - introduction
+      - tagline
+      - welcome
     Login:
       type: object
       properties:
@@ -2372,6 +2835,24 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedPreferences:
+      type: object
+      properties:
+        newsletter:
+          type: boolean
+        reminders:
+          type: boolean
+        countries:
+          type: array
+          items:
+            type: string
+            maxLength: 2
+          maxItems: 55
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+        adult:
+          type: boolean
+          writeOnly: true
     PaymentMethodEnum:
       enum:
       - card
@@ -2410,6 +2891,77 @@ components:
       required:
       - body
       - question
+    PostOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        country:
+          type: string
+          maxLength: 2
+        year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        category:
+          $ref: '#/components/schemas/ForumCategory'
+        title:
+          type: string
+          maxLength: 140
+        body:
+          type: string
+          maxLength: 3000
+        parent:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        replies:
+          type: integer
+          readOnly: true
+      required:
+      - body
+      - category
+      - country
+      - created_at
+      - id
+      - replies
+      - title
+      - year
+    PostPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostOutput'
+      required:
+      - count
+      - results
+    Preferences:
+      type: object
+      properties:
+        newsletter:
+          type: boolean
+        reminders:
+          type: boolean
+        countries:
+          type: array
+          items:
+            type: string
+            maxLength: 2
+          maxItems: 55
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+        adult:
+          type: boolean
+          writeOnly: true
     RatingInput:
       type: object
       properties:
@@ -2759,7 +3311,11 @@ components:
         mfa_enrollment_required:
           type: boolean
           readOnly: true
+        can_manage_site:
+          type: boolean
+          readOnly: true
       required:
+      - can_manage_site
       - display_name
       - email
       - id

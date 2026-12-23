@@ -1,0 +1,31 @@
+{% extends "admin/index.html" %}
+{% load static management %}
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'management/desk.css' %}">
+{% endblock %}
+{% block content %}
+{% if user.is_superuser %}
+{% management_data as desk %}
+<section class="uf-desk" aria-labelledby="uf-title">
+  <div class="uf-welcome">
+    <img src="{% static 'management/ufalme.svg' %}" alt="" width="51" height="56">
+    <div><small>UFALME GROUP</small><h1 id="uf-title">{% if desk.fr %}Gestion du site{% else %}Site management{% endif %}</h1></div>
+    <a href="/">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>
+  </div>
+  <div class="uf-cards">
+    {% for metric in desk.metrics %}
+    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong>{{ metric.title }}</a>
+    {% endfor %}
+  </div>
+  <h2>{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
+  <div class="uf-links">
+   {% for link in desk.links %}
+    <a href="{{ link.url }}"><small>{{ forloop.counter|stringformat:"02d" }} &nbsp; / &nbsp; {{ link.section }}</small><strong>{{ link.title }} ↗</strong></a>
+   {% endfor %}
+  </div>
+  <p>{% if desk.fr %}Les compteurs de la librairie concernent le mode configuré. Vérifiez la langue et relisez les contenus avant publication.{% else %}Bookshop counts reflect the configured mode. Check languages and review content before publishing.{% endif %}</p>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

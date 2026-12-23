@@ -29,9 +29,9 @@ We seek to equip present and future generations with the knowledge, values, and 
 | Contact | Contact | `/contact` |
 | Forum | Forum | `/forum` |
 
-The repository and installed app retain their original technical identifiers and `/EdenNexus/` scope. The earlier standalone pages remain available through their existing links. Project checklists can be downloaded. Forum conversations are temporary exercises on the current page, with no shared posts. Contact prepares a message for review. To prefill its recipient, set the optional public build variable `NEXT_PUBLIC_UFALME_CONTACT_EMAIL` in the GitHub Actions repository variables or in the web build environment. Never use a secret here.
+The app retains its `/EdenNexus/` scope. The [African calendar](https://propheticpowerfulman.github.io/EdenNexus/calendar/) includes an annual iCalendar export, sourced country records and a diaspora directory. Public hosting offers discussion questions. The connected site adds moderated posts and reports, invitations and a newsletter with separate opt-ins, a private bookshop and a superuser workspace at `/admin/`. Contact prepares a draft for review. Set the optional public variable `NEXT_PUBLIC_UFALME_CONTACT_EMAIL` at build time to prefill its recipient.
 
-Les anciennes adresses restent accessibles. Les fiches de projet se téléchargent avec les étapes cochées. Les discussions du forum sont locales et disparaissent en quittant la page. La rubrique Contact prépare un brouillon à relire dans votre messagerie.
+Consultez le [guide de mise en ligne et de configuration du domaine](docs/mise-en-ligne.md), le [calendrier](docs/anniversaries.md), le [forum et les envois](docs/participation.md), la [librairie](docs/bookshop.md) et la [gestion éditoriale](docs/editorial.md). Les comptes, les envois et les ventes nécessitent le serveur connecté. Les références aux associations ne constituent pas des partenariats.
 
 The [English PDF](docs/user-guides/public/eden-nexus-en.pdf) and [French PDF](docs/user-guides/public/eden-nexus-fr.pdf) preserve the original EDEN NEXUS edition, including its credits, screenshots and seven-section menu. The bilingual online reader offers the current eight-section menu separately. Install the app from the sign-in dialog or the manual page.
 
@@ -59,7 +59,7 @@ This is a bilingual development build for local use with fictional adult account
 | Connect and Institutions | [Single-use campus invitations, membership roles, moderation and course totals](docs/campus.md), [PostgreSQL access policies](docs/security/tenants.md) | No direct messaging. Child safeguarding and real deployment permissions still need independent verification. |
 | Assistants | [Eight modes for approved-source retrieval](docs/assistants.md), citations, bilingual comparison, daily quota | Local search without a generative model, embeddings or third-party calls |
 | Membership | [Signed sandbox billing simulation](docs/billing.md) for cards and mobile money | No funds, paid privileges or production accounts |
-| Administration | Django staff management at /admin/ on the API origin, explicit review permissions, audit events | Operations dashboard, production access review and disaster recovery exercises remain open |
+| Administration | Superuser workspace at /admin/ on the API origin, homepage editor, book and moderation tools, role management and audit events | Production access review and disaster recovery exercises remain open |
 
 Read the [roadmap](docs/architecture/roadmap.md), [acceptance matrix](docs/testing/acceptance-matrix.md) and [test report](docs/testing/report.md). No live provider credentials are needed.
 

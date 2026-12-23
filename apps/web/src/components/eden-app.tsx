@@ -435,11 +435,16 @@ function Workspace() {
       aria-label={label}
       href={href}
       aria-current={pathname === href ? "page" : undefined}
+      data-contact={href === "/contact" ? "" : undefined}
       className={pathname === href ? "nav-link active" : "nav-link"}
     >
       <Icon size={20} />
       <span>{label}</span>
-      {pathname === href && <span className="active-dot" />}
+      {href === "/contact" ? (
+        <ArrowUpRight size={16} aria-hidden />
+      ) : (
+        pathname === href && <span className="active-dot" />
+      )}
     </Link>
   );
   return (

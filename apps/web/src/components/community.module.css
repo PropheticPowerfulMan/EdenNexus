@@ -90,6 +90,45 @@
 .actions {
   margin-top: 14px;
 }
+.letter .prepare {
+  min-height: 50px;
+  padding: 8px 18px 8px 10px;
+  gap: 12px;
+  border-radius: 999px;
+  border-color: #c9a45c;
+  background: #123d30;
+  color: #fcfaf2;
+  font-size: 13px;
+  white-space: normal;
+  box-shadow: 0 4px 12px #0b191517;
+}
+.letter .prepare svg:first-child {
+  background: #efd6a1;
+  color: #123d30;
+  border-radius: 50%;
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.letter .prepare:is(:hover, :focus-visible) {
+  background: #1c5542;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prepare svg:last-child {
+    transition: transform 160ms ease;
+  }
+  .prepare:is(:hover, :focus-visible) svg:last-child {
+    transform: translateX(3px);
+  }
+}
+@container (max-width: 440px) {
+  .letter .prepare {
+    width: 100%;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
 .actions {
   display: flex;
   align-items: center;

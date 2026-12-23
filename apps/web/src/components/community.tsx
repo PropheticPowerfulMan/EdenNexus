@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { ArrowUpRight, Copy, Mail, PenLine } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Copy, Mail, PenLine } from "lucide-react";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import styles from "./community.module.css";
@@ -166,9 +166,10 @@ export function ContactPage({ locale }: Props) {
               "1 200 caractères maximum. Évitez les informations confidentielles.",
             )}
           </p>
-          <Button type="submit">
-            <PenLine size={17} aria-hidden />
+          <Button type="submit" className={styles.prepare}>
+            <PenLine size={18} aria-hidden />
             {t("Prepare message", "Préparer le message")}
+            <ArrowRight size={16} aria-hidden />
           </Button>
         </form>
         <aside className={styles.note}>

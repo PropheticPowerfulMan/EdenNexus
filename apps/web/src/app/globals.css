@@ -4223,6 +4223,43 @@ body {
   width: 100%;
   text-align: left;
 }
+.sidebar .nav-link[data-contact] {
+  background: #efcd800e;
+  color: #f4d9a0;
+  box-shadow: inset 0 0 0 1px #ddbd796b;
+  border-radius: 11px;
+  font-weight: 600;
+}
+.sidebar .nav-link[data-contact] > svg {
+  opacity: 1;
+  stroke-width: 1.7;
+}
+.sidebar .nav-link[data-contact]:is(:hover, :focus-visible) {
+  background: #efcd8026;
+  color: #ffebbf;
+  box-shadow: inset 0 0 0 1px #ddbd79;
+}
+.sidebar .nav-link[data-contact].active,
+.button.contact-link {
+  background: #f1dbac;
+  color: #123d30;
+  box-shadow: inset 0 0 0 1px #d1ac63;
+}
+.button.contact-link {
+  border-radius: 999px;
+  font-size: 12px;
+}
+.button.contact-link:is(:hover, :focus-visible) {
+  background: #f9e8c2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.nav-link[data-contact], .contact-link) > svg:last-child {
+    transition: transform 160ms ease;
+  }
+  :is(.nav-link[data-contact], .contact-link):is(:hover, :focus-visible) > svg:last-child {
+    transform: translate(2px, -2px);
+  }
+}
 .sidebar nav, .sidebar-bottom {flex-shrink:0}
 .sidebar .sidebar-signature {white-space:normal;line-height:1.6;text-align:center;font-size:9px;letter-spacing:1px}
 .group-resource-links, .guide-navigation:not([hidden]) {

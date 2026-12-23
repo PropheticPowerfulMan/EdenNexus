@@ -9,6 +9,7 @@ import {
   Headphones,
   Users,
   Feather,
+  Mail,
   MessagesSquare,
 } from "lucide-react";
 import { publicPath } from "@/lib/base-path";
@@ -252,8 +253,9 @@ export function GroupStory({ tr }: { tr: Tr }) {
           {tr("Explore our projects", "Découvrir nos projets")}{" "}
           <ArrowRight size={16} />
         </Link>
-        <Link href="/contact" className="button button-outline">
-          {tr("Contact us", "Nous contacter")} <ArrowUpRight size={16} />
+        <Link href="/contact" className="button contact-link">
+          <Mail size={17} aria-hidden />
+          {tr("Contact us", "Nous contacter")} <ArrowUpRight size={16} aria-hidden />
         </Link>
       </div>
     </>

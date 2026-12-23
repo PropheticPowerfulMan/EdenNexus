@@ -1,6 +1,7 @@
 // Included and hashed before Next's scripts in the static Pages export.
 // A broken cached chunk can prevent every React control from starting.
 (() => {
+  const scope = "__EDEN_PAGES_SCOPE__";
   const retried = new Set();
   let ready = false;
   let warning;
@@ -40,7 +41,8 @@
     const url = new URL(original.src);
     if (
       url.origin !== location.origin ||
-      !/^\/EdenNexus\/_next\/static\/chunks\/[\w./%-]+\.js$/.test(url.pathname)
+      !url.pathname.startsWith(scope) ||
+      !/^_next\/static\/chunks\/[\w./%-]+\.js$/.test(url.pathname.slice(scope.length))
     )
       return;
     if (url.searchParams.has("eden_retry")) return recover();

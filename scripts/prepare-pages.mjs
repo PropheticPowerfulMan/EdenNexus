@@ -11,15 +11,20 @@ import { createHash } from "node:crypto";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 const out = fileURLToPath(new URL("../apps/web/out/", import.meta.url));
+const domain = process.env.EDEN_PAGES_DOMAIN || "";
+if (domain && domain !== "ufalmegroup.com")
+  throw new Error("EDEN_PAGES_DOMAIN must be empty or ufalmegroup.com");
+const expectedScope = domain ? "/" : "/EdenNexus/";
+const nextPrefix = expectedScope + "_next/";
 const html = await readFile(join(out, "index.html"), "utf8");
-if (!html.includes("/EdenNexus/_next/"))
-  throw new Error("Build with EDEN_PAGES=true first.");
+if (!html.includes('src="' + nextPrefix))
+  throw new Error("Build with EDEN_PAGES=true and the same EDEN_PAGES_DOMAIN first.");
 
 // Tie each public worker's document requests to the same version as the UI.
-const { version, scope } = JSON.parse(
+const { app, version, scope } = JSON.parse(
   await readFile(join(out, "app-version.json"), "utf8"),
 );
-if (scope !== "/EdenNexus/" || !/^[0-9a-f]{64}$/.test(version))
+if (app !== "eden-nexus" || scope !== expectedScope || !/^[0-9a-f]{64}$/.test(version))
   throw new Error("Invalid public release manifest");
 const workerPath = join(out, "sw.js");
 const worker = await readFile(workerPath, "utf8");
@@ -88,7 +93,9 @@ console.log("Static route aliases added:", count);
 // scripts in the final HTML and restrict all other assets to this project.
 const recovery = (
   await readFile(new URL("./pages-recovery.js", import.meta.url), "utf8")
-).replace(/\r\n?/g, "\n");
+).replace(/\r\n?/g, "\n").replace("__EDEN_PAGES_SCOPE__", scope);
+if (!recovery.includes('const scope = "' + scope + '"'))
+  throw Error("Startup recovery and release scope do not match");
 if (/<\/script/i.test(recovery)) throw Error("Unsafe startup recovery script");
 let secured = 0;
 for (const file of await readdir(out, { recursive: true })) {
@@ -96,7 +103,7 @@ for (const file of await readdir(out, { recursive: true })) {
   const destination = join(out, file);
   let source = await readFile(destination, "utf8");
   if (source.includes('http-equiv="Content-Security-Policy"')) continue;
-  if (source.includes("/EdenNexus/_next/static/chunks/")) {
+  if (source.includes(nextPrefix + "static/chunks/")) {
     source = source.replace(
       /<head>(?:\s*<meta\s+charset=[^>]+>)?/i,
       (head) => head + "<script>" + recovery + "</script>",
@@ -108,7 +115,7 @@ for (const file of await readdir(out, { recursive: true })) {
   )) {
     const src = match[1].match(/\bsrc\s*=\s*["']([^"']+)["']/i);
     if (src) {
-      if (!src[1].startsWith("/EdenNexus/_next/") && src[1] !== "./offline.js")
+      if (!src[1].startsWith(nextPrefix) && src[1] !== "./offline.js")
         throw new Error("Unapproved public script in " + file);
       continue;
     }

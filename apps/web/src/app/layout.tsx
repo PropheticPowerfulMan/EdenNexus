@@ -12,7 +12,17 @@ export const metadata: Metadata = {
   description:
     "Advancing Knowledge - Upholding Truth - Transforming Generations. Discover biblical perspectives on education, publishing, media and cultural heritage.",
   manifest: publicPath("/manifest.webmanifest"),
-  icons: { icon: publicPath("/icon.svg"), apple: publicPath("/icon-192.png") },
+  icons: {
+    icon: [
+      { url: publicPath("/favicon-32.png?v=ufalme-2"), type: "image/png", sizes: "32x32" },
+      { url: publicPath("/icon.svg?v=ufalme-2"), type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: {
+      url: publicPath("/apple-touch-icon.png?v=ufalme-2"),
+      type: "image/png",
+      sizes: "180x180",
+    },
+  },
   applicationName: "UFALME Group",
   appleWebApp: { capable: true, title: "UFALME" },
 };

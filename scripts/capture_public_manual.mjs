@@ -6,13 +6,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { join } from "node:path";
 
+import { site, scope } from "../tests/pages/target.mjs";
 const preview = process.env.EDEN_PUBLIC_PREVIEW;
-if (
-  preview &&
-  !/^http:\/\/(localhost|127\.0\.0\.1):\d+\/EdenNexus\/$/.test(preview)
-)
-  throw Error("Use a loopback static server under /EdenNexus/");
-const base = preview || "https://propheticpowerfulman.github.io/EdenNexus/";
+if (preview && (!/^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(preview) ||
+    new URL(preview).pathname !== scope))
+  throw Error("Use a loopback static server with the configured Pages scope");
+const base = preview || site;
 const dir = "docs/screenshots/public-manual";
 const browser = await chromium.launch({
   executablePath:
@@ -49,7 +48,7 @@ async function illustrate(lang) {
   const release = await (
     await context.request.get(base + "app-version.json", { timeout: 90000 })
   ).json();
-  assert.equal(release.scope, "/EdenNexus/");
+  assert.equal(release.scope, scope);
   const fr = lang === "fr";
   const menu = page.locator("#eden-sidebar nav a");
   const log = [];
@@ -72,7 +71,7 @@ async function illustrate(lang) {
     );
     assert.deepEqual(
       nav.map((link) => link.path.replace(/\/$/, "")),
-      routes.map((r) => "/EdenNexus" + (r ? "/" + r : "")),
+      routes.map((r) => (scope + r).replace(/\/$/, "")),
     );
     await page.evaluate(async () => {
       await document.fonts.ready;

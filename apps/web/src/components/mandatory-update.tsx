@@ -243,7 +243,7 @@ export function MandatoryUpdate() {
           onInteractOutside={(event) => event.preventDefault()}
         >
           <div className={styles.mark}>
-            <img width="40" height="40" alt="" src={publicPath("/icon.svg")} />
+            <img width="40" height="40" alt="" src={publicPath("/icon.svg?v=ufalme-2")} />
             UFALME Group
           </div>
           <Dialog.Title>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { scope } from "./target.mjs";
 
 // Both the interface and the illustrated guides must match this contract.
 const destinations = [
@@ -18,11 +19,11 @@ const homeHeading = {
   fr: "Là où se rencontrent foi, savoir et créativité",
 };
 
-function menu(lang) {
+function menu(lang, prefix = scope) {
   return destinations.map(([slug, en, fr]) => ({
     slug,
     label: lang === "fr" ? fr : en,
-    path: "/EdenNexus/" + slug,
+    path: prefix + slug,
   }));
 }
 
@@ -42,7 +43,10 @@ export function verifyPublicGuide(guide, lang) {
     assert.ok(title.trim() && text.trim());
     assert.doesNotMatch(title + "\n" + text, /EDEN NEXUS|Founder and Concept Designer|Fondateur et concepteur|superadmin|\/admin\//i);
   }
-  const expected = menu(lang);
+  // The guide records the exact URLs on which its 4K images were captured.
+  const captured = guide.navigation[0].path;
+  assert.ok(["/", "/EdenNexus", "/EdenNexus/"].includes(captured));
+  const expected = menu(lang, captured === "/" ? "/" : "/EdenNexus/");
   assert.equal(guide.navigation.length, expected.length);
   let offset = 0;
   for (const [index, { label, path }] of expected.entries()) {
@@ -147,7 +151,7 @@ export async function verifyPublicNavigation(page, wait) {
           const text = await readFile(await file.path(), "utf8");
           assert.equal(file.suggestedFilename(), "ufalme-reading-circle-" + lang + ".txt");
           assert.ok(text.includes("[x] ") && text.includes("[ ] "));
-          assert.ok(text.includes(new URL("/EdenNexus/", page.url()).href));
+          assert.ok(text.includes(new URL(scope, page.url()).href));
         }
         if (mobile) {
           await wait(opener).toHaveAttribute("aria-expanded", "false");
@@ -186,7 +190,7 @@ async function verifyStandaloneRoutes(page, lang, wait) {
   };
   const current = page.url();
   for (const [slug, labels] of Object.entries(headings)) {
-    const path = "/EdenNexus/" + slug;
+    const path = scope + slug;
     const response = await page.goto(new URL(path + "/", current).href, {
       waitUntil: "domcontentloaded",
     });

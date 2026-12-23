@@ -1,3 +1,5 @@
+import { publicPath } from "@/lib/base-path";
+
 export const dynamic = "force-static";
 
 export function GET() {
@@ -7,7 +9,7 @@ export function GET() {
   }
   return Response.json({
     app: "eden-nexus",
-    scope: process.env.NEXT_PUBLIC_EDEN_PAGES === "true" ? "/EdenNexus/" : "/",
+    scope: publicPath("/"),
     version,
   });
 }

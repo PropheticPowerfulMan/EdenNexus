@@ -6,11 +6,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { verifyPublicLinks } from "./navigation.mjs";
+import { site as base, scope as expectedScope } from "./target.mjs";
 
 const phase = process.argv[2];
 assert.ok(["before", "after", "reopen"].includes(phase));
-const base = "https://propheticpowerfulman.github.io/EdenNexus/";
-const root = resolve("tmp/pages-restart");
+const root = resolve(expectedScope === "/" ? "tmp/ufalme-restart" : "tmp/pages-restart");
 await mkdir(root, { recursive: true });
 const wait = expect.configure({ timeout: 60000 });
 const executablePath =
@@ -34,7 +34,7 @@ async function run(step) {
       base + "app-version.json?test=" + Date.now(),
     );
     const { version, scope } = await response.json();
-    assert.equal(scope, "/EdenNexus/");
+    assert.equal(scope, expectedScope);
     assert.match(version, /^[0-9a-f]{64}$/);
     console.log(step, version);
     const address = base + "manual/";
@@ -91,18 +91,25 @@ async function run(step) {
       ).toBeVisible();
     }
     await wait(read).toBeEnabled();
-    const pages = step === "before" ? 12 : 18;
+    const pages = 18;
     await wait(page.getByText(new RegExp("\\b" + pages + " pages\\b"))).toHaveCount(2);
     const brand = page.locator("#eden-sidebar a.brand");
     const links = page.locator("#eden-sidebar nav a");
-    // Only the pre-deployment profile can be on the previous brand.
-    const previousBrand =
-      step === "before" && (await brand.innerText()).includes("EDEN NEXUS");
-    if (previousBrand) {
-      await wait(links).toHaveCount(7);
-    } else {
-      await wait(brand).toHaveAccessibleName("UFALME Group");
-      await verifyPublicLinks(links, "fr", wait);
+    await wait(brand).toHaveAccessibleName("UFALME Group");
+    await verifyPublicLinks(links, "fr", wait);
+    if (step !== "before") {
+      const current = await page.evaluate(async (base) => {
+        const keys = await caches.keys();
+        const manifest = await (await fetch(new URL("manifest.webmanifest", base))).json();
+        const stored = await Promise.all(manifest.icons.map(async (icon) =>
+          !!(await caches.match(new URL(icon.src, base)))));
+        return { keys, stored, icons: manifest.icons.map((icon) => icon.src) };
+      }, base);
+      assert.ok(current.keys.includes("eden-public:" + scope + ":v9"));
+      assert.ok(!current.keys.includes("eden-public:" + scope + ":v8"));
+      assert.deepEqual(current.stored, [true, true, true, true]);
+      assert.ok(current.icons.every((src) => src.endsWith("?v=ufalme-2")));
+      console.log("Updated icon cache OK", current.icons.length);
     }
     await wait(dialog).toBeHidden();
     await page.screenshot({

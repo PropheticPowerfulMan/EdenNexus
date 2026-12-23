@@ -13,8 +13,10 @@ import {
 } from "./navigation.mjs";
 import { verifyMobileBar } from "./mobile.mjs";
 
+import { site, scope as prefix } from "./target.mjs";
+import "./icons.mjs";
+
 const root = resolve("apps/web/out");
-const prefix = "/EdenNexus/";
 const remote = process.argv.includes("--published");
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -74,7 +76,7 @@ if (!remote)
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base =
   (remote
-    ? "https://propheticpowerfulman.github.io"
+    ? new URL(site).origin
     : "http://127.0.0.1:" + server.address().port) + prefix;
 const path =
   process.env.EDEN_CHROMIUM_PATH ||
@@ -206,6 +208,11 @@ try {
   assert.equal(manifest, base + "manifest.webmanifest");
   const data = await (await context.request.get(manifest)).json();
   assert.equal(data.name, "UFALME Group");
+  assert.deepEqual(data, JSON.parse(await readFile("apps/web/public/manifest.webmanifest", "utf8")));
+  assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"),
+    prefix + "apple-touch-icon.png?v=ufalme-2");
+  assert.equal(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href"),
+    prefix + "icon.svg?v=ufalme-2");
   for (const key of ["scope", "start_url"])
     assert.equal(new URL(data[key], manifest).href, base);
   const scope = await page.evaluate(async () =>
@@ -563,7 +570,7 @@ try {
   await page.goto(base + "listen/");
   await wait(page.locator("audio")).toHaveAttribute(
     "src",
-    /EdenNexus\/listen\/.*-fr\.wav$/,
+    new RegExp("^" + prefix + "listen/.*-fr\\.wav$"),
   );
   // Simulate one changed manifest only in this browser. Load all other
   // resources, including the registered worker and the refreshed page, normally.
@@ -680,6 +687,16 @@ try {
   await wait(
     page.getByRole("heading", { name: /Offline library/ }),
   ).toBeVisible();
+  await page.locator("header img").evaluate((image) => image.decode());
+  assert.deepEqual(await page.evaluate(async () => {
+    const manifest = await (await fetch("./manifest.webmanifest")).json();
+    return Promise.all(manifest.icons.map(async ({src}) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image.naturalWidth;
+    }));
+  }), data.icons.map((i) => parseInt(i.sizes, 10)));
   assert.deepEqual(faults, []);
   console.log(
     "PASS · bilingual reader, public course, installation scope, audio paths, offline fallback, no private API requests",

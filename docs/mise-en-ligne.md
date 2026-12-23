@@ -4,7 +4,26 @@
 
 Le [prototype public](https://propheticpowerfulman.github.io/EdenNexus/) permet d’explorer le calendrier, les fiches, les sources et les sujets de discussion. Les personnes peuvent importer les rappels au format iCalendar. GitHub Pages héberge ces fichiers statiques. [Les conditions de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) excluent la boutique en ligne. Ni les comptes, ni les envois, ni les PDF commerciaux ne doivent y être installés.
 
-Pour la version complète, je recommande une seule origine HTTPS, par exemple `https://www.votre-domaine.example`, et une passerelle qui distribue `/api/` et `/admin/` à Django, `/static/` aux fichiers Django collectés, et les autres chemins à Next.js. Conserver la propriété du domaine chez Squarespace.
+L’adresse cible est `https://ufalmegroup.com`. Rediriger `www.ufalmegroup.com` vers cette adresse. Pour la version complète, la passerelle distribue `/api/` et `/admin/` à Django, `/static/` aux fichiers Django collectés, et les autres chemins à Next.js. Conserver la propriété du domaine chez Squarespace.
+
+## Raccorder le prototype à ufalmegroup.com
+
+Le dépôt accepte les deux adresses de publication. Laisser la variable GitHub Actions `EDEN_PAGES_DOMAIN` vide tant que le prototype utilise `/EdenNexus/`. La valeur `ufalmegroup.com` active la compilation pour la racine `/`. Elle ne modifie aucun enregistrement DNS.
+
+1. Exporter la zone DNS depuis [Squarespace](https://account.squarespace.com/domains/managed/ufalmegroup.com). Conserver les enregistrements de courrier, y compris les MX, SPF, DKIM, DMARC et les vérifications de propriété.
+2. Depuis [les paramètres Pages du compte GitHub](https://github.com/settings/pages), ajouter `ufalmegroup.com`, reporter le TXT de vérification indiqué dans Squarespace et vérifier la propriété. [Conserver ce TXT](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages).
+3. Pendant la bascule, enregistrer `ufalmegroup.com` sous Custom domain dans [Pages du dépôt](https://github.com/PropheticPowerfulMan/EdenNexus/settings/pages). Cette opération peut rediriger immédiatement l’ancienne URL. L’export Actions n’utilise pas de fichier CNAME.
+4. Dans [DNS de Squarespace](https://support.squarespace.com/hc/fr-fr/articles/31119879125645-Enregistrements-DNS-pour-l-h%C3%A9bergement-web), utiliser le paramètre prédéfini GitHub Pages. Vérifier les [cibles officielles](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Les quatre A du domaine racine doivent pointer vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153`. Le CNAME de `www` doit viser `propheticpowerfulman.github.io` sans chemin. Ne remplacer que les cibles web concurrentes.
+5. Dans [les variables Actions](https://github.com/PropheticPowerfulMan/EdenNexus/settings/variables/actions), renseigner `EDEN_PAGES_DOMAIN` avec `ufalmegroup.com`, puis lancer [la publication Pages](https://github.com/PropheticPowerfulMan/EdenNexus/actions/workflows/pages.yml) sur `main`. Attendre la propagation DNS et la délivrance du certificat, activer Enforce HTTPS et vérifier les deux noms. Si le contrôle de publication a précédé le certificat, relancer le contrôle après délivrance.
+6. Vérifier le manifeste, les icônes, les liens directs, le lecteur, le calendrier et l’installation sur le domaine définitif. Une PWA déjà installée sur github.io conserve son origine. Garder les fichiers hors ligne utiles et installer la PWA depuis le nouveau domaine.
+
+Pour revenir au chemin du dépôt, rétablir les anciennes cibles DNS avant de détacher le domaine de Pages, retirer la variable Actions et republier. Éviter de laisser une zone pointée vers un domaine GitHub sans rattachement.
+
+## Hébergement connecté sur un VPS LWS
+
+Pour un premier serveur unique, le [VPS KVM L avec Docker](https://www.lws.fr/vps-docker.php) fournit 6 vCores, 12 Go de mémoire et 200 Go de stockage NVMe. Il s’agit d’une hypothèse de dimensionnement à tester avec le vrai PDF, les tâches d’envoi et les pointes de fréquentation. L’administration du système, les sauvegardes externes, l’envoi de courrier et les comptes de paiement restent à organiser. [Ressources et limites LWS](https://aide.lws.fr/base/serveurs-dedies-vps-kvm/Demarrage/vps-kvm-formules-ressources-sauvegardes-limites).
+
+Pour passer au VPS, compiler Next.js sans `EDEN_PAGES`. Utiliser la même origine HTTPS et une terminaison TLS qui transmet correctement le protocole à Django. Conserver PostgreSQL et Redis sur un réseau privé. Isoler les permissions de migration et d’exécution. Vérifier la préproduction avant de remplacer les adresses de Pages par celles attribuées au VPS. Une fois le routage et le certificat du VPS vérifiés, détacher le domaine de Pages et désactiver la publication du prototype ou rétablir son chemin de dépôt.
 
 | Choix | À prévoir | Point à vérifier avant paiement |
 |---|---|---|

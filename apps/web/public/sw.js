@@ -3,17 +3,24 @@ const scope = new URL(self.registration.scope);
 // The static export substitutes its verified release ID. The API-backed
 // application never rewrites a navigation or its query string.
 const pagesRelease = "__EDEN_PAGES_RELEASE__";
+// A public custom domain and a connected installation can both use scope "/".
+const staticPages = /^[a-f0-9]{64}$/.test(pagesRelease);
 const cachePrefix = "eden-public:" + scope.pathname + ":";
-const cacheName = cachePrefix + "v8";
+const cacheName = cachePrefix + "v9";
 const offline = new URL("offline.html", scope).href;
+const manifest = new URL("manifest.webmanifest", scope).href;
 const shell = [
   "offline.html",
   "offline.js",
   "scrollbars.css?v=6",
   "logo.svg",
-  "icon.svg",
-  "icon-192.png",
-  "icon-512.png",
+  "icon.svg?v=ufalme-2",
+  "favicon-32.png?v=ufalme-2",
+  "apple-touch-icon.png?v=ufalme-2",
+  "icon-192.png?v=ufalme-2",
+  "icon-512.png?v=ufalme-2",
+  "maskable-192.png?v=ufalme-2",
+  "maskable-512.png?v=ufalme-2",
   "manifest.webmanifest",
 ].map((file) => new URL(file, scope).href);
 
@@ -84,11 +91,11 @@ async function publicChunk(request, url) {
 }
 
 function navigate(request, url) {
-  if (scope.pathname !== "/EdenNexus/") return fetch(request);
+  if (!staticPages) return fetch(request);
   // A CDN can still serve the preceding document at the canonical path,
   // even after the one-time confirmation URL loaded the new release.
   // Partition only public directory HTML by build, keeping history intact.
-  if (!url.search && url.pathname.endsWith("/") && /^[a-f0-9]{64}$/.test(pagesRelease)) {
+  if (!url.search && url.pathname.endsWith("/")) {
     url.searchParams.set("__eden_doc", pagesRelease);
     return fetch(url, {
       cache: "no-cache",
@@ -113,11 +120,19 @@ self.addEventListener("fetch", (event) => {
     return;
 
   if (
-    scope.pathname === "/EdenNexus/" &&
+    staticPages &&
     request.destination === "script" &&
-    /^\/EdenNexus\/_next\/static\/chunks\/[\w./%-]+\.js$/.test(url.pathname)
+    /^_next\/static\/chunks\/[\w./%-]+\.js$/.test(url.pathname.slice(scope.pathname.length))
   ) {
     event.respondWith(publicChunk(request, url));
+  } else if (url.href === manifest) {
+    // Let installed apps discover changed icon URLs. The install-time copy
+    // remains available offline and matches this worker's icon set.
+    event.respondWith(
+      fetch(request, { cache: "no-cache", credentials: "omit", redirect: "error" })
+        .then((response) => response.ok ? response : Promise.reject())
+        .catch(() => caches.match(manifest, { cacheName })),
+    );
   } else if (shell.includes(url.href)) {
     event.respondWith(
       caches

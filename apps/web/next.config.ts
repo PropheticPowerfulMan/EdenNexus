@@ -4,7 +4,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const pages = process.env.EDEN_PAGES === "true";
-const basePath = pages ? "/EdenNexus" : "";
+const pagesDomain = process.env.EDEN_PAGES_DOMAIN || "";
+if (pages && pagesDomain && pagesDomain !== "ufalmegroup.com") {
+  throw new Error("EDEN_PAGES_DOMAIN must be empty or ufalmegroup.com");
+}
+// Both static editions must retain the public-only feature set, even at /.
+const basePath = pages && !pagesDomain ? "/EdenNexus" : "";
 
 // Next inlines this value in both the browser bundle and the static GET route.
 // Local and Docker builds have no commit metadata, so hash their web inputs.

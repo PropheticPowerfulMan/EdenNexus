@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+# Keep the project path until the custom domain is explicitly enabled.
+env:
+  EDEN_PAGES_DOMAIN: ${{ vars.EDEN_PAGES_DOMAIN }}
+
 concurrency:
   group: eden-pages
   cancel-in-progress: false
@@ -41,7 +45,7 @@ jobs:
       - run: npm run build
       - run: node scripts/prepare-pages.mjs
       - run: npx playwright install --with-deps chromium
-      - name: Verify the public prototype under its repository path
+      - name: Verify the public prototype under its configured path
         run: node tests/pages/check.mjs
       - uses: actions/upload-pages-artifact@v4
         with:

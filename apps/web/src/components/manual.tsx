@@ -368,7 +368,8 @@ export function ManualPage({ locale }: { locale: Locale }) {
                   <ZoomOut size={17} />
                 </button>
                 <button
-                  aria-label={tr("Reset zoom", "Réinitialiser le zoom")}
+                  aria-label={`${zoom}% · ${tr("Reset zoom", "Réinitialiser le zoom")}`}
+                  title={tr("Reset zoom", "Réinitialiser le zoom")}
                   onClick={() => scale(100)}
                 >
                   {zoom}%

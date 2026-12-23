@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -6,16 +8,18 @@ from accounts.serializers import UserSerializer
 
 
 @pytest.mark.django_db
-def test_live_entry_uses_the_connected_site_and_never_a_next_parameter(client, settings):
-    settings.DEVELOPMENT = False
-    settings.EDEN_WEB_ORIGIN = "https://learn.example.test"
+def test_live_entry_uses_the_connected_site_and_never_a_next_parameter(client):
+    # Exercise only the sign-in policy. PostgreSQL tests run as a schema owner,
+    # which must never be treated as the production database role.
+    origin = "https://learn.example.test"
     login = reverse("admin:login")
-    for method in (client.get, client.head):
-        response = method(login, {"next": "https://elsewhere.invalid/"})
-        assert response.status_code == 302
-        assert response.url == settings.EDEN_WEB_ORIGIN + "/#administration"
-        assert "no-store" in response["Cache-Control"]
-    assert client.post(login, {}).status_code == 403
+    with patch("accounts.middleware.settings", DEVELOPMENT=False, EDEN_WEB_ORIGIN=origin):
+        for method in (client.get, client.head):
+            response = method(login, {"next": "https://elsewhere.invalid/"})
+            assert response.status_code == 302
+            assert response.url == origin + "/#administration"
+            assert "no-store" in response["Cache-Control"]
+        assert client.post(login, {}).status_code == 403
 
 
 @pytest.mark.django_db

@@ -61,6 +61,19 @@ async function submit(page: Page, button: Locator, path: string, expectedStatus:
   }
 }
 
+test('the management entry only offers sign-in and never self-registration', async ({ page }) => {
+  await page.goto('/#administration');
+  const dialog = page.getByRole('dialog', { name: 'Site management' });
+  await expect(dialog.getByLabel('Email', { exact: true })).toBeEditable();
+  await expect(dialog.getByLabel('Password', { exact: true })).toBeEditable();
+  await expect(dialog.getByRole('button', { name: 'Create account' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Administration', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('a[href="/admin/"]')).toHaveCount(0);
+});
+
 test('enroll an authenticator, reject code reuse, replace codes and change password before deactivation', async ({ page }) => {
   test.setTimeout(240_000);
   const email = 'auth-' + randomBytes(12).toString('hex') + '@example.test';
@@ -75,6 +88,12 @@ test('enroll an authenticator, reject code reuse, replace codes and change passw
   await dialog.getByLabel('Email', { exact: true }).fill(email);
   await enterPrivate(dialog.getByLabel('Password', { exact: true }), password);
   await submit(page, dialog.locator('form button[type=submit]'), 'register', 201);
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Administration', exact: true }).click();
+  await expect(dialog).toContainText('This account does not have site management rights');
+  await expect(dialog.locator('input')).toHaveCount(0);
+  await expect(page.locator('a[href="/admin/"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await page.goto('/sessions');
   await button('Set up verification').click();

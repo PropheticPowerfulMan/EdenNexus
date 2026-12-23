@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
@@ -9,8 +10,6 @@ from .middleware import password_change_in_app
 
 class EdenAdminAuthenticationForm(AdminAuthenticationForm):
     def clean(self):
-        from django.conf import settings
-
         if not settings.DEVELOPMENT:
             raise ValidationError(
                 "Sign in with two-step verification through UFALME Group before returning to administration. "
@@ -31,6 +30,7 @@ admin.site.login_form = EdenAdminAuthenticationForm
 admin.site.site_header = "UFALME Group"
 admin.site.site_title = "UFALME Group"
 admin.site.index_template = "management/index.html"
+admin.site.site_url = None if settings.MANAGEMENT_ONLY else settings.EDEN_WEB_ORIGIN.rstrip("/") + "/"
 
 
 class IdentityAdminPolicy:

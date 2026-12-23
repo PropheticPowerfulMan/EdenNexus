@@ -87,6 +87,14 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
           )}
         </p>
       </div>
+      {user?.can_manage_site && !user.mfa_enrollment_required && (
+        <div className="login-tools">
+          <a href="/admin/">
+            <ShieldCheck size={18} />
+            {tr("Open dashboard", "Ouvrir le tableau de bord")}
+          </a>
+        </div>
+      )}
       {user && <AccountProtection user={user} tr={tr} />}
       {!user && (
         <Button onClick={onAuth}>

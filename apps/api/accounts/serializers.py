@@ -35,7 +35,7 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    can_manage_site = serializers.BooleanField(source="is_superuser", read_only=True)
+    can_manage_site = serializers.BooleanField(read_only=True)
     locale = serializers.ChoiceField(choices=["en", "fr"], read_only=True)
     mfa_enabled = serializers.BooleanField(read_only=True)
     mfa_required_by_policy = serializers.BooleanField(read_only=True)

@@ -21,6 +21,11 @@ class AccountSecurityMiddleware:
     def process_view(self, request, view_func, view_args, view_kwargs):
         # The stock Django admin form cannot verify a second factor.
         match = request.resolver_match
+        if match and match.view_name == "admin:login" and not settings.DEVELOPMENT:
+            if request.method not in ("GET", "HEAD"):
+                return HttpResponseForbidden()
+            # Never relay a caller-supplied redirect or collect passwords here.
+            return HttpResponseRedirect(settings.EDEN_WEB_ORIGIN.rstrip("/") + "/#administration")
         if match and match.view_name == "admin:password_change" and request.user.is_staff:
             return password_change_in_app(request)
         return None
@@ -40,6 +45,10 @@ class AccountSecurityMiddleware:
             elif user.mfa_enrollment_required and not request.path_info.startswith(
                 ("/api/v1/auth/", "/api/v1/sessions/", "/static/")
             ):
+                if (request.path_info in ("/admin/", "/admin/login/")
+                        and request.method in ("GET", "HEAD")
+                        and "text/html" in request.headers.get("Accept", "")):
+                    return HttpResponseRedirect(settings.EDEN_WEB_ORIGIN.rstrip("/") + "/sessions")
                 response = JsonResponse(
                     {"detail": "Two-step verification required.", "mfa_enrollment_required": True},
                     status=403,

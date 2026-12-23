@@ -199,7 +199,7 @@ function Workspace() {
   const [locale, setLocale] = useState<Locale>("en"),
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
-    [authOpen, setAuthOpen] = useState<boolean | "register">(false),
+    [authOpen, setAuthOpen] = useState<boolean | "register" | "management">(false),
     [recovery, setRecovery] = useState<string | null>(null),
     [search, setSearch] = useState(""),
     [offline, setOffline] = useState(false),
@@ -269,6 +269,23 @@ function Workspace() {
     if (user?.mfa_enrollment_required && pathname !== "/sessions")
       router.replace("/sessions");
   }, [user, pathname, router]);
+  useEffect(() => {
+    function handleManagementLink() {
+      if (window.location.hash !== "#administration") return;
+      const destination = new URL(window.location.href);
+      destination.hash = "";
+      history.replaceState(history.state, "", destination);
+      setMobile(false);
+      setAuthOpen("management");
+    }
+    handleManagementLink();
+    window.addEventListener("hashchange", handleManagementLink);
+    return () => window.removeEventListener("hashchange", handleManagementLink);
+  }, []);
+  const managementTitle = tr("Site management", "Gestion du site");
+  const managementReady = !isPages && user?.can_manage_site && !user.mfa_enrollment_required;
+  const managementRequested = authOpen === "management";
+  const managementInfo = managementRequested && (isPages || Boolean(user));
   const mobileOpener = useRef<HTMLButtonElement>(null);
   const mobileCloser = useRef<HTMLButtonElement>(null);
   const restoreMenuFocus = useRef(false);
@@ -506,19 +523,26 @@ function Workspace() {
             </span>
             <nav aria-label={tr("Personal navigation", "Navigation personnelle")}>
               {tools.map(renderLink)}
-              {user?.can_manage_site && (
-                <a className="nav-link" aria-label={tr("Site management", "Gestion du site")}
-                  title={tr("Site management", "Gestion du site")}
-                  href={process.env.NODE_ENV==="development" && ["localhost","127.0.0.1"].includes(window.location.hostname)
-                    ? "http://"+window.location.hostname+":8000/admin/" : "/admin/"}>
-                  <ShieldCheck size={19} /><span>{tr("Site management","Gestion du site")}</span>
-                </a>
-              )}
             </nav>
           </>
         )}
         <div className="sidebar-bottom">
           <div className="group-support">
+            {managementReady ? (
+              <a className="nav-link" href="/admin/" title={managementTitle} aria-label={managementTitle}>
+                <ShieldCheck size={19} />
+                <span>{managementTitle}</span>
+              </a>
+            ) : (
+              <button type="button" className="nav-link" title="Administration" aria-label="Administration"
+                aria-haspopup="dialog" onClick={() => {
+                  setMobile(false);
+                  setAuthOpen("management");
+                }}>
+                <ShieldCheck size={19} />
+                <span>Administration</span>
+              </button>
+            )}
             {renderLink({ href: "/manual", label: manualLabel, icon: BookOpen })}
             {isPages && (
               <button type="button" className="nav-link" title={tr("Install app", "Installer l’application")}
@@ -784,8 +808,43 @@ function Workspace() {
           </span>
         </footer>
       </div>
-      {authOpen && (
+      {managementInfo && (
+        <Dialog
+          open
+          onOpenChange={() => setAuthOpen(false)}
+          title={managementTitle}
+          description={isPages
+            ? tr(
+                "GitHub Pages hosts the public preview. To open the dashboard, use Administration on the connected site and sign in with your administrator account.",
+                "GitHub Pages héberge l’aperçu public. Pour ouvrir le tableau de bord, choisissez Administration sur le site connecté et identifiez-vous avec votre compte administrateur.",
+              )
+            : !user?.can_manage_site
+              ? tr("This account does not have site management rights. Sign out to use another account.",
+                  "Ce compte ne possède pas les droits de gestion du site. Déconnectez-vous pour utiliser un autre compte.")
+              : managementReady
+                ? tr("Your management session is ready.", "Votre session de gestion est ouverte.")
+                : tr("Complete two-step verification to open your dashboard.", "Activez la double authentification pour ouvrir votre tableau de bord.")}
+        >
+          <div className="login-tools">
+            {isPages ? (
+              <Button onClick={() => setAuthOpen(false)}>{tr("Back to preview", "Retour à l’aperçu")}</Button>
+            ) : !user?.can_manage_site ? (
+              <Button onClick={() => { setAuthOpen(false); void logout(); }}>
+                <LogOut size={16} />{tr("Sign out", "Se déconnecter")}
+              </Button>
+            ) : managementReady ? (
+              <a href="/admin/"><ShieldCheck size={18} />{tr("Open dashboard", "Ouvrir le tableau de bord")}</a>
+            ) : (
+              <Link href="/sessions" onClick={() => setAuthOpen(false)}>
+                <LockKeyhole size={18} />{tr("Secure my account", "Sécuriser mon compte")}
+              </Link>
+            )}
+          </div>
+        </Dialog>
+      )}
+      {authOpen && !managementInfo && (!managementRequested || !me.isPending) && (
         <AuthDialog
+          management={managementRequested}
           open={!!authOpen}
           registerFirst={authOpen === "register"}
           onClose={() => setAuthOpen(false)}
@@ -1142,6 +1201,7 @@ z.config({ jitless: true });
 
 function AuthDialog({
   open,
+  management,
   registerFirst,
   onClose,
   onRecover,
@@ -1149,6 +1209,7 @@ function AuthDialog({
   locale,
 }: {
   open: boolean;
+  management: boolean;
   registerFirst: boolean;
   onClose: () => void;
   onRecover: () => void;
@@ -1220,9 +1281,15 @@ function AuthDialog({
       }
       signalSessionChange();
       qc.setQueryData(["me"], signedIn);
-      await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
-      onClose();
+      void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       reset();
+      if (management) {
+        if (signedIn.can_manage_site && !signedIn.mfa_enrollment_required)
+          window.location.assign("/admin/");
+        // Otherwise the parent explains missing rights or MFA enrollment.
+        return;
+      }
+      onClose();
     } catch (e) {
       if (create && e instanceof ApiError && e.requiresEmailCode) {
         setError(
@@ -1253,7 +1320,9 @@ function AuthDialog({
       open={open}
       onOpenChange={(v) => !v && onClose()}
       title={
-        isPages
+        management
+          ? tr("Site management", "Gestion du site")
+          : isPages
           ? tr("UFALME Group · Public edition", "UFALME Group · Édition publique")
           : create
             ? tr("Join UFALME Group", "Rejoindre UFALME Group")
@@ -1263,7 +1332,12 @@ function AuthDialog({
               )
       }
       description={
-        isPages
+        management
+          ? tr(
+              "Sign in with your administrator email. Two-step verification is required on the live site.",
+              "Connectez-vous avec l’adresse e-mail de votre compte administrateur. La double authentification est obligatoire sur le site en production.",
+            )
+          : isPages
           ? tr(
               "Explore the public library, install the app or open the manual. Sign-in and saved progress require a connected server and are unavailable on GitHub Pages.",
               "Consultez la bibliothèque, installez l’application ou ouvrez le manuel. La connexion et la sauvegarde des progrès nécessitent un serveur et sont indisponibles sur GitHub Pages.",
@@ -1398,7 +1472,7 @@ function AuthDialog({
               </button>
             </p>
           )}
-          <p className="auth-switch">
+          {!management && <p className="auth-switch">
             {create
               ? tr("Already a member?", "Déjà membre ?")
               : tr("New to UFALME Group?", "Nouveau sur UFALME Group ?")}{" "}
@@ -1407,7 +1481,7 @@ function AuthDialog({
                 ? tr("Sign in", "Se connecter")
                 : tr("Create account", "Créer un compte")}
             </button>
-          </p>
+          </p>}
           <div className="secure-note">
             <ShieldCheck size={14} />
             {tr(
@@ -1417,14 +1491,14 @@ function AuthDialog({
           </div>
         </>
       )}
-      <div className="login-tools">
+      {!management && <div className="login-tools">
         <InstallApp locale={locale} />
         <Link href="/manual" onClick={onClose}>
           <BookOpen size={17} />
           {tr("User manual", "Manuel d’utilisation")}
           <ArrowUpRight size={15} />
         </Link>
-      </div>
+      </div>}
     </Dialog>
   );
 }

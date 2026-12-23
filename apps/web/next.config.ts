@@ -63,14 +63,33 @@ const nextConfig: NextConfig = {
     ? {}
     : {
         async rewrites() {
+          const api = (process.env.API_INTERNAL_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+          // Local next dev has no Nginx. Keep the browser on its existing
+          // session origin, and never forward administration to a remote API.
+          const localAdmin = process.env.NODE_ENV === "development" &&
+            ["http://127.0.0.1:8000", "http://localhost:8000"].includes(api);
+          const adminRoutes = localAdmin ? [
+            { source: "/admin", destination: api + "/admin/" },
+            // The captured suffix includes Django's final slash where present.
+            // Protected guide illustrations end in .webp and have no slash.
+            { source: "/admin/:path(.*)", destination: api + "/admin/:path" },
+            {
+              source: "/static/:folder(admin|management)/:path+",
+              destination: api + "/static/:folder/:path+",
+            },
+          ].map((route) => ({
+            ...route,
+            has: [{ type: "header" as const, key: "host", value: "(?:127\\.0\\.0\\.1|localhost):3000" }],
+          })) : [];
           return [
+            ...adminRoutes,
             {
               source: "/api/v1/editorial/:kind/:image.webp",
-              destination: `${process.env.API_INTERNAL_URL || "http://127.0.0.1:8000"}/api/v1/editorial/:kind/:image.webp`,
+              destination: api + "/api/v1/editorial/:kind/:image.webp",
             },
             {
               source: "/api/:path*",
-              destination: `${process.env.API_INTERNAL_URL || "http://127.0.0.1:8000"}/api/:path*/`,
+              destination: api + "/api/:path*/",
             },
           ];
         },

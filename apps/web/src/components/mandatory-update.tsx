@@ -238,6 +238,7 @@ export function MandatoryUpdate() {
       <Dialog.Portal>
         <Dialog.Overlay className={styles.shade} />
         <Dialog.Content
+          data-update-required=""
           className={styles.panel}
           onEscapeKeyDown={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}

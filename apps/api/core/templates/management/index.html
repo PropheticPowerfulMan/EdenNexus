@@ -22,7 +22,7 @@
           {% if desk.fr %}Manuel du superadministrateur{% else %}Superadministrator manual{% endif %}
         </a>
       {% endif %}
-      <a href="/">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>
+      {% if site_url %}<a href="{{ site_url }}">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>{% endif %}
     </nav>
   </div>
   <div class="uf-cards">

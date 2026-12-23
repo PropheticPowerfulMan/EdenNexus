@@ -10,7 +10,10 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  ExternalLink,
+  Moon,
   RefreshCw,
+  Sun,
   ZoomIn,
   ZoomOut,
   X,
@@ -22,6 +25,8 @@ import { currentVersion } from "@/lib/release";
 import type { Locale } from "@/lib/api";
 import { InstallApp } from "./install-app";
 import { ManualPaper } from "./manual-paper";
+import { FullscreenButton, ManualWindow } from "./manual-window";
+import { useDarkMode } from "./display-controls";
 import styles from "./manual.module.css";
 
 type Edition = {
@@ -93,7 +98,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
   const [zoom, scale] = useState(100);
   const [textMode, showText] = useState(false);
   const [showSections, setShowSections] = useState(false);
-  const reader = useRef<HTMLElement>(null);
+  const dark = useDarkMode();
   const opener = useRef<HTMLButtonElement | null>(null);
   const guide = useQuery({
     queryKey: ["published-manual", currentVersion],
@@ -126,7 +131,14 @@ export function ManualPage({ locale }: { locale: Locale }) {
     },
   });
   const pages = language && guide.data?.[language].pages;
-  const open = Boolean(language);
+  const hash = language
+    ? "#guide=" +
+      language +
+      "-" +
+      page +
+      (textMode ? "-text" : "") +
+      (zoom === 100 ? "" : "-z" + zoom)
+    : "";
   // A bookmark contains only reader settings. Loading or updating the app
   // never needs to save the text being read or a private navigation history.
   useEffect(() => {
@@ -154,26 +166,13 @@ export function ManualPage({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("hashchange", restore);
   }, [guide.data]);
   useEffect(() => {
-    if (!language || !pages) return;
+    if (!hash || !pages) return;
     const url = new URL(location.href);
-    const hash =
-      "#guide=" +
-      language +
-      "-" +
-      page +
-      (textMode ? "-text" : "") +
-      (zoom === 100 ? "" : "-z" + zoom);
     if (url.hash !== hash) {
       url.hash = hash;
       history.replaceState(history.state, "", url.href);
     }
-  }, [language, page, pages, textMode, zoom]);
-  useEffect(() => {
-    if (open) {
-      reader.current?.scrollIntoView({ block: "start", behavior: "instant" });
-      reader.current?.focus({ preventScroll: true });
-    }
-  }, [open]);
+  }, [hash, pages]);
   const close = () => {
     if (readerHash.test(location.hash)) {
       const url = new URL(location.href);
@@ -181,10 +180,6 @@ export function ManualPage({ locale }: { locale: Locale }) {
       history.replaceState(history.state, "", url.href);
     }
     choose(null);
-    (
-      opener.current ??
-      document.querySelector<HTMLButtonElement>("[data-read-guide]")
-    )?.focus();
   };
   function openGuide(button: HTMLButtonElement, code: Locale, number: number) {
     opener.current = button;
@@ -192,10 +187,6 @@ export function ManualPage({ locale }: { locale: Locale }) {
     scale(100);
     showText(false);
     choose(code);
-    if (open) {
-      reader.current?.scrollIntoView();
-      reader.current?.focus({ preventScroll: true });
-    }
   }
   const editions: Locale[] = locale === "fr" ? ["fr", "en"] : ["en", "fr"];
   return (
@@ -234,7 +225,10 @@ export function ManualPage({ locale }: { locale: Locale }) {
         hidden={!showSections}
       >
         {publicSections.map(({ href, icon: Icon, ...names }) => (
-          <Link href={href} key={href}><Icon size={18} aria-hidden="true" />{names[locale]}</Link>
+          <Link href={href} key={href}>
+            <Icon size={18} aria-hidden="true" />
+            {names[locale]}
+          </Link>
         ))}
       </nav>
       <div className={styles.editions}>
@@ -272,6 +266,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
                   <button
                     type="button"
                     data-read-guide={code}
+                    aria-haspopup="dialog"
                     className={styles.read}
                     disabled={!edition}
                     aria-label={
@@ -312,30 +307,19 @@ export function ManualPage({ locale }: { locale: Locale }) {
         </p>
       )}
       {language && guide.data && pages && (
-        <section
-          ref={reader}
-          tabIndex={-1}
-          className={styles.reader}
-          aria-label={tr("Online reader", "Lecteur en ligne")}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") close();
-            if (
-              e.target instanceof HTMLSelectElement ||
-              e.ctrlKey ||
-              e.altKey ||
-              e.metaKey
-            )
-              return;
-            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-              e.preventDefault();
-              const step = e.key === "ArrowRight" ? 1 : -1;
-              move((number) =>
-                Math.max(1, Math.min(pages.length, number + step)),
-              );
-            }
-          }}
+        <ManualWindow
+          locale={locale}
+          opener={opener}
+          onClose={close}
+          onStep={(step) =>
+            move((n) => Math.max(1, Math.min(pages.length, n + step)))
+          }
         >
           <div className={styles.tools}>
+            <div className={styles.brand} aria-hidden="true">
+              <BookOpen size={22} />
+              {tr("User manual", "Manuel d’utilisation")}
+            </div>
             <select
               aria-label={tr("Manual language", "Langue du manuel")}
               value={language}
@@ -374,45 +358,94 @@ export function ManualPage({ locale }: { locale: Locale }) {
                 <ChevronRight size={19} />
               </button>
             </div>
-            <div className={styles.zoom}>
+            <div className={styles.commands}>
+              <div className={styles.zoom}>
+                <button
+                  disabled={zoom <= 75}
+                  aria-label={tr("Zoom out", "Réduire")}
+                  onClick={() => scale(zoom - 25)}
+                >
+                  <ZoomOut size={17} />
+                </button>
+                <button
+                  aria-label={tr("Reset zoom", "Réinitialiser le zoom")}
+                  onClick={() => scale(100)}
+                >
+                  {zoom}%
+                </button>
+                <button
+                  disabled={zoom >= 250}
+                  aria-label={tr("Zoom in", "Agrandir")}
+                  onClick={() => scale(zoom + 25)}
+                >
+                  <ZoomIn size={17} />
+                </button>
+              </div>
               <button
-                disabled={zoom <= 75}
-                aria-label={tr("Zoom out", "Réduire")}
-                onClick={() => scale(zoom - 25)}
+                aria-pressed={textMode}
+                aria-label={
+                  textMode
+                    ? tr("Illustrated", "Illustrations")
+                    : tr("Text", "Texte")
+                }
+                title={
+                  textMode
+                    ? tr("Illustrated", "Illustrations")
+                    : tr("Text", "Texte")
+                }
+                onClick={() => showText(!textMode)}
               >
-                <ZoomOut size={17} />
+                {textMode ? <BookOpenText size={17} /> : <FileText size={17} />}
+                <span>
+                  {textMode
+                    ? tr("Illustrated", "Illustrations")
+                    : tr("Text", "Texte")}
+                </span>
               </button>
               <button
-                aria-label={tr("Reset zoom", "Réinitialiser le zoom")}
-                onClick={() => scale(100)}
+                type="button"
+                data-eden-setting="theme"
+                aria-label={
+                  dark
+                    ? tr("Use light mode", "Activer le mode clair")
+                    : tr("Use dark mode", "Activer le mode sombre")
+                }
+                title={
+                  dark
+                    ? tr("Use light mode", "Activer le mode clair")
+                    : tr("Use dark mode", "Activer le mode sombre")
+                }
               >
-                {zoom}%
+                {dark ? <Sun size={17} /> : <Moon size={17} />}
               </button>
-              <button
-                disabled={zoom >= 250}
-                aria-label={tr("Zoom in", "Agrandir")}
-                onClick={() => scale(zoom + 25)}
+              <a
+                href={pdf(language)}
+                download={filename(language)}
+                title={tr("Download this edition", "Télécharger cette édition")}
+                aria-label={tr(
+                  "Download this edition",
+                  "Télécharger cette édition",
+                )}
               >
-                <ZoomIn size={17} />
-              </button>
+                <ArrowDownToLine size={18} />
+              </a>
+              <a
+                href={hash}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={tr("Open in a new tab", "Ouvrir dans un nouvel onglet")}
+                aria-label={tr(
+                  "Open in a new tab",
+                  "Ouvrir dans un nouvel onglet",
+                )}
+              >
+                <ExternalLink size={17} />
+              </a>
+              <FullscreenButton locale={locale} />
             </div>
-            <button aria-pressed={textMode} onClick={() => showText(!textMode)}>
-              {textMode ? <BookOpenText size={16} /> : <FileText size={16} />}
-              {textMode
-                ? tr("Illustrated", "Illustrations")
-                : tr("Text", "Texte")}
-            </button>
-            <a
-              href={pdf(language)}
-              download={filename(language)}
-              aria-label={tr(
-                "Download this edition",
-                "Télécharger cette édition",
-              )}
-            >
-              <ArrowDownToLine size={18} />
-            </a>
             <button
+              className={styles.close}
+              title={tr("Close reader", "Fermer le lecteur")}
               onClick={close}
               aria-label={tr("Close reader", "Fermer le lecteur")}
             >
@@ -423,11 +456,16 @@ export function ManualPage({ locale }: { locale: Locale }) {
             guide={guide.data}
             {...{ locale, language, page, zoom, textMode }}
           />
-        </section>
+        </ManualWindow>
       )}
       <aside className={styles.install}>
         <div>
-          <h2>{tr("Take UFALME Group with you", "Emportez UFALME Group avec vous")}</h2>
+          <h2>
+            {tr(
+              "Take UFALME Group with you",
+              "Emportez UFALME Group avec vous",
+            )}
+          </h2>
           <p>
             {tr(
               "Install the app and keep the manual PDF on your device for offline reading.",

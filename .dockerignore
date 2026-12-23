@@ -23,3 +23,7 @@ output/
 docs/screenshots/
 **/*.sqlite3-*
 /output/distribution/
+/apps/api/management_guides/
+/scripts/gestion-locale.cmd
+/scripts/gestion_locale.py
+/docs/user-guides/acces-gestion-fr.md

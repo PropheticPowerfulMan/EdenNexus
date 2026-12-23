@@ -5,6 +5,7 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEVELOPMENT = os.getenv("DJANGO_ENV") == "development"
+MANAGEMENT_ONLY = DEVELOPMENT and os.getenv("UFALME_MANAGEMENT_ONLY") == "1"
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 if DEBUG and not DEVELOPMENT:

@@ -17,6 +17,10 @@ class User(AbstractUser):
     mfa_recovery_hashes = models.JSONField(default=list, editable=False)
 
     @property
+    def can_manage_site(self):
+        return self.is_active and self.is_staff and self.is_superuser
+
+    @property
     def mfa_enabled(self):
         return bool(self.mfa_secret)
 

@@ -27,15 +27,18 @@ export function useLowData() {
   );
 }
 
-// The small bootstrap in RootLayout owns these native button clicks, including
-// clicks before hydration. Only the controls and audio player subscribe.
-export function DisplayControls({ locale }: { locale: Locale }) {
-  const fr = locale === "fr";
-  const dark = useSyncExternalStore(
+export function useDarkMode() {
+  return useSyncExternalStore(
     subscribe,
     () => document.documentElement.dataset.theme === "dark",
     initial,
   );
+}
+
+// RootLayout handles these native button clicks even before hydration.
+export function DisplayControls({ locale }: { locale: Locale }) {
+  const fr = locale === "fr";
+  const dark = useDarkMode();
   const lowData = useLowData();
   const themeLabel = dark
     ? fr

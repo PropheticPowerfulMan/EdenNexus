@@ -9,8 +9,10 @@ async function openReader(page: Page) {
   const open = page.getByRole('button', { name: 'Read online · English' });
   await expect(open).toBeEnabled();
   await open.click();
-  const reader = page.getByRole('region', { name: 'Online reader' });
-  const pane = reader.locator('div[tabindex="0"]');
+  const dialog = page.getByRole('dialog', { name: 'Online reader', exact: true });
+  const reader = dialog.getByRole('region', { name: 'Online reader', exact: true });
+  const pane = reader.locator('[data-scroll="paper"]');
+  await expect(pane).toHaveAttribute('tabindex', '0');
   await expectPage(pane, 1);
   // Locators resolve again after a React remount. Keep the actual scroll node
   // so replacing the pane with an identical-looking element fails this test.
@@ -19,7 +21,7 @@ async function openReader(page: Page) {
     await expect(pane).toHaveCount(1);
     expect(await pane.evaluate((node, first) => node === first, original)).toBe(true);
   };
-  return { reader, pane, expectSamePane };
+  return { dialog, reader, pane, open, expectSamePane };
 }
 
 async function expectPage(pane: Locator, number: number) {
@@ -31,6 +33,99 @@ async function expectPage(pane: Locator, number: number) {
     node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0 && Number(getComputedStyle(node).opacity) > 0,
   )).toBe(true);
 }
+
+test('the reader fills the window, locks the background and restores keyboard focus on Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  const { dialog, pane, open } = await openReader(page);
+  await expect(page).toHaveURL(/#guide=en-1$/);
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+  expect(page.context().pages()).toHaveLength(1);
+  const focusInside = () => dialog.evaluate((el) => el.contains(document.activeElement));
+  await expect.poll(focusInside).toBe(true);
+  await expect.poll(() => dialog.evaluate((el) =>
+    el.matches(':modal') || el.getAttribute('aria-modal') === 'true',
+  )).toBe(true);
+  for (const size of [{ width: 1440, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return Math.abs(rect.left) <= 2 && Math.abs(rect.top) <= 2 &&
+        Math.abs(rect.width - innerWidth) <= 16 && Math.abs(rect.height - innerHeight) <= 2;
+    })).toBe(true);
+    await expect(dialog.getByRole('button', { name: 'Close reader' })).toBeInViewport();
+    await expect(dialog.getByRole('link', { name: 'Open in a new tab' })).toBeInViewport();
+    await expect(pane).toBeInViewport();
+  }
+  // Wheel over the toolbar so the scrollable paper cannot absorb the gesture.
+  const close = dialog.getByRole('button', { name: 'Close reader' });
+  await close.hover();
+  const offset = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 650);
+  await page.evaluate(() => new Promise<void>((done) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => done())),
+  ));
+  expect(await page.evaluate(() => window.scrollY)).toBe(offset);
+  await pane.focus();
+  await page.keyboard.press('Tab');
+  await expect.poll(focusInside).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/manual\/?$/);
+  await expect(open).toBeFocused();
+});
+
+test('a separate tab opens the selected chapter, language, text mode and zoom', async ({ page }) => {
+  const { dialog, reader } = await openReader(page);
+  await reader.getByLabel('Choose a page').selectOption('4');
+  await reader.getByLabel('Manual language').selectOption('fr');
+  await reader.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await reader.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect(page).toHaveURL(/#guide=fr-4-text-z125$/);
+  const bookmark = page.url();
+  const link = dialog.getByRole('link', { name: 'Open in a new tab', exact: true });
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect.poll(() => link.evaluate((el) => (el as HTMLAnchorElement).href)).toBe(bookmark);
+  const [copy] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
+  try {
+    await expect(copy).toHaveURL(bookmark);
+    const other = copy.getByRole('dialog', { name: 'Online reader' });
+    await expect(other.getByLabel('Manual language')).toHaveValue('fr');
+    await expect(other.getByLabel('Choose a page')).toHaveValue('4');
+    await expect(other.getByRole('button', { name: 'Reset zoom' })).toHaveText('125%');
+    await expect(other.getByRole('article').getByRole('heading')).toHaveText('Installer l’application');
+    expect(await copy.evaluate(() => window.opener === null)).toBe(true);
+  } finally {
+    await copy.close();
+  }
+  await expect(page).toHaveURL(bookmark);
+  await expect(dialog).toBeVisible();
+});
+
+test('native fullscreen is optional and does not reset the chapter or zoom', async ({ page }) => {
+  const { dialog, reader, expectSamePane } = await openReader(page);
+  await reader.getByLabel('Choose a page').selectOption('3');
+  await reader.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(page).toHaveURL(/#guide=en-3-z125$/);
+  const enter = dialog.getByRole('button', { name: 'Enter fullscreen', exact: true });
+  const supported = await page.evaluate(() =>
+    document.fullscreenEnabled && typeof Element.prototype.requestFullscreen === 'function',
+  );
+  if (supported) {
+    await enter.click();
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await dialog.getByRole('button', { name: 'Exit fullscreen', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+    await expect(enter).toBeVisible();
+  } else {
+    await expect(enter).toBeHidden();
+  }
+  await expectSamePane();
+  await expect(reader.getByLabel('Choose a page')).toHaveValue('3');
+  await expect(reader.getByRole('button', { name: 'Reset zoom' })).toHaveText('125%');
+  await expect(page).toHaveURL(/#guide=en-3-z125$/);
+});
 
 // Allow the real WebP bytes to decode but hold the completion signal. This
 // separates "the server replied" from "the next image is ready to display".

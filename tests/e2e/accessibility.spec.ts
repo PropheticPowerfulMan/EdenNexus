@@ -42,4 +42,18 @@ test('accessibility of discovery, account dialog and bilingual library at two si
   await page.goto('/manual');
   await expect(page.locator('main a[download]').first()).toBeVisible();
   await audit(page, 'manual-fr');
+  const open = page.getByRole('button', { name: 'Lire en ligne · Français', exact: true });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Lecteur en ligne', exact: true });
+  const reader = dialog.getByRole('region', { name: 'Lecteur en ligne', exact: true });
+  await expect(reader.locator('[data-scroll="paper"] img')).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Ouvrir dans un nouvel onglet' })).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Fermer le lecteur' })).toBeInViewport();
+  await audit(page, 'reader-fr-mobile-dark');
+  await reader.getByRole('button', { name: 'Texte', exact: true }).click();
+  await expect(reader.getByRole('article').getByRole('heading')).toHaveText('Manuel d’utilisation');
+  await audit(page, 'reader-text-fr-mobile-dark');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
 });

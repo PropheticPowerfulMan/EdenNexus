@@ -42,6 +42,7 @@ Thumbs.db
 /docs/screenshots/ufalme/en-*.jpg
 /docs/user-guides/acces-gestion-fr.md
 /scripts/gestion-locale.cmd
+/scripts/gestion_locale.py
 /scripts/check_handbooks.py
 /scripts/management_chapters.py
 /scripts/management_handbook.py

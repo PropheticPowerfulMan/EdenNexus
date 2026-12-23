@@ -359,6 +359,15 @@ try {
   const drawer = page.getByRole("button", { name: "Open navigation" });
   await drawer.click();
   await wait(nav).toBeVisible();
+  const management = nav.getByRole("button", { name: "Administration", exact: true });
+  await management.click();
+  const access = page.getByRole("dialog", { name: "Site management" });
+  await wait(access).toBeVisible();
+  await wait(access.locator("input")).toHaveCount(0);
+  await wait(access).toContainText("GitHub Pages");
+  await page.keyboard.press("Escape");
+  await wait(access).toBeHidden();
+  await drawer.click();
   await page.keyboard.press("Escape");
   await wait(drawer).toBeFocused();
   await wait(nav).toBeHidden();
@@ -366,7 +375,10 @@ try {
   console.log(
     "Menu persistence, keyboard dismissal and immediate display changes OK",
   );
-
+  await management.click();
+  await wait(access).toBeVisible();
+  await page.keyboard.press("Escape");
+  await wait(access).toBeHidden();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await wait(dialog.locator("input")).toHaveCount(0);
@@ -408,6 +420,13 @@ try {
   });
   await page.getByRole("button", { name: /Read online.*English/ }).click();
   const reader = page.getByRole("region", { name: "Online reader" });
+  const readerWindow = page.getByRole("dialog", { name: "Online reader" });
+  await wait(readerWindow).toBeVisible();
+  assert.ok(await readerWindow.evaluate((node) => {
+    const bounds = node.getBoundingClientRect();
+    return bounds.x === 0 && bounds.y === 0 && Math.abs(bounds.width - innerWidth) < 17 &&
+      Math.abs(bounds.height - innerHeight) < 2;
+  }));
   await checkThumb(
     'section[tabindex="-1"] div[tabindex="0"]',
     "rgb(57, 112, 91)",
@@ -466,11 +485,11 @@ try {
   assert.equal(before[0], 80);
   assert.equal(before[1], 128);
   await capture("manual-scroll-light");
-  const toggle = nav.locator('[data-eden-setting="theme"]');
-  await toggle.evaluate((button) => button.click());
+  const toggle = reader.locator('[data-eden-setting="theme"]');
+  await toggle.click();
   await checkThumb('[data-scroll="paper"]', "rgb(201, 164, 92)");
   await capture("manual-scroll-dark");
-  await toggle.evaluate((button) => button.click());
+  await toggle.click();
   await checkThumb('[data-scroll="paper"]', "rgb(57, 112, 91)");
   await pane.focus();
   await page.keyboard.press("ArrowRight");
@@ -490,6 +509,8 @@ try {
   console.log("Reader height, keyboard and scrolling on both axes OK");
   await reader.getByRole("button", { name: "Text", exact: true }).click();
   await wait(reader.getByRole("heading")).toHaveText("Installer l’application");
+  await page.keyboard.press("Escape");
+  await wait(reader).toHaveCount(0);
   await page.getByRole("button", { name: "Switch to French" }).click();
   await verifyIllustratedGuide("fr", guideQuery);
   await page.setViewportSize({ width: 390, height: 844 });

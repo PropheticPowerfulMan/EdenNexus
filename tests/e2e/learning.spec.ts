@@ -592,7 +592,7 @@ test('a failed catalog request can be retried and a keyboard user can leave regi
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Create account' }).click();
   await dialog.getByLabel('Email').fill('demo@example.test');
-  await dialog.getByLabel('Password').fill('short');
+  await dialog.getByLabel('Password', { exact: true }).fill('short');
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('alert')).toContainText('12 characters');
   await page.keyboard.press('Escape');

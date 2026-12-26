@@ -166,7 +166,7 @@ export function AccountProtection({ user, tr, onVerified }: { user: User; tr: Tr
         <ShieldCheck size={24} aria-hidden="true" />
         <h2 id="mfa-heading">
           {activation && step === "password" ? tr("Replace temporary password", "Remplacer le mot de passe temporaire")
-            : step === "codes" ? tr("Save recovery codes", "Enregistrer les codes de secours")
+            : activation && step === "codes" ? tr("Save recovery codes", "Enregistrer les codes de secours")
             : tr("Two-step verification", "Vérification en deux étapes")}
         </h2>
         <strong>

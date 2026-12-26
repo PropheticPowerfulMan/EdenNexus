@@ -1,0 +1,666 @@
+{
+  "release": {
+    "app": "eden-nexus",
+    "scope": "/",
+    "version": "17ee55eea686197d6f3c82fd322e2d2316713a638c1365b59988ee21298e8578"
+  },
+  "lang": "fr",
+  "log": [
+    {
+      "file": "fr-home.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/",
+      "sha256": "1420a1ff4a248f5a2fe7a7d327b736928794f2336ee8af7feb35ec748f78c4a8"
+    },
+    {
+      "file": "fr-install.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/",
+      "sha256": "bcda02009487823112c0bdab6b17665c55ceef4cf6f81d1ed77cd67a7a8f74dc"
+    },
+    {
+      "file": "fr-register.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/",
+      "sha256": "5998f8cf290165ac67ccdbfc0a923f858b8e6ec4771a619f8c0c300760062d39"
+    },
+    {
+      "file": "fr-recover.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/",
+      "sha256": "3be4bac008d62a9a060fd30ca8f3db014c308d44ceff1c11ad7ccb2100e44cc0"
+    },
+    {
+      "file": "fr-compact.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/",
+      "sha256": "07dbbbddbfe81096a31d06a18bc4ffc11fa03ea05b6e606d7bbbda082a8e411a"
+    },
+    {
+      "file": "fr-about.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/about/",
+      "sha256": "47886ef5c212a1ac70fb60160ba49a5b8628c1f9a7d268f6f7deb518649f9d3d"
+    },
+    {
+      "file": "fr-education.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/education/",
+      "sha256": "f539b2f00af7dd3a0829cdb2ec65641e21ff48e6fa302ffb144489ca926a531e"
+    },
+    {
+      "file": "fr-publishing.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/publishing/",
+      "sha256": "4207f29b05be02c7fa87d4abd2270f9a2c901273afd49cf0324f621726f326a9"
+    },
+    {
+      "file": "fr-listen.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/media/",
+      "sha256": "6851083a17bb8c651b85535e9b76b5317bab0099dc1323fea207a02205afbffe"
+    },
+    {
+      "file": "fr-projects.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/projects/",
+      "sha256": "302fb91ba7a1c7529b2f1dfe311e9448e5da876c7532eb04c4898e270dfb9f47"
+    },
+    {
+      "file": "fr-contact.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/contact/",
+      "sha256": "e5f510cfb2afc48a36cf402a68ee42d4483b1205ecf84c5fe072d02a33b93bd3"
+    },
+    {
+      "file": "fr-calendar.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/calendar/?country=CD",
+      "sha256": "429050c6d92c197c08456d3236c94d99729504c031286982c37bea3c130fe11c"
+    },
+    {
+      "file": "fr-countries.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/calendar/?country=CD",
+      "sha256": "911ca5c8e5f27f01129f162dab904a101b2146856067de2a772b18a02801126c"
+    },
+    {
+      "file": "fr-forum.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/forum/?country=CD",
+      "sha256": "f6a2f972d166b41632a16859a45be932613ae4af03773f07f3dcb6c59dc1dcf9"
+    },
+    {
+      "file": "fr-activities.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/forum/?country=CD&year=2027&category=activities",
+      "sha256": "1ffd0c5ae1c153c9d696fdba50481f6dd71aa2179a0de4884f2d1da25aaed518"
+    },
+    {
+      "file": "fr-newsletter.jpg",
+      "nav": [
+        {
+          "label": "Accueil",
+          "path": "/"
+        },
+        {
+          "label": "À propos",
+          "path": "/about"
+        },
+        {
+          "label": "Éducation",
+          "path": "/education"
+        },
+        {
+          "label": "Éditions",
+          "path": "/publishing"
+        },
+        {
+          "label": "Médias",
+          "path": "/media"
+        },
+        {
+          "label": "Projets",
+          "path": "/projects"
+        },
+        {
+          "label": "Contact",
+          "path": "/contact"
+        },
+        {
+          "label": "Forum",
+          "path": "/forum"
+        }
+      ],
+      "width": 3840,
+      "height": 2160,
+      "url": "https://ufalmegroup.com/forum/?country=CD&year=2027&category=activities",
+      "sha256": "62d8c17e81a09fd27df5ae59259760a8ed1268699c6d20348dbffb0815de5082"
+    }
+  ]
+}

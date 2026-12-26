@@ -26,11 +26,12 @@
     </nav>
   </div>
   <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
+    {% if desk.invitations %}<a class="uf-invite" href="{% url 'management-invitation' %}">{% if desk.fr %}Inviter un membre{% else %}Invite a member{% endif %}</a>{% endif %}
     <a href="#workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</a>
     <a href="#uf-books-title">{% if desk.fr %}Livres PDF{% else %}PDF books{% endif %}</a>
     <a href="{% url 'admin:participation_post_changelist' %}">Forum</a>
     <a href="{% url 'admin:accounts_user_changelist' %}">{% if desk.fr %}Comptes{% else %}Accounts{% endif %}</a>
-    {% if not desk.preview %}<a href="{% url 'management-operations' %}">{% if desk.fr %}VPS et sauvegardes{% else %}VPS and backups{% endif %}</a>{% endif %}
+    {% if not desk.preview %}<a href="{% if user.mfa_enabled %}{% url 'management-operations' %}{% else %}/sessions{% endif %}">{% if desk.fr %}VPS et sauvegardes{% else %}VPS and backups{% endif %}</a>{% endif %}
     <a href="#all-tools">{% if desk.fr %}Tous les outils{% else %}All tools{% endif %}</a>
   </nav>
   <div class="uf-cards">
@@ -46,7 +47,9 @@
   </div>
   {% if not desk.preview %}
   <nav class="ops-links" aria-label="{% if desk.fr %}Administration technique{% else %}System administration{% endif %}">
+    {% if not user.mfa_enabled %}<a href="/sessions"><strong>{% if desk.fr %}Protéger les opérations serveur{% else %}Protect server operations{% endif %}</strong><span>{% if desk.fr %}Activez la double authentification pour gérer le VPS et les sauvegardes.{% else %}Enable two-step verification to manage the VPS and backups.{% endif %}</span></a>{% else %}
     <a href="{% url 'management-operations' %}"><strong>{% if desk.fr %}Serveur et maintenance{% else %}Server and maintenance{% endif %} ↗</strong><span>{% if desk.fr %}VPS, sauvegardes et mises à jour{% else %}VPS, backups and updates{% endif %}</span></a>
+    {% endif %}
     <a href="/sessions#password"><strong>{% if desk.fr %}Changer le mot de passe{% else %}Change password{% endif %} ↗</strong><span>{% if desk.fr %}Compte et double authentification{% else %}Account and two-step verification{% endif %}</span></a>
     <a href="{% url 'admin:core_auditevent_changelist' %}"><strong>{% if desk.fr %}Journal de sécurité{% else %}Security log{% endif %} ↗</strong><span>{% if desk.fr %}Connexions et actions sensibles{% else %}Sign-ins and sensitive actions{% endif %}</span></a>
   </nav>

@@ -1237,6 +1237,7 @@ function AuthDialog({
   const [visible, setVisible] = useState(false);
   const [create, setCreate] = useState(registerFirst),
     [code, setCode] = useState<string | null>(null),
+    [invitation, setInvitation] = useState(false),
     [emailCode, setEmailCode] = useState<string | null>(null),
     [error, setError] = useState("");
   const qc = useQueryClient();
@@ -1283,7 +1284,7 @@ function AuthDialog({
       return;
     }
     try {
-      const signedIn = await api<User | { email_verification_required: true }>(
+      const signedIn = await api<User | { email_verification_required: true; invitation_required?: boolean }>(
         create ? "/auth/register/" : "/auth/login/",
         {
           method: "POST",
@@ -1296,6 +1297,7 @@ function AuthDialog({
         },
       );
       if ("email_verification_required" in signedIn) {
+        setInvitation(Boolean(signedIn.invitation_required));
         setEmailCode("");
         return;
       }
@@ -1354,8 +1356,8 @@ function AuthDialog({
       description={
         management
           ? tr(
-              "Sign in with your administrator email. Two-step verification is required on the live site.",
-              "Connectez-vous avec l’adresse e-mail de votre compte administrateur. La double authentification est obligatoire sur le site en production.",
+              "Use your administrator email and password. If requested, enter your authenticator code.",
+              "Utilisez votre adresse et votre mot de passe administrateur. Si demandé, saisissez le code de votre authentificateur.",
             )
           : isPages
           ? tr(
@@ -1415,13 +1417,14 @@ function AuthDialog({
             {create && emailCode !== null && (
               <>
                 <p role="status" className="form-help" id="email-code-help">
-                  {tr(
+                  {invitation ? tr("Registration is by invitation. Ask the UFALME team for your personal eight-digit code, valid for ten minutes. No email will be sent.",
+                    "Inscriptions sur invitation. Demandez à l’équipe UFALME votre code personnel à huit chiffres, valable dix minutes. Aucun courriel ne sera envoyé.") : tr(
                     "If this address is eligible, you’ll receive an eight-digit code. Enter it here within 10 minutes. If you already have an account, sign in.",
                     "Si cette adresse est disponible, vous recevrez un code à huit chiffres. Saisissez-le ici dans les 10 minutes. Si vous avez déjà un compte, connectez-vous.",
                   )}
                 </p>
                 <label>
-                  {tr("Email verification code", "Code reçu par e-mail")}
+                  {invitation ? tr("Invitation code", "Code d’invitation") : tr("Email verification code", "Code reçu par e-mail")}
                   <input
                     required
                     autoFocus

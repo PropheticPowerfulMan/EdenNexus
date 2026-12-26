@@ -45,7 +45,13 @@ class RegisterView(APIView):
             return Response(serializer.errors, status=400)
         values = serializer.validated_data
         values.pop("email_code", None)
-        if gated:
+        if registration.invitation_mode():
+            challenge["invitation_required"] = True
+            if "email_code" not in request.data:
+                return Response(challenge, status=202)
+            if not registration.redeem(values["email"], request.data["email_code"]):
+                return Response(challenge, status=400)
+        elif gated:
             if "email_code" not in request.data:
                 if not registration.issue(request.session, values["email"]):
                     return Response({"detail": "Registration temporarily unavailable."}, status=503)

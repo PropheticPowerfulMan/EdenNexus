@@ -2,6 +2,7 @@
 from django import template
 from django.urls import reverse
 
+from accounts.registration import invitation_mode
 from bookshop.models import Edition, Order
 from bookshop.provider import catalogue_modes, mode as book_mode
 from core.management_guide import guide_available
@@ -45,6 +46,7 @@ def management_data(context):
     ]
     return {
         "fr": fr,
+        "invitations": invitation_mode(),
         "book_mode": mode,
         "sandbox": mode == "sandbox",
         "books": editions.order_by("-created_at", "id")[:4],

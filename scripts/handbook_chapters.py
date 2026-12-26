@@ -197,3 +197,44 @@ EN = [
      "Confirm you are an adult if requested and save your preferences. To unsubscribe, clear the relevant box and save again.",
      "Invitations are scheduled 30, 7 and 1 day before each anniversary. On the prototype, you can already use the calendar reminder."),
 ]
+
+
+def live_chapters(fr):
+    rows = {r[0]:list(r) for r in (FR if fr else EN)}
+    def either(french, english):
+        return french if fr else english
+
+    rows["home"][1] = either("Menu principal et outils", "Main menu and tools")
+    rows["home"][6] = either("Sous les huit rubriques, Mes outils regroupe les formations, les enseignants, la bibliothèque, le patrimoine, le campus, les assistants, les abonnements et le journal.", "Below the eight main sections, personal tools include learning, teachers, library, heritage, campus, assistants, plans and the private journal.")
+    rows["install"][3] = either("Ouvrez https://ufalmegroup.com dans votre navigateur, puis choisissez Se connecter.", "Visit https://ufalmegroup.com in your browser, then choose Sign in.")
+    rows["about"][6] = either("Utilisez Contact pour demander des précisions sur les publications ou les modalités d’inscription.", "Use Contact to ask about publications or registration.")
+    rows["education"][4] = either("Choisissez une formation disponible. Si le catalogue est vide, revenez après la prochaine publication.", "Choose an available course. If the catalogue is empty, check back after the next publication.")
+    rows["newsletter"][6] = either("En attendant l’activation des envois, programmez un rappel dans votre agenda.", "Until email delivery is activated, set a reminder in your calendar.")
+    rows["publishing"][4:] = either([
+        "Connectez-vous pour lire une édition offerte aux membres. Les titres payants restent privés tant que les ventes sont fermées.",
+        "Choisissez Lire en ligne ou Télécharger. Sur un appareil personnel, ouvrez le fichier enregistré sans réseau pour vérifier la copie.",
+        "Chaque exemplaire est personnalisé. Gardez votre PDF privé. Si vous atteignez la limite de téléchargements, patientez une minute."], [
+        "Sign in to read an edition offered to members. Paid titles remain private while sales are closed.",
+        "Choose Read online or Download. On a personal device, open the saved file without a connection to check your copy.",
+        "Each copy is personalised. Keep your PDF private. If you reach the download limit, wait one minute."])
+    register = either(["register","Créer son compte","Chaque membre choisit son propre mot de passe.",
+        "Choisissez Se connecter puis Créer un compte. Indiquez un nom, votre adresse et un mot de passe personnel de 12 à 128 caractères.",
+        "En mode invitation, demandez à UFALME un code pour cette adresse. Aucun envoi automatique n’est prévu dans ce mode.",
+        "Entrez les huit chiffres dans les dix minutes. Si le site annonce un envoi par courriel, utilisez le code reçu dans le même navigateur.",
+        "Ne transmettez jamais votre mot de passe. Pour un code expiré, demandez une nouvelle invitation."],
+        ["register","Create your account","Every member chooses their own password.",
+        "Choose Sign in, then Create account. Enter your name, email address and a personal password of 12 to 128 characters.",
+        "In invitation mode, request a code for this address from UFALME. No automatic email is sent in this mode.",
+        "Enter all eight digits within ten minutes. If prompted to check your email instead, use the emailed code in the same browser.",
+        "Never share your password. Ask for another invitation if the code expires."])
+    recover = either(["recover","Retrouver son accès","La récupération dépend de l’activation des courriels.",
+        "Ouvrez Se connecter puis Mot de passe oublié. Saisissez l’adresse associée au compte.",
+        "Si le service est indisponible, contactez UFALME. N’envoyez jamais votre mot de passe ni un code de secours.",
+        "Quand le service est actif, suivez les instructions du dernier courriel reçu. Choisissez un nouveau mot de passe unique.",
+        "Un code d’invitation permet de créer un compte. Il ne remplace pas un lien de récupération."],
+        ["recover","Recover access","Password recovery depends on email delivery.",
+        "Open Sign in and choose Forgot password. Enter the email address associated with your account.",
+        "If delivery is unavailable, contact UFALME. Never send your password or a recovery code.",
+        "When email delivery is active, follow the instructions in the most recent message. Choose a unique new password.",
+        "An invitation creates a new account. It cannot be used to reset a password."])
+    return [rows["home"],rows["install"],register,recover]+[rows[k] for k in ("compact","about","education","publishing","listen","projects","contact","calendar","countries","forum","activities","newsletter")]

@@ -1,4 +1,5 @@
 """Short-lived, browser-bound registration challenges. Never queue contact data."""
+import os
 import base64
 import json
 import re
@@ -18,8 +19,33 @@ TTL = 600
 PENDING = "eden_registration"
 
 
+def invitation_mode():
+    return os.getenv("UFALME_REGISTRATION_MODE") == "invitation"
+
+
+def invitation_key(email):
+    return "ufalme:invite:" + salted_hmac("invite", email, algorithm="sha256").hexdigest()
+
+
+def invite(email):
+    ticket = secrets.token_hex(32)
+    code = f"{secrets.randbelow(100_000_000):08d}"
+    cache.set(invitation_key(email), (ticket, salted_hmac(ticket, code, algorithm="sha256").hexdigest()), TTL)
+    return code
+
+
+def redeem(email, code):
+    pending = cache.get(invitation_key(email))
+    if not pending or not isinstance(code, str) or not re.fullmatch("[0-9]{8}", code):
+        return False
+    ticket, expected = pending
+    factors.limit("invitation-proof", ticket, maximum=5, seconds=TTL)
+    supplied = salted_hmac(ticket, code, algorithm="sha256").hexdigest()
+    return constant_time_compare(expected, supplied) and cache.add("ufalme:used:" + ticket, 1, timeout=TTL)
+
+
 def requires_confirmation():
-    return not settings.DEVELOPMENT or getattr(settings, "EDEN_VERIFY_REGISTRATION_EMAIL", False)
+    return invitation_mode() or not settings.DEVELOPMENT or getattr(settings, "EDEN_VERIFY_REGISTRATION_EMAIL", False)
 
 
 def _cipher():

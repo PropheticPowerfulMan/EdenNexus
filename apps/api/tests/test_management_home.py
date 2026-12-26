@@ -16,7 +16,8 @@ def test_management_home_is_staff_scoped(client):
     assert response.status_code == 200
     assert "Gestion du site" in response.content.decode()
     assert 'lang="fr"' in response.content.decode()
-    assert reverse("management-operations") in response.content.decode()
+    assert "/sessions" in response.content.decode()
+    assert reverse("management-operations") not in response.content.decode()
     assert 'id="workspace"' in response.content.decode()
     assert 'id="all-tools"' in response.content.decode()
     assert "À modérer" in response.content.decode()

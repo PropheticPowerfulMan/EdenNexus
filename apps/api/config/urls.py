@@ -4,12 +4,14 @@ from drf_spectacular.views import SpectacularAPIView
 from core.management_guide import management_guide
 from core.operations import operations
 from accounts.session_views import SessionListView, RevokeView, RevokeOthersView
+from accounts.invitations import invitation
 from accounts.views import CSRFView, RegisterView, LoginView, LogoutView, MeView
 from core.views import (HealthView, CourseListView, CourseDetailView, EnrollView, CompleteLessonView,
                         LearningView, CertificateView, ResourceListView, HeritageListView,
                         JournalListView, JournalDetailView, APIGuideView)
 
 urlpatterns = [
+    path("admin/invitations/", invitation, name="management-invitation"),
     path("api/v1/editorial/", include("editorial.urls")),
     path("api/v1/participation/", include("participation.urls")),
     path("api/v1/bookshop/", include("bookshop.urls")),

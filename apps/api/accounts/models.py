@@ -1,3 +1,4 @@
+import os
 import uuid
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
@@ -31,6 +32,11 @@ class User(AbstractUser):
 
     @property
     def mfa_required_by_policy(self):
+        # Explicit host-side exception for a single, already provisioned owner.
+        # Never switches off an enrolled authenticator or skips password rotation.
+        if (self.can_manage_site and self.pk and not self.mfa_enabled
+                and os.getenv("UFALME_OPTIONAL_MFA_OWNER_ID") == str(self.pk)):
+            return False
         return not settings.DEVELOPMENT and (self.is_staff or self.is_superuser)
 
     @property

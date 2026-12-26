@@ -1,6 +1,6 @@
 {
   "fr": {
-    "bytes": 14332302,
+    "bytes": 13775859,
     "pages": [
       {
         "title": "Manuel d’utilisation",
@@ -8,15 +8,23 @@
       },
       {
         "title": "Sommaire",
-        "text": "Choisissez un chapitre dans le PDF. En ligne, ouvrez Choisir une page ou passez à la vue Texte. Les captures montrent le site public. Les fonctions connectées sont indiquées dans les étapes.\n\n03   Les huit rubriques du menu\n04   Installer l’application\n05   Réduire le menu\n06   Découvrir UFALME Group\n07   Choisir une formation\n08   Parcourir un cours\n09   Accéder aux livres\n10   Lire et citer une ressource\n11   Écouter hors connexion\n12   Préparer un projet\n13   Préparer un message\n14   Lire une fiche pays\n15   Ajouter un rappel annuel\n16   Participer au forum\n17   Présenter une activité\n18   Choisir ses courriels"
+        "text": "Sur ufalmegroup.com, choisissez une rubrique du menu principal ou un outil personnel. Cliquez sur un chapitre pour y accéder. Les captures montrent le site en ligne.\n\n03   Menu principal et outils\n04   Installer l’application\n05   Créer son compte\n06   Retrouver son accès\n07   Réduire le menu\n08   Découvrir UFALME Group\n09   Choisir une formation\n10   Accéder aux livres\n11   Écouter hors connexion\n12   Préparer un projet\n13   Préparer un message\n14   Lire une fiche pays\n15   Ajouter un rappel annuel\n16   Participer au forum\n17   Présenter une activité\n18   Choisir ses courriels"
       },
       {
-        "title": "Les huit rubriques du menu",
-        "text": "Sur la page d’accueil, repérez le compteur et le lien vers le forum.\n\n1. Ouvrez le menu. Ses huit rubriques sont Accueil, À propos, Éducation, Éditions, Médias, Projets, Contact et Forum.\n\n2. Choisissez FR ou EN dans la barre du haut. La langue du manuel se choisit aussi dans le lecteur, indépendamment de celle du site.\n\n3. Sous l’arbre, repérez la prochaine commémoration. Sélectionnez Lire la suite pour ouvrir la fiche du pays, ou Voir le forum pour passer aux échanges.\n\nPour retrouver ce guide, ouvrez Manuel d’utilisation en bas du menu. Vous pouvez garder une copie du PDF sur votre appareil."
+        "title": "Menu principal et outils",
+        "text": "Sur la page d’accueil, repérez le compteur et le lien vers le forum.\n\n1. Ouvrez le menu. Ses huit rubriques sont Accueil, À propos, Éducation, Éditions, Médias, Projets, Contact et Forum.\n\n2. Choisissez FR ou EN dans la barre du haut. La langue du manuel se choisit aussi dans le lecteur, indépendamment de celle du site.\n\n3. Sous l’arbre, repérez la prochaine commémoration. Sélectionnez Lire la suite pour ouvrir la fiche du pays, ou Voir le forum pour passer aux échanges.\n\nSous les huit rubriques, Mes outils regroupe les formations, les enseignants, la bibliothèque, le patrimoine, le campus, les assistants, les abonnements et le journal."
       },
       {
         "title": "Installer l’application",
-        "text": "La fenêtre de connexion donne accès à l’installation et au manuel.\n\n1. Ouvrez le site dans votre navigateur habituel et choisissez Se connecter. Sur le prototype, vous pouvez aussi utiliser Installer l’application en bas du menu.\n\n2. Sélectionnez Installer UFALME Group. Si votre navigateur ne propose pas cette option, suivez les indications affichées. Sur iPhone ou iPad, utilisez le menu de partage pour ajouter le site à l’écran d’accueil.\n\n3. Lancez l’application depuis sa nouvelle icône. Si une mise à jour est demandée, terminez votre saisie et sélectionnez Mettre à jour avant de reprendre.\n\nAvant de partir sans réseau, téléchargez les documents utiles. L’installation seule ne rend pas tout le catalogue disponible hors connexion."
+        "text": "La fenêtre de connexion donne accès à l’installation et au manuel.\n\n1. Ouvrez https://ufalmegroup.com dans votre navigateur, puis choisissez Se connecter.\n\n2. Sélectionnez Installer UFALME Group. Si votre navigateur ne propose pas cette option, suivez les indications affichées. Sur iPhone ou iPad, utilisez le menu de partage pour ajouter le site à l’écran d’accueil.\n\n3. Lancez l’application depuis sa nouvelle icône. Si une mise à jour est demandée, terminez votre saisie et sélectionnez Mettre à jour avant de reprendre.\n\nAvant de partir sans réseau, téléchargez les documents utiles. L’installation seule ne rend pas tout le catalogue disponible hors connexion."
+      },
+      {
+        "title": "Créer son compte",
+        "text": "Chaque membre choisit son propre mot de passe.\n\n1. Choisissez Se connecter puis Créer un compte. Indiquez un nom, votre adresse et un mot de passe personnel de 12 à 128 caractères.\n\n2. En mode invitation, demandez à UFALME un code pour cette adresse. Aucun envoi automatique n’est prévu dans ce mode.\n\n3. Entrez les huit chiffres dans les dix minutes. Si le site annonce un envoi par courriel, utilisez le code reçu dans le même navigateur.\n\nNe transmettez jamais votre mot de passe. Pour un code expiré, demandez une nouvelle invitation."
+      },
+      {
+        "title": "Retrouver son accès",
+        "text": "La récupération dépend de l’activation des courriels.\n\n1. Ouvrez Se connecter puis Mot de passe oublié. Saisissez l’adresse associée au compte.\n\n2. Si le service est indisponible, contactez UFALME. N’envoyez jamais votre mot de passe ni un code de secours.\n\n3. Quand le service est actif, suivez les instructions du dernier courriel reçu. Choisissez un nouveau mot de passe unique.\n\nUn code d’invitation permet de créer un compte. Il ne remplace pas un lien de récupération."
       },
       {
         "title": "Réduire le menu",
@@ -24,23 +32,15 @@
       },
       {
         "title": "Découvrir UFALME Group",
-        "text": "À propos présente les engagements éducatifs et chrétiens du site.\n\n1. Ouvrez À propos pour découvrir les objectifs du projet, sa vision biblique et la place donnée à la connaissance des cultures.\n\n2. Suivez le lien vers les projets pour choisir une initiative. Pour poser une question à l’équipe, passez par Contact.\n\n3. Sur l’accueil, l’arbre qui abrite les oiseaux évoque la parabole du grain de moutarde. Retrouvez le récit dans Matthieu 13, versets 31 et 32.\n\nLe prototype donne accès à des exemples de contenus. Les comptes, les échanges modérés et le suivi individuel nécessitent la version connectée."
+        "text": "À propos présente les engagements éducatifs et chrétiens du site.\n\n1. Ouvrez À propos pour découvrir les objectifs du projet, sa vision biblique et la place donnée à la connaissance des cultures.\n\n2. Suivez le lien vers les projets pour choisir une initiative. Pour poser une question à l’équipe, passez par Contact.\n\n3. Sur l’accueil, l’arbre qui abrite les oiseaux évoque la parabole du grain de moutarde. Retrouvez le récit dans Matthieu 13, versets 31 et 32.\n\nUtilisez Contact pour demander des précisions sur les publications ou les modalités d’inscription."
       },
       {
         "title": "Choisir une formation",
-        "text": "La rubrique Éducation regroupe les cours et les liens vers les ressources.\n\n1. Sélectionnez Éducation, puis saisissez un mot du titre dans la recherche. Effacez le texte pour retrouver tous les résultats.\n\n2. Choisissez un cours. Pour essayer la lecture, ouvrez Apprendre à apprendre et consultez le premier chapitre.\n\n3. Pour préparer une séance en classe, explorez les ressources pédagogiques. Pour vérifier une source, ouvrez Histoire et patrimoine.\n\nUn contenu introuvable peut être masqué par votre recherche. Effacez le filtre avant de changer de langue ou de quitter la page."
-      },
-      {
-        "title": "Parcourir un cours",
-        "text": "La liste des chapitres permet de revenir au passage qui vous intéresse.\n\n1. Choisissez une leçon accessible. Lisez le texte et réalisez l’exercice proposé avant de passer au chapitre suivant.\n\n2. Sur la version connectée, ouvrez une session puis sélectionnez S’inscrire gratuitement si le cours le permet. Choisissez Terminer la leçon pour enregistrer votre progression.\n\n3. Retrouvez le cours dans Mes formations. Si un certificat est disponible, ouvrez-le et utilisez son lien de vérification pour contrôler sa validité.\n\nSur le prototype, les leçons ouvertes se lisent librement. Cette lecture ne crée aucun relevé de notes ni certificat."
+        "text": "La rubrique Éducation regroupe les cours et les liens vers les ressources.\n\n1. Sélectionnez Éducation, puis saisissez un mot du titre dans la recherche. Effacez le texte pour retrouver tous les résultats.\n\n2. Choisissez une formation disponible. Si le catalogue est vide, revenez après la prochaine publication.\n\n3. Pour préparer une séance en classe, explorez les ressources pédagogiques. Pour vérifier une source, ouvrez Histoire et patrimoine.\n\nUn contenu introuvable peut être masqué par votre recherche. Effacez le filtre avant de changer de langue ou de quitter la page."
       },
       {
         "title": "Accéder aux livres",
-        "text": "Éditions distingue le livre du projet des ressources en libre accès.\n\n1. Consultez la disponibilité du livre d’UFALME. Si aucune édition n’est en vente, vous pouvez déjà parcourir les autres publications.\n\n2. Lorsque la vente est ouverte sur le site connecté, identifiez-vous. Vérifiez le titre, la langue, le prix et la devise, puis réglez sur la page du prestataire.\n\n3. Après confirmation, choisissez Télécharger le PDF. Enregistrez votre copie sur un appareil personnel et essayez de l’ouvrir en mode avion.\n\nVotre exemplaire porte une référence de licence. Ne le partagez pas. En cas de paiement en attente, vérifiez son état avant de recommencer."
-      },
-      {
-        "title": "Lire et citer une ressource",
-        "text": "La bibliothèque numérique propose des documents et des outils de citation.\n\n1. Dans Éditions, ouvrez Bibliothèque. Choisissez un type de ressource ou recherchez un sujet. Réinitialisez le filtre avec Tout afficher.\n\n2. Sélectionnez Lire la ressource. Vérifiez le titre, l’auteur et la licence avant d’utiliser le texte dans un cours ou une publication.\n\n3. Utilisez l’outil de citation disponible sur la fiche. Sur le site connecté, ouvrez votre bibliothèque personnelle pour retrouver vos documents enregistrés.\n\nUne citation mentionne la source. Le droit de reproduire ou de redistribuer un document dépend de sa licence."
+        "text": "Éditions distingue le livre du projet des ressources en libre accès.\n\n1. Consultez la disponibilité du livre d’UFALME. Si aucune édition n’est en vente, vous pouvez déjà parcourir les autres publications.\n\n2. Connectez-vous pour lire une édition offerte aux membres. Les titres payants restent privés tant que les ventes sont fermées.\n\n3. Choisissez Lire en ligne ou Télécharger. Sur un appareil personnel, ouvrez le fichier enregistré sans réseau pour vérifier la copie.\n\nChaque exemplaire est personnalisé. Gardez votre PDF privé. Si vous atteignez la limite de téléchargements, patientez une minute."
       },
       {
         "title": "Écouter hors connexion",
@@ -72,12 +72,12 @@
       },
       {
         "title": "Choisir ses courriels",
-        "text": "La lettre d’information et les invitations aux débats sont indépendantes.\n\n1. Dans Forum, ouvrez Lettre d’information et rappels. Sur le site connecté, identifiez-vous avec le compte qui doit recevoir les messages.\n\n2. Cochez la lettre pour les actualités. Pour les invitations, activez les rappels et choisissez les pays concernés. Choisissez aussi la langue des courriels.\n\n3. Confirmez votre majorité si nécessaire et enregistrez vos préférences. Pour vous désabonner, décochez l’option et enregistrez à nouveau.\n\nLes invitations sont prévues 30 jours, 7 jours et 1 jour avant la date. Sur le prototype, utilisez le rappel de votre agenda en attendant les envois."
+        "text": "La lettre d’information et les invitations aux débats sont indépendantes.\n\n1. Dans Forum, ouvrez Lettre d’information et rappels. Sur le site connecté, identifiez-vous avec le compte qui doit recevoir les messages.\n\n2. Cochez la lettre pour les actualités. Pour les invitations, activez les rappels et choisissez les pays concernés. Choisissez aussi la langue des courriels.\n\n3. Confirmez votre majorité si nécessaire et enregistrez vos préférences. Pour vous désabonner, décochez l’option et enregistrez à nouveau.\n\nEn attendant l’activation des envois, programmez un rappel dans votre agenda."
       }
     ]
   },
   "en": {
-    "bytes": 13836722,
+    "bytes": 13346069,
     "pages": [
       {
         "title": "User manual",
@@ -85,15 +85,23 @@
       },
       {
         "title": "Contents",
-        "text": "Select a chapter in the PDF. Online, use Choose a page or switch to Text. Screenshots show the public site. The steps identify features requiring a connected account.\n\n03   The eight menu sections\n04   Install the app\n05   Collapse the menu\n06   Explore UFALME Group\n07   Choose a course\n08   Work through a course\n09   Get a digital book\n10   Read and cite a resource\n11   Listen offline\n12   Plan a group project\n13   Prepare a message\n14   Read a country record\n15   Save an annual reminder\n16   Join the forum\n17   Share an activity\n18   Choose your emails"
+        "text": "At ufalmegroup.com, select a main section or personal tool. Click a chapter to jump to it. Screenshots show the live website.\n\n03   Main menu and tools\n04   Install the app\n05   Create your account\n06   Recover access\n07   Collapse the menu\n08   Explore UFALME Group\n09   Choose a course\n10   Get a digital book\n11   Listen offline\n12   Plan a group project\n13   Prepare a message\n14   Read a country record\n15   Save an annual reminder\n16   Join the forum\n17   Share an activity\n18   Choose your emails"
       },
       {
-        "title": "The eight menu sections",
-        "text": "On the home page, find the countdown and the link to the forum.\n\n1. Open the menu. The eight sections are Home, About Us, Education, Publishing, Media, Projects, Contact and Forum.\n\n2. Select EN or FR in the top bar. The manual reader also lets you choose its language independently of the site.\n\n3. Below the tree, find the next anniversary. Select Read more to open the country record, or Visit the forum to explore the discussion.\n\nTo return to this guide, choose User manual near the bottom of the menu. You can keep a PDF copy on your device."
+        "title": "Main menu and tools",
+        "text": "On the home page, find the countdown and the link to the forum.\n\n1. Open the menu. The eight sections are Home, About Us, Education, Publishing, Media, Projects, Contact and Forum.\n\n2. Select EN or FR in the top bar. The manual reader also lets you choose its language independently of the site.\n\n3. Below the tree, find the next anniversary. Select Read more to open the country record, or Visit the forum to explore the discussion.\n\nBelow the eight main sections, personal tools include learning, teachers, library, heritage, campus, assistants, plans and the private journal."
       },
       {
         "title": "Install the app",
-        "text": "The sign-in window includes installation options and a link to the guide.\n\n1. Open the site in your usual browser and choose Sign in. On the public prototype you can also choose Install app near the bottom of the menu.\n\n2. Select Install UFALME Group. If your browser offers no direct installation, follow the instructions on screen. On an iPhone or iPad, open the share menu and add the site to your home screen.\n\n3. Launch the app from its new icon. If an update is required, finish any work in progress and choose Update now before continuing.\n\nDownload the documents you need before travelling. Installing the app alone does not save the entire catalogue for offline use."
+        "text": "The sign-in window includes installation options and a link to the guide.\n\n1. Visit https://ufalmegroup.com in your browser, then choose Sign in.\n\n2. Select Install UFALME Group. If your browser offers no direct installation, follow the instructions on screen. On an iPhone or iPad, open the share menu and add the site to your home screen.\n\n3. Launch the app from its new icon. If an update is required, finish any work in progress and choose Update now before continuing.\n\nDownload the documents you need before travelling. Installing the app alone does not save the entire catalogue for offline use."
+      },
+      {
+        "title": "Create your account",
+        "text": "Every member chooses their own password.\n\n1. Choose Sign in, then Create account. Enter your name, email address and a personal password of 12 to 128 characters.\n\n2. In invitation mode, request a code for this address from UFALME. No automatic email is sent in this mode.\n\n3. Enter all eight digits within ten minutes. If prompted to check your email instead, use the emailed code in the same browser.\n\nNever share your password. Ask for another invitation if the code expires."
+      },
+      {
+        "title": "Recover access",
+        "text": "Password recovery depends on email delivery.\n\n1. Open Sign in and choose Forgot password. Enter the email address associated with your account.\n\n2. If delivery is unavailable, contact UFALME. Never send your password or a recovery code.\n\n3. When email delivery is active, follow the instructions in the most recent message. Choose a unique new password.\n\nAn invitation creates a new account. It cannot be used to reset a password."
       },
       {
         "title": "Collapse the menu",
@@ -101,23 +109,15 @@
       },
       {
         "title": "Explore UFALME Group",
-        "text": "About Us presents the educational and Christian commitments of the site.\n\n1. Open About Us to read about the project’s purpose, its biblical outlook and its commitment to understanding cultures.\n\n2. Follow the link to the projects to choose an activity. Open Contact if you would like to ask the team a question.\n\n3. The tree sheltering birds on the home page illustrates the parable of the mustard seed. Read the passage in Matthew 13, verses 31 and 32.\n\nThe prototype includes demonstration resources. Accounts, moderated exchanges and personal progress require the connected site."
+        "text": "About Us presents the educational and Christian commitments of the site.\n\n1. Open About Us to read about the project’s purpose, its biblical outlook and its commitment to understanding cultures.\n\n2. Follow the link to the projects to choose an activity. Open Contact if you would like to ask the team a question.\n\n3. The tree sheltering birds on the home page illustrates the parable of the mustard seed. Read the passage in Matthew 13, verses 31 and 32.\n\nUse Contact to ask about publications or registration."
       },
       {
         "title": "Choose a course",
-        "text": "Education brings courses and teaching resources together.\n\n1. Open Education and enter part of a title in the search box. Clear the search to return to all results.\n\n2. Select a course. To try reading a chapter, open Learning how to learn and start with its first lesson.\n\n3. Explore teaching resources to prepare a class. Open History and heritage to compare the evidence behind a historical claim.\n\nA search can hide a course. Clear the filter before changing the language or leaving the page."
-      },
-      {
-        "title": "Work through a course",
-        "text": "The chapter list lets you return to a particular section of a course.\n\n1. Choose an available lesson. Read the material and try the activity before moving on to the next chapter.\n\n2. On the connected site, sign in and select Enroll for free where offered. Choose Mark lesson complete to record your progress.\n\n3. Return to the course in My learning. If a certificate is available, open it and use the verification link to check its validity.\n\nOpen lessons are free to read on the prototype. Reading there does not create a grade or a certificate."
+        "text": "Education brings courses and teaching resources together.\n\n1. Open Education and enter part of a title in the search box. Clear the search to return to all results.\n\n2. Choose an available course. If the catalogue is empty, check back after the next publication.\n\n3. Explore teaching resources to prepare a class. Open History and heritage to compare the evidence behind a historical claim.\n\nA search can hide a course. Clear the filter before changing the language or leaving the page."
       },
       {
         "title": "Get a digital book",
-        "text": "Publishing separates the project’s book from the open collection.\n\n1. Check the availability of the UFALME book. If it is not yet on sale, you can still browse the other publications.\n\n2. Once sales open on the connected site, sign in. Check the title, language, price and currency before paying on the provider’s checkout page.\n\n3. After confirmation, choose Download PDF. Save your copy on a personal device and try opening it in airplane mode.\n\nYour copy carries a licence reference. Keep it private. If payment is pending, check its status before starting a new order."
-      },
-      {
-        "title": "Read and cite a resource",
-        "text": "The digital library includes reading materials and citation tools.\n\n1. In Publishing, open Digital library. Filter by resource type or search for a topic. Choose All resources to clear the filter.\n\n2. Select Read resource. Check the title, author and licence before using the material in a lesson or publication.\n\n3. Use the citation tool on the record. On the connected site, open your personal library to revisit saved documents.\n\nA citation credits the source. Check the licence for permission to reproduce or distribute the document."
+        "text": "Publishing separates the project’s book from the open collection.\n\n1. Check the availability of the UFALME book. If it is not yet on sale, you can still browse the other publications.\n\n2. Sign in to read an edition offered to members. Paid titles remain private while sales are closed.\n\n3. Choose Read online or Download. On a personal device, open the saved file without a connection to check your copy.\n\nEach copy is personalised. Keep your PDF private. If you reach the download limit, wait one minute."
       },
       {
         "title": "Listen offline",
@@ -149,7 +149,7 @@
       },
       {
         "title": "Choose your emails",
-        "text": "The newsletter and invitations to discussions are separate subscriptions.\n\n1. In Forum, open Newsletter and reminders. On the connected site, sign in with the account where you want to receive the messages.\n\n2. Choose the newsletter for general news. For invitations, enable reminders and choose the countries to follow. Set your preferred email language.\n\n3. Confirm you are an adult if requested and save your preferences. To unsubscribe, clear the relevant box and save again.\n\nInvitations are scheduled 30, 7 and 1 day before each anniversary. On the prototype, you can already use the calendar reminder."
+        "text": "The newsletter and invitations to discussions are separate subscriptions.\n\n1. In Forum, open Newsletter and reminders. On the connected site, sign in with the account where you want to receive the messages.\n\n2. Choose the newsletter for general news. For invitations, enable reminders and choose the countries to follow. Set your preferred email language.\n\n3. Confirm you are an adult if requested and save your preferences. To unsubscribe, clear the relevant box and save again.\n\nUntil email delivery is activated, set a reminder in your calendar."
       }
     ]
   }

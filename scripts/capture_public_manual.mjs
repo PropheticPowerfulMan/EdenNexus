@@ -6,13 +6,15 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { join } from "node:path";
 
-import { site, scope } from "../tests/pages/target.mjs";
+import { site, scope as pagesScope } from "../tests/pages/target.mjs";
+const live = process.env.UFALME_CAPTURE_LIVE === "1";
+const scope = live ? "/" : pagesScope;
 const preview = process.env.EDEN_PUBLIC_PREVIEW;
 if (preview && (!/^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(preview) ||
     new URL(preview).pathname !== scope))
   throw Error("Use a loopback static server with the configured Pages scope");
-const base = preview || site;
-const dir = "docs/screenshots/public-manual";
+const base = live ? "https://ufalmegroup.com/" : preview || site;
+const dir = live ? "docs/screenshots/site-manual" : "docs/screenshots/public-manual";
 const browser = await chromium.launch({
   executablePath:
     process.env.EDEN_CHROMIUM_PATH ||
@@ -50,7 +52,7 @@ async function illustrate(lang) {
   ).json();
   assert.equal(release.scope, scope);
   const fr = lang === "fr";
-  const menu = page.locator("#eden-sidebar nav a");
+  const menu = page.locator("#eden-sidebar nav:first-of-type a");
   const log = [];
   async function open(path, selector = "main h1") {
     const response = await page.goto(base + path, {
@@ -83,7 +85,7 @@ async function illustrate(lang) {
     });
     await wait(page.locator("main [aria-busy=true]")).toHaveCount(0);
     await wait(page.locator("main [role=alert]")).toHaveCount(0);
-    await wait(page.getByRole("dialog")).toHaveCount(key === "install" ? 1 : 0);
+    await wait(page.getByRole("dialog")).toHaveCount(["install","register","recover"].includes(key) ? 1 : 0);
     await page.mouse.move(0, 0);
     const file = lang + "-" + key + ".jpg";
     const jpg = await page.screenshot({
@@ -137,6 +139,17 @@ async function illustrate(lang) {
   await page.getByRole("dialog").waitFor();
   await capture("install");
   await page.keyboard.press("Escape");
+  if (live) {
+    const login = page.getByRole("button", {name: fr ? "Se connecter" : "Sign in", exact:true}).first();
+    await login.click();
+    await page.getByRole("dialog").getByRole("button",{name:fr?"Créer un compte":"Create account",exact:true}).click();
+    await capture("register");
+    await page.keyboard.press("Escape");
+    await login.click();
+    await page.getByRole("dialog").getByRole("button",{name:fr?"Mot de passe oublié ?":"Forgot password?",exact:true}).click();
+    await capture("recover");
+    await page.keyboard.press("Escape");
+  }
   const collapse = page.locator('[data-eden-setting="sidebar"]');
   await collapse.click();
   await wait(page.locator("#eden-sidebar")).toHaveCSS("width", "76px");
@@ -145,6 +158,12 @@ async function illustrate(lang) {
   await wait(page.locator("#eden-sidebar")).not.toHaveCSS("width", "76px");
   await open("about/");
   await capture("about");
+  if (live) {
+    for (const [path,key] of [["education","education"],["publishing","publishing"],["media","listen"]]) {
+      await open(path+"/");
+      await capture(key);
+    }
+  } else {
   await open("education/", 'main a[href*="/courses/learning-how-to-learn"]');
   await capture("education");
   await open("courses/learning-how-to-learn/", "main h1");
@@ -161,6 +180,7 @@ async function illustrate(lang) {
     .first()
     .waitFor();
   await capture("listen");
+  }
   await open("projects/", "main summary");
   await page.locator("main summary").first().click();
   await page

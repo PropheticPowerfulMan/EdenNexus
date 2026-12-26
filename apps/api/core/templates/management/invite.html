@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'management/desk.css' %}">{% endblock %}
+{% block content %}
+<section class="uf-books">
+{% if code %}
+<div role="status"><h2>{{ form.cleaned_data.email }}</h2>
+<p>{% if fr %}Code à usage unique, valable dix minutes{% else %}Single-use code, valid for ten minutes{% endif %}</p>
+<h2><code>{{ code }}</code></h2>
+<p>{% if fr %}Remettez ce code en privé à la personne vérifiée. Sur ufalmegroup.com, elle choisit Se connecter puis Créer un compte et utilise cette même adresse. Aucun courriel automatique.{% else %}Give this code privately to the verified recipient. On ufalmegroup.com, choose Sign in, then Create account using this address. No automatic email is sent.{% endif %}</p></div>
+<nav><a href="{% url 'management-invitation' %}">{% if fr %}Autre invitation{% else %}Another invitation{% endif %}</a></nav>
+{% else %}
+<form class="ops-form" method="post">{% csrf_token %}
+<p>{% if fr %}Vérifiez au préalable que le destinataire contrôle cette adresse. Une nouvelle invitation annule le code précédent. Le membre choisit lui-même son mot de passe.{% else %}First verify that the recipient controls this address. Reissuing cancels the previous code. The member chooses their own password.{% endif %}</p>
+{{ form.as_p }}
+<button type="submit">{% if fr %}Créer un code privé{% else %}Generate private code{% endif %}</button></form>
+{% endif %}
+</section>
+<a href="{% url 'admin:index' %}">← {% if fr %}Tableau de bord{% else %}Dashboard{% endif %}</a>
+{% endblock %}

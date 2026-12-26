@@ -1,7 +1,7 @@
 """Build both UFALME Group handbooks from the same bilingual, checked sources."""
 from hashlib import sha256
 import json
-import shutil
+
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -14,7 +14,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
 
 from generate_project_pdfs import ROOT, GREEN, OBSIDIAN, GOLD, IVORY, MUTED, W, H, fonts
-from handbook_chapters import FR, EN
+from handbook_chapters import FR, EN, live_chapters
 
 SHOTS = ROOT / "docs/screenshots/public-manual"
 PUBLIC = ROOT / "docs/user-guides/public"
@@ -169,8 +169,8 @@ def chapter(c, fr, number, item, shot):
     text(c, tip, M+16, 123, w-32, 11.5, GREEN, 3)
     c.showPage()
 
-def screenshot(key, lang, manifest, nav):
-    path = SHOTS / f"{lang}-{key}.jpg"
+def screenshot(key, lang, manifest, nav, shots):
+    path = shots / f"{lang}-{key}.jpg"
     record, = [entry for entry in manifest if entry["file"] == path.name]
     assert sha256(path.read_bytes()).hexdigest() == record["sha256"], path
     assert record["nav"] == nav and len(nav) == 8
@@ -195,9 +195,6 @@ def render(pdf, target, lang, entries, public):
             if i > 2:
                 assert any((row[2],row[3])==(3840,2160) for row in page.get_images()), i
             dest = folder / f"{i}.webp"
-            if not public and i >= 3:
-                shutil.copyfile(PUBLIC/lang/dest.name, dest)
-                continue
             pix = page.get_pixmap(matrix=pymupdf.Matrix(2.55,2.55), alpha=False)
             with Image.frombytes("RGB", (pix.width, pix.height), pix.samples) as image:
                 image.save(dest, "WEBP", quality=87, method=3)
@@ -208,7 +205,10 @@ def render(pdf, target, lang, entries, public):
 def build(lang, public):
     fr = lang == "fr"
     entries = list(FR if fr else EN)
-    log = json.loads((SHOTS/f"{lang}.json").read_text(encoding="utf-8"))["log"]
+    shots = SHOTS if public else ROOT / "docs/screenshots/site-manual"
+    if not public:
+        entries = live_chapters(fr)
+    log = json.loads((shots/f"{lang}.json").read_text(encoding="utf-8"))["log"]
     nav = log[0]["nav"]
     assert len(log) == len(entries) == 16
     target = PUBLIC if public else SITE
@@ -222,6 +222,8 @@ def build(lang, public):
                 if fr else "Learn, explore African independence days and take part in the forum.")
     intro = ("Choisissez un chapitre dans le PDF. En ligne, ouvrez Choisir une page ou passez à la vue Texte. Les captures montrent le site public. Les fonctions connectées sont indiquées dans les étapes."
              if fr else "Select a chapter in the PDF. Online, use Choose a page or switch to Text. Screenshots show the public site. The steps identify features requiring a connected account.")
+    if not public:
+        intro = ("Sur ufalmegroup.com, choisissez une rubrique du menu principal ou un outil personnel. Cliquez sur un chapitre pour y accéder. Les captures montrent le site en ligne." if fr else "At ufalmegroup.com, select a main section or personal tool. Click a chapter to jump to it. Screenshots show the live website.")
     c = canvas.Canvas(str(pdf), pagesize=(W,H), invariant=1, pageCompression=1)
     c.setAuthor("UFALME Group")
     c.setCreator("UFALME Group")
@@ -234,7 +236,7 @@ def build(lang, public):
         {"title":contents_title,"text":intro+"\n\n"+"\n".join(f"{n:02d}   {item[1]}" for n,item in enumerate(entries,3))},
     ]
     for n, item in enumerate(entries, 3):
-        chapter(c, fr, n, item, screenshot(item[0], lang, log, nav))
+        chapter(c, fr, n, item, screenshot(item[0], lang, log, nav, shots))
         details = [item[2], *(f"{i}. {step}" for i, step in enumerate(item[3:6],1)), item[6]]
         pages.append({"title":item[1],"text":"\n\n".join(details)})
     c.save()

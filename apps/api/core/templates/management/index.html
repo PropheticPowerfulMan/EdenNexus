@@ -25,6 +25,39 @@
       {% if site_url %}<a href="{{ site_url }}">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>{% endif %}
     </nav>
   </div>
+  {% if desk.preview %}
+    <p class="uf-lab">Atelier local · Les données et paiements de test restent sur cet ordinateur. Utilisez uniquement des documents de démonstration.</p>
+  {% endif %}
+  <section class="uf-books" aria-labelledby="uf-books-title">
+    <div>
+      <h2 id="uf-books-title">{% if desk.fr %}Mes livres PDF{% else %}My PDF books{% endif %}</h2>
+      {% if desk.book_mode %}
+        <p>{% if desk.fr %}Un fichier par édition. Indiquez 0 pour offrir le livre aux membres ou saisissez son prix en centimes. Cochez la publication pour le rendre visible.{% else %}Upload one file per edition. Enter 0 for free member access or a price in cents. Select the publication checkbox to list the book.{% endif %}</p>
+        {% if desk.sandbox %}<p><strong>{% if desk.fr %}Paiements simulés. Aucun débit réel.{% else %}Simulated payments. No real charges.{% endif %}</strong></p>{% endif %}
+      {% else %}
+        <p>{% if desk.fr %}La librairie est désactivée sur ce serveur. Configurez le coffre de fichiers et le mode de publication avant tout import.{% else %}The bookshop is disabled on this server. Configure the vault and publication mode before importing books.{% endif %}</p>
+      {% endif %}
+    </div>
+    <nav aria-labelledby="uf-books-title">
+      {% if desk.book_mode %}<a class="uf-add" href="{% url 'admin:bookshop_edition_add' %}">{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
+      <a href="{% url 'admin:bookshop_edition_changelist' %}">{% if desk.fr %}Gérer les éditions{% else %}Manage editions{% endif %}</a>
+      {% if site_url and desk.book_mode %}<a href="{{ site_url }}publishing/#bookshop">{% if desk.fr %}Voir la librairie{% else %}View bookshop{% endif %} ↗</a>{% endif %}
+    </nav>
+    {% if desk.books %}
+      <ul>
+        {% for book in desk.books %}
+          <li>
+            <div>
+              <a href="{% url 'admin:bookshop_edition_change' book.pk %}">{{ book.title }}</a>
+              <small>{{ book.language|upper }} · {{ book.pages }} p. · {% if not book.listed %}{% if desk.fr %}Non publié{% else %}Unlisted{% endif %}{% elif book.free %}{% if desk.fr %}Gratuit pour les membres{% else %}Free for members{% endif %}{% else %}{% if desk.fr %}En vente{% else %}For sale{% endif %}{% endif %}</small>
+            </div>
+            <a href="{% url 'book-read' book.pk %}" target="_blank" rel="noopener noreferrer">{% if desk.fr %}Lire en ligne{% else %}Read online{% endif %} ↗</a>
+            <a href="{% url 'book-download' book.pk %}">{% if desk.fr %}Télécharger{% else %}Download{% endif %}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
   <div class="uf-cards">
     {% for metric in desk.metrics %}
     <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong>{{ metric.title }}</a>

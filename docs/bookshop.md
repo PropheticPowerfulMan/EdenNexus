@@ -1,23 +1,38 @@
-# Le livre numérique UFALME
+# Librairie numérique UFALME · UFALME digital bookshop
 
-Sur GitHub Pages, **Publications** annonce le projet et explique la lecture hors connexion. Ce site statique ne reçoit ni paiement, ni PDF commercial, ni clé. La vente nécessite le site Next.js et l’API Django sous la même origine HTTPS. Aucun titre, prix ni texte réel du livre n’est préchargé.
+**Site connecté** — Ouvrir **Éditions → Les livres d’UFALME**. Le catalogue peut contenir plusieurs livres et plusieurs versions linguistiques. Chaque PDF constitue une édition distincte. Une licence payante couvre l’édition achetée.
 
-## Parcours du lecteur
+**GitHub Pages** — L’aperçu public explique le fonctionnement de la librairie. Il ne reçoit ni paiement, ni PDF privé, ni clé. La lecture des livres nécessite le site connecté à Django. Le manuel d’utilisation public reste accessible indépendamment de la librairie.
 
-1. Ouvrir **Publications**, puis se connecter ou créer son compte. Vérifier la langue du livre, le nombre de pages et le prix.
-2. Choisir **Acheter avec Stripe** puis payer sur la page hébergée. Le site attend la confirmation du prestataire. Si la page indique un paiement en attente, cliquer sur **Vérifier le paiement** avant de relancer une commande.
-3. Cliquer sur **Télécharger le PDF**, l’enregistrer sur un appareil personnel et vérifier son ouverture en mode avion. Une copie enregistrée est lisible dans un lecteur PDF sans connexion ni session active. Pour lire lors d’une panne de courant, prévoir une liseuse ou un téléphone chargé, ou une batterie externe. Aucun appareil électronique ne fonctionne sans source d’énergie.
-4. Les nouveaux téléchargements exigent de se reconnecter au compte acheteur. Se déconnecter ne supprime pas le PDF enregistré. Éviter les ordinateurs partagés.
+## Lire et télécharger un livre
 
-**English.** Open **Publishing**, sign in, check the language and price, and choose **Buy with Stripe**. Wait for confirmation. If needed, choose **Check payment** before attempting another purchase. Save **Download PDF** to a personal device. Verify that the file opens in airplane mode and keep your phone or e-reader charged. Signing out does not remove downloaded files. New downloads require your purchasing account.
+1. Choisissez **Se connecter**, ou créez votre compte. Repérez le titre, la langue, le nombre de pages et le tarif. Utilisez **Suivant** et **Précédent** pour parcourir le catalogue.
+2. Pour une édition **Gratuit pour les membres**, passez directement à la lecture. Aucune commande ni carte bancaire n’est nécessaire.
+3. Pour une édition payante, choisissez **Acheter avec Stripe** et terminez le paiement sur la page du prestataire. Si vous avez déjà payé, attendez la confirmation et utilisez **Vérifier le paiement**. Réservez **Reprendre la commande** à un paiement inachevé. Une édition **Acheté** reste disponible sur le compte acheteur, même après le retrait de la vente, tant que la licence et le service sont actifs.
+4. **Lire en ligne** ouvre le lecteur PDF.js dans une fenêtre dédiée. Choisissez une page, utilisez les flèches, le zoom de 75 à 250 % ou le plein écran si le navigateur le propose. **Texte** dépend de la présence de texte extractible dans le PDF. Pour une page numérisée ou difficile à afficher, revenez à **Illustrations** ou utilisez **Ouvrir avec le lecteur PDF de l’appareil**.
+5. **Télécharger le PDF** enregistre votre exemplaire personnel depuis le catalogue ou le lecteur. Pendant que vous êtes connecté, vérifiez que le fichier est bien présent dans **Fichiers** ou **Téléchargements**. Ouvrez-le ensuite en mode avion sur un appareil chargé. L’installation de la PWA seule ne sauvegarde pas les livres.
+
+Un nouveau téléchargement ou une nouvelle ouverture en ligne demande une session valide. Une édition gratuite retirée du catalogue cesse d’être accessible aux membres. La déconnexion ne supprime pas les copies déjà enregistrées. Évitez les appareils partagés.
+
+## Read and download a book
+
+On the connected site, go to **Publishing → UFALME books**. GitHub Pages is a public preview. It cannot process payments or deliver private PDFs.
+
+1. **Sign in** or create an account. Check the title, language, page count and price. Each PDF is a separate edition. Use **Next** and **Previous** to browse.
+2. **Free for members** gives immediate access while the edition is listed. No order or payment card is required.
+3. For a paid edition, select **Buy with Stripe**. If you have already paid, wait for confirmation and select **Check payment**. Use **Resume checkout** only for an unfinished purchase. A **Purchased** edition remains available to the purchasing account after sales stop, provided the licence and service remain active.
+4. **Read online** opens PDF.js in a dedicated window. Use the page selector, arrows, 75–250% zoom and fullscreen where supported. **Text** requires extractable text. For scanned pages or rendering problems, switch to **Illustrated** or **Open with the device’s PDF reader**.
+5. Choose **Download PDF** from the catalogue or reader while online. Save the file on a personal device. Open it from **Files** or **Downloads** in airplane mode to check offline access. Installing the PWA alone does not save books. Keep the device charged.
+
+Opening a new online copy or downloading again requires a valid session. Members lose online access to a free edition when it is unpublished. Signing out does not delete files saved on the device. Avoid shared computers.
 
 ## Configuration de l’éditeur
 
-Faire fonctionner le déploiement Django existant, PostgreSQL, les migrations, les autorisations du rôle HTTP et Redis partagé avant d’ouvrir les ventes. Le compte de migration doit rester distinct du compte HTTP. Seul le superadministrateur connecté peut importer des éditions, autoriser ou suspendre les ventes et consulter les références de commande. Aucun formulaire public d’envoi de livre n’est prévu.
+En production, servir Next.js et Django sous la même origine HTTPS. Vérifier PostgreSQL, la migration `bookshop.0003_member_editions`, les autorisations du rôle HTTP et Redis partagé. Le compte de migration reste distinct du compte HTTP. Le formulaire d’import est réservé au superadministrateur connecté avec la double authentification en production.
 
 | Variable du serveur | Utilisation |
 | --- | --- |
-| `UFALME_BOOK_MODE` | `off` par défaut. `sandbox` strictement en développement, `stripe_test` pour les essais avec Stripe, `stripe_live` hors développement uniquement. Les catalogues et droits sont séparés par mode. |
+| `UFALME_BOOK_MODE` | Sélectionner un mode dans le tableau ci-dessous. La valeur par défaut est `off`. |
 | `UFALME_BOOK_ROOT` | Chemin absolu d’un répertoire privé existant, hors dépôt, fichiers statiques, web et CDN. Montage partagé en écriture pour le processus d’administration qui importe les fichiers, en lecture seule pour les autres réplicas lorsque ceux-ci sont séparés. |
 | `UFALME_CLAMD_SOCKET` | Chemin absolu du socket Unix local de ClamAV. Obligatoire hors développement pour tout nouvel import, y compris en ligne de commande. |
 | `UFALME_BOOK_KEY` | Clé Fernet dédiée fournie par le gestionnaire de secrets. Utiliser `Fernet.generate_key()` dans un environnement sûr. Ne pas employer de clé Django, MFA ou de journal. |
@@ -25,15 +40,35 @@ Faire fonctionner le déploiement Django existant, PostgreSQL, les migrations, l
 | `UFALME_STRIPE_WEBHOOK_SECRET` | Secret de signature du point de réception Stripe de cet environnement. |
 | `EDEN_WEB_ORIGIN` | Origine HTTPS validée du déploiement complet. Le retour de paiement ouvre `/publishing/`. |
 
-Une configuration de paiement absente ou incohérente ferme le catalogue. Si le fichier est absent, corrompu ou illisible, l’API refuse le départ vers le paiement et le téléchargement. Éviter de désactiver la boutique après ouverture car cela coupe aussi les nouveaux téléchargements et la réception des confirmations. Pour retirer une édition de la vente sans effacer les licences, mettre uniquement `Edition.listed` à `False` au moyen d’une opération contrôlée du propriétaire de la base. Ne jamais changer le prix, le fichier ou le mode d’une édition vendue.
+| Mode | Catalogue et paiements |
+| --- | --- |
+| `off` | Catalogue fermé. Plus de nouvelles lectures, téléchargements, commandes ou confirmations Stripe. |
+| `members` | Éditions gratuites réservées aux comptes. Aucune clé Stripe nécessaire. Import payant refusé. |
+| `sandbox` | Développement uniquement. Livres gratuits et achats simulés sans débit. Catalogue et licences isolés. |
+| `stripe_test` | Essais avec les clés et le point de réception Stripe de test. Catalogue et licences isolés, y compris les livres gratuits. |
+| `stripe_live` | Hors développement uniquement. Éditions payantes réelles et collection gratuite `members`. Les nouveaux livres gratuits rejoignent cette collection. |
+
+En mode Stripe, des clés absentes ou incohérentes ferment le catalogue. Un fichier absent, illisible ou corrompu bloque la remise du PDF et le départ vers le paiement. **Pour suspendre la vente d’un seul livre, retirez sa publication.** Désactiver toute la librairie ou revenir de `stripe_live` à `members` empêche aussi les acheteurs de récupérer leur exemplaire et coupe la réception des événements de paiement.
 
 ## Gestion dans le tableau de bord
 
-Ouvrir [l’administration des éditions](/admin/bookshop/edition/) sur le domaine de l’API. En production, la connexion d’administration exige l’authentification à deux facteurs. Le lien **Ajouter** ouvre le formulaire d’import sécurisé.
+### Ajouter, prévisualiser et publier
 
-1. Saisir le titre officiel, la langue, le prix en centimes et la devise. Vérifier le mode de paiement du serveur avant import. Ce réglage reste attaché à l’édition.
-2. Sélectionner le PDF final puis attester les droits et la vérification éditoriale. Laisser **Mettre en vente** décoché pour enregistrer une édition privée. Le système vérifie le format, analyse le fichier, essaie le filigrane et chiffre le document avant son stockage. Le téléversement peut utiliser le dossier temporaire de Django. Le dédier au processus, hors du serveur de fichiers, avec des droits restreints et du stockage chiffré.
-3. Ouvrir ensuite l’édition pour activer ou suspendre la vente. Seule cette disponibilité est modifiable. Le retrait ne détruit ni les commandes ni les licences existantes. L’import et les changements de disponibilité sont consignés dans le journal d’audit. Le fichier maître ne dispose d’aucune URL de lecture dans l’administration.
+1. Sur le site connecté, dans **Éditions**, choisissez **Ajouter un livre PDF**. Vérifiez le mode du serveur. Saisissez le titre, la langue, la devise et le prix en centimes. Entrez **0** pour les membres ou un montant de **100 à 99 999 999** pour une vente. Par exemple, 500 en EUR correspond à 5,00 €. Les devises acceptées sont EUR, USD, GBP et CAD.
+2. Sélectionnez le PDF final. Confirmez les droits, la relecture et la vérification de sécurité. Laissez **Publier dans la librairie** décoché pour enregistrer un brouillon. Répétez l’import avec un fichier distinct pour chaque livre ou version linguistique.
+3. Dans **Gérer les éditions**, utilisez **Lire** ou **Télécharger** pour vérifier votre exemplaire personnel avant publication. Dans le catalogue de l’éditeur, les brouillons portent la mention **Hors catalogue · Aperçu de l’éditeur**. L’aperçu ne crée ni commande ni paiement et ne délivre jamais le fichier maître.
+4. Ouvrez l’édition, cochez **Publier dans la librairie** et enregistrez. Vérifiez le parcours avec un compte de lecteur ordinaire. Décochez cette case pour suspendre la diffusion. Ce réglage est le seul modifiable. Un changement de contenu ou de tarif demande une nouvelle édition distincte. Le même PDF ne peut pas être importé deux fois dans un catalogue, y compris entre les collections `members` et `stripe_live`.
+
+### Add, preview and publish
+
+1. In **Publishing**, select **Add a PDF book**. Confirm the environment, title, language, currency and price. Enter **0** for free member access or **100–99,999,999** minor units for a paid edition. For example, 500 in EUR means €5.00.
+2. Select the final PDF and confirm rights, editorial and security review. Leave **Publish in bookshop** unchecked to save a draft. Repeat with a distinct PDF for each book or translation.
+3. Use **Manage editions → Read** or **Download** to review a personal copy. Drafts show **Unpublished · Publisher preview** in the publisher’s catalogue. Previewing creates no order and never exposes the master.
+4. Check **Publish in bookshop** and save. Verify the reader experience with an ordinary member account. Uncheck to stop distribution. Only publication status can be changed. A revised book or a new price requires a distinct edition. The same PDF cannot be listed twice in one catalogue.
+
+### Import et protection du fichier maître
+
+L’import contrôle le format, teste le filigrane et chiffre le maître avant stockage. Le téléversement peut utiliser le dossier temporaire de Django. Le dédier au processus, hors du serveur de fichiers, avec des droits restreints et du stockage chiffré. Les imports, changements de publication, lectures et téléchargements sont consignés dans le journal d’audit.
 
 Pour le déploiement, diriger la route `/admin/bookshop/edition/add/` vers le processus autorisé à écrire dans le volume. Limiter la taille maximale de la requête à 34 Mio sur cette seule route au proxy. Prévoir un délai d’exécution adapté à l’analyse antivirus et au test du PDF. L’application refuse les fichiers dépassant 32 Mio. Configurer le démon ClamAV avec des signatures à jour, les contrôles PDF actifs, `StreamMaxLength` et `MaxFileSize` au moins égaux à 32 Mio, une limite d’analyse suffisante et l’alerte si cette limite est dépassée. Le protocole local [INSTREAM de ClamAV](https://docs.clamav.net/manual/Usage/ClamdProtocol.html) n’envoie aucune donnée à un service tiers. Hors développement, l’import est refusé si le socket manque, si le service est indisponible ou si sa réponse ne confirme pas un document sain. En développement uniquement, l’absence de socket autorise les essais locaux sans antivirus. La vérification antivirus diminue le risque sans l’annuler.
 
@@ -67,7 +102,8 @@ python manage.py import_book /private/essai.pdf --title "Exemplaire technique" -
 | `GET /` | Catalogue paginé. L’état de commande éventuel est limité au compte courant. |
 | `POST /<édition>/order/` | Commande de l’utilisateur, existante ou nouvelle. Corps vide. |
 | `POST /orders/<commande>/checkout/` | URL hébergée, état de la session ou simulation locale. Corps vide. |
-| `GET /<édition>/download/` | PDF personnel en pièce jointe après confirmation. |
+| `GET /<édition>/read/` | PDF personnel en lecture en ligne selon les droits. |
+| `GET /<édition>/download/` | PDF personnel en pièce jointe selon les mêmes droits. |
 | `POST /webhook/` | Réception Stripe exclusivement. |
 
 Les essais locaux ne contactent pas Stripe. Ils utilisent un PDF synthétique, le SDK officiel pour vérifier les signatures de test et un double local des appels sortants.

@@ -1,10 +1,9 @@
 """Server-only management summaries. Never put operational data in the static build."""
-import os
-
 from django import template
 from django.urls import reverse
 
 from bookshop.models import Edition, Order
+from bookshop.provider import catalogue_modes, mode as book_mode
 from core.management_guide import guide_available
 from participation.models import Post, Preference
 
@@ -24,12 +23,13 @@ def management_data(context):
     def url(name):
         return reverse("admin:" + name + "_changelist")
 
-    mode = os.getenv("UFALME_BOOK_MODE", "off")
+    mode = book_mode()
+    editions = Edition.objects.filter(mode__in=catalogue_modes())
     metrics = [
         (tr("Pending review", "À modérer"), Post.objects.filter(state=Post.State.PENDING).count(), "participation_post"),
         (tr("Newsletter opt-ins", "Abonnements"), Preference.objects.filter(newsletter_since__isnull=False).count(), "participation_issue"),
-        (tr("Listed books", "Livres en vente"), Edition.objects.filter(mode=mode, listed=True).count(), "bookshop_edition"),
-        (tr("Paid orders", "Commandes payées"), Order.objects.filter(edition__mode=mode, state=Order.State.PAID).count(), "bookshop_edition"),
+        (tr("Published books", "Livres publiés"), editions.filter(listed=True).count(), "bookshop_edition"),
+        (tr("Paid orders", "Commandes payées"), Order.objects.filter(edition__mode=mode, state=Order.State.PAID).count(), "bookshop_order"),
     ]
     links = [
         ("editorial_homepage", tr("Homepage", "Accueil"), tr("Texts, photo and logo", "Textes, photo et logo")),
@@ -43,6 +43,10 @@ def management_data(context):
     ]
     return {
         "fr": fr,
+        "book_mode": mode,
+        "sandbox": mode == "sandbox",
+        "books": editions.order_by("-created_at", "id")[:4],
+        "preview": context["request"].META.get("ufalme.private_preview", False),
         "has_guide": guide_available(),
         "metrics": [{"value": count, "title": label, "url": url(model)} for label, count, model in metrics],
         "links": [{"section": section, "title": label, "url": url(model)} for model, section, label in links],

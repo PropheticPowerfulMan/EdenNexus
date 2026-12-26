@@ -1,19 +1,23 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.html import format_html
 
 from core.models import AuditEvent
 from .ingest import CURRENCIES, persist, prepare
 from .models import Edition, Order
-from .provider import mode
+from .provider import catalogue_modes
 from .storage import MAX_SIZE, BookError, read_master
 
 
 class EditionForm(forms.ModelForm):
     listed = forms.BooleanField(
-        required=False, label="Mettre en vente / List for sale",
-        help_text="Retirer de la vente préserve les achats existants. Existing purchases remain available.",
+        required=False, label="Publier dans la librairie / Publish in bookshop",
+        help_text="Décochez pour garder un brouillon ou suspendre la diffusion. Les achats restent accessibles. "
+                  "Uncheck to keep private or unpublish. Existing purchases remain available.",
     )
 
     class Meta:
@@ -23,7 +27,7 @@ class EditionForm(forms.ModelForm):
     def clean_listed(self):
         listed = self.cleaned_data["listed"]
         if listed and not self.instance._state.adding:
-            if mode() != self.instance.mode:
+            if self.instance.mode not in catalogue_modes():
                 raise forms.ValidationError("Activez le mode de cette édition. Select the matching payment mode.")
             try:
                 read_master(self.instance)
@@ -41,7 +45,15 @@ class ImportForm(EditionForm):
         label="J’ai vérifié les droits, le contenu et la sécurité du PDF. I confirm rights, editorial and security review.",
     )
     currency = forms.ChoiceField(choices=[(code, code) for code in CURRENCIES], label="Devise / Currency")
-    amount_minor = forms.IntegerField(min_value=100, max_value=99999999, label="Prix en centimes / Price in cents")
+    amount_minor = forms.IntegerField(
+        min_value=0, max_value=99999999, label="Prix en centimes / Price in cents",
+        help_text="0 = gratuit pour les membres. 500 = 5,00 dans la devise choisie. Prix fixe après l’import. "
+                  "0 for free member access. 500 for 5.00. Price cannot be changed after import.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial.setdefault("listed", False)
 
     class Meta(EditionForm.Meta):
         fields = ("title", "language", "currency", "amount_minor", "master", "approved", "listed")
@@ -56,6 +68,9 @@ class ImportForm(EditionForm):
                 or not upload.name.lower().endswith(".pdf") or upload.content_type != "application/pdf"):
             raise forms.ValidationError("Titre ou PDF invalide. Invalid title or PDF.")
         try:
+            # ModelForm normally assigns this after clean(), but the encrypted
+            # import must choose its access policy before processing the file.
+            self.instance.amount_minor = values["amount_minor"]
             self.encrypted = prepare(self.instance, upload.read(MAX_SIZE + 1))
         except BookError as exc:
             raise forms.ValidationError(str(exc)) from exc
@@ -75,10 +90,20 @@ class SuperuserOnly(admin.ModelAdmin):
 
 @admin.register(Edition)
 class EditionAdmin(SuperuserOnly):
-    list_display = ("title", "language", "mode", "listed", "pages", "amount_minor", "currency")
-    list_filter = ("mode", "listed")
+    list_display = ("title", "language", "mode", "listed", "pages", "amount_minor", "currency", "personal_copy")
+    list_filter = ("mode", "listed", "free")
     search_fields = ("title",)
-    immutable = ("id", "title", "language", "mode", "pages", "amount_minor", "currency", "created_at")
+    immutable = ("id", "title", "language", "mode", "pages", "amount_minor", "currency", "created_at", "personal_copy")
+
+    @admin.display(description="Exemplaire personnel / Personal copy")
+    def personal_copy(self, obj):
+        if obj.mode not in catalogue_modes():
+            return "Mode inactif / Inactive"
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener noreferrer">Lire / Read</a> · '
+            '<a href="{}" download>Télécharger / Download</a>',
+            reverse("book-read", args=[obj.pk]), reverse("book-download", args=[obj.pk]),
+        )
 
     def get_form(self, request, obj=None, **kwargs):
         kwargs["form"] = ImportForm if obj is None else EditionForm
@@ -95,6 +120,13 @@ class EditionAdmin(SuperuserOnly):
 
     def has_change_permission(self, request, obj=None):
         return self.has_view_permission(request)
+
+    def add_view(self, request, form_url="", extra_context=None):
+        try:
+            return super().add_view(request, form_url, extra_context)
+        except BookError as exc:
+            self.message_user(request, str(exc), level=messages.ERROR)
+            return redirect("admin:bookshop_edition_changelist")
 
     @transaction.atomic
     def save_model(self, request, obj, form, change):

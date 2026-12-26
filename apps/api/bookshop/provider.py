@@ -22,6 +22,8 @@ class Unavailable(APIException):
 
 def mode():
     selected = os.getenv("UFALME_BOOK_MODE", "off")
+    if selected == "members":
+        return selected
     if selected == "sandbox" and settings.DEVELOPMENT:
         return selected
     if selected not in ("stripe_test", "stripe_live"):
@@ -35,6 +37,14 @@ def mode():
             and secret.startswith("whsec_") and len(secret) >= 24):
         return selected
     return None
+
+
+def catalogue_modes():
+    """Free member books survive enabling live sales. Test catalogues stay separate."""
+    current = mode()
+    if current == "stripe_live":
+        return ("stripe_live", "members")
+    return (current,) if current else ()
 
 
 def client():
@@ -54,7 +64,7 @@ def set_state(order, state):
 
 def begin(order):
     edition = order.edition
-    if edition.mode != mode() or order.state != Order.State.OPEN:
+    if edition.free or edition.mode != mode() or order.state != Order.State.OPEN:
         raise ValidationError("Order unavailable.")
     if edition.mode == "sandbox":
         set_state(order, Order.State.PAID)

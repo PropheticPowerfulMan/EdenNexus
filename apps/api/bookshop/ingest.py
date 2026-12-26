@@ -6,6 +6,7 @@ import struct
 from pathlib import Path
 
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from pypdf.errors import PdfReadError
 from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject
 
@@ -15,6 +16,7 @@ from .storage import MAX_SIZE, BookError, load_pdf, location, personalize, vault
 
 
 CURRENCIES = ["EUR", "USD", "GBP", "CAD"]
+DUPLICATE = "Ce PDF existe déjà dans la librairie. This PDF is already in the catalogue."
 
 
 def scan(data):
@@ -74,17 +76,24 @@ def check_objects(reader):
 
 def prepare(edition, data):
     """Populate only server-owned fields and return encrypted bytes. Never persist plaintext."""
-    if not mode():
-        raise BookError("Configure a valid bookshop mode before importing a PDF.")
+    current = mode()
+    if not current:
+        raise BookError("Librairie désactivée ou mal configurée. Check the bookshop configuration.")
+    if edition.amount_minor != 0 and not 100 <= edition.amount_minor <= 99999999:
+        raise BookError("Prix invalide. Enter 0 for members or a price of at least 100 minor units.")
+    edition.free = edition.amount_minor == 0
+    if current == "members" and not edition.free:
+        raise BookError("Ce mode accepte les livres gratuits uniquement. Only free books are enabled.")
     if len(data) > MAX_SIZE or not data.startswith(b"%PDF-"):
         raise BookError("Supply a PDF up to 32 MiB.")
     root, cipher = vault()
     if not os.access(root, os.W_OK):
         raise BookError("The book vault must be writable by this import process.")
-    edition.mode = mode()
+    edition.mode = "members" if edition.free and current == "stripe_live" else current
     edition.digest = hashlib.sha256(data).hexdigest()
-    if Edition.objects.filter(mode=edition.mode, digest=edition.digest).exists():
-        raise BookError("This PDF was already imported in this mode.")
+    modes = ("members", "stripe_live") if edition.mode in ("members", "stripe_live") else (edition.mode,)
+    if Edition.objects.filter(mode__in=modes, digest=edition.digest).exists():
+        raise BookError(DUPLICATE)
     scan(data)
     try:
         reader = load_pdf(data)
@@ -97,11 +106,24 @@ def prepare(edition, data):
     return cipher.encrypt(data)
 
 
+@transaction.atomic
 def persist(edition, encrypted):
     root, _ = vault()
     path = location(root, edition)
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as dest:
-        dest.write(encrypted)
-        dest.flush()
-        os.fsync(dest.fileno())
-    edition.save(force_insert=True)
+    # Claim the unique digest before touching the vault. Two operators may
+    # have independently passed the earlier check in prepare().
+    try:
+        edition.save(force_insert=True)
+    except IntegrityError as exc:
+        raise BookError(DUPLICATE) from exc
+    created = False
+    try:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as dest:
+            created = True
+            dest.write(encrypted)
+            dest.flush()
+            os.fsync(dest.fileno())
+    except OSError as exc:
+        if created:
+            path.unlink(missing_ok=True)
+        raise BookError("Enregistrement impossible. Check book vault permissions and free space.") from exc

@@ -16,7 +16,7 @@ class Command(BaseCommand):
         parser.add_argument("path", type=Path)
         parser.add_argument("--title", required=True)
         parser.add_argument("--language", required=True, choices=["fr", "en"])
-        parser.add_argument("--amount-minor", required=True, type=int)
+        parser.add_argument("--amount-minor", required=True, type=int, help="0 for members, otherwise at least 100.")
         parser.add_argument("--currency", required=True, choices=CURRENCIES)
         parser.add_argument("--approved", action="store_true", help="Confirm rights, malware scan and editorial review")
 
@@ -26,8 +26,8 @@ class Command(BaseCommand):
         path = options["path"]
         if not options["approved"]:
             raise CommandError("Confirm editorial and malware review with --approved.")
-        if not 100 <= amount <= 99999999 or not 1 <= len(title) <= 160 or not title.isprintable():
-            raise CommandError("Specify a printable title and a price of 100 to 99999999 minor units.")
+        if not 1 <= len(title) <= 160 or not title.isprintable():
+            raise CommandError("Specify a printable title of at most 160 characters.")
         if (path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_SIZE
                 or public_or_project(path.resolve())):
             raise CommandError("Supply a private PDF outside the project, maximum 32 MiB.")

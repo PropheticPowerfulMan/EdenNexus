@@ -43,6 +43,10 @@ Thumbs.db
 /docs/user-guides/acces-gestion-fr.md
 /scripts/gestion-locale.cmd
 /scripts/gestion_locale.py
+/scripts/atelier_prive.py
+/UFALME - Administration.cmd
+/UFALME - Lecteur.cmd
+/output/pdf/ufalme-atelier-*.pdf
 /scripts/check_handbooks.py
 /scripts/management_chapters.py
 /scripts/management_handbook.py

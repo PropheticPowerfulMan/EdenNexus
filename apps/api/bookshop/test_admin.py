@@ -5,9 +5,10 @@ import pytest
 from cryptography.fernet import Fernet
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
-from pypdf import PdfWriter
+from pypdf import PdfReader, PdfWriter
 
 from core.models import AuditEvent
 from . import ingest
@@ -20,6 +21,7 @@ BASE = "/admin/bookshop/edition/"
 
 @pytest.fixture(autouse=True)
 def environment(monkeypatch, tmp_path):
+    cache.clear()
     monkeypatch.setenv("UFALME_BOOK_ROOT", str(tmp_path))
     monkeypatch.setenv("UFALME_BOOK_MODE", "sandbox")
     monkeypatch.setenv("UFALME_BOOK_KEY", Fernet.generate_key().decode())
@@ -91,6 +93,73 @@ def test_upload_rejects_malformed_or_unapproved_and_scan_errors(monkeypatch, tmp
     assert admin.post(BASE + "add/", upload()).status_code == 200
     assert not Edition.objects.exists()
     assert not list(tmp_path.iterdir())
+
+
+def test_racing_imports_and_storage_failure_do_not_leave_unusable_books(tmp_path, monkeypatch):
+    data = upload()["master"].read()
+    editions = [
+        Edition(title="Document", amount_minor=500, currency="EUR", language="fr")
+        for _ in range(2)
+    ]
+    prepared = [ingest.prepare(book, data) for book in editions]
+    ingest.persist(editions[0], prepared[0])
+    with pytest.raises(BookError, match="already in the catalogue"):
+        ingest.persist(editions[1], prepared[1])
+    assert Edition.objects.count() == 1
+    assert list(tmp_path.iterdir()) == [location(tmp_path, editions[0])]
+
+    admin = staff(True)
+    with monkeypatch.context() as failure:
+        failure.setattr(ingest.os, "fsync", MagicMock(side_effect=OSError()))
+        output = BytesIO()
+        pdf = PdfWriter()
+        pdf.add_blank_page(width=350, height=450)
+        pdf.write(output)
+        response = admin.post(BASE + "add/", upload(output.getvalue()), follow=True)
+    assert "Enregistrement impossible" in response.content.decode()
+    assert Edition.objects.count() == 1
+    assert list(tmp_path.iterdir()) == [location(tmp_path, editions[0])]
+
+
+def test_admin_multiple_books_private_preview_and_price_lock():
+    admin = staff(True)
+    editor = staff(False)
+    form = admin.get(BASE + "add/").context["adminform"].form
+    assert not form["listed"].value()
+    assert admin.post(BASE + "add/", upload()).status_code == 302
+    paid = Edition.objects.get()
+    assert admin.post(BASE + "add/", {**upload(), "amount_minor": 0}).status_code == 200
+    master = BytesIO()
+    pdf = PdfWriter()
+    pdf.add_blank_page(width=500, height=800)
+    pdf.write(master)
+    for invalid in [-10, 1, 99]:
+        data = {**upload(master.getvalue()), "amount_minor": invalid}
+        assert admin.post(BASE + "add/", data).status_code == 200
+    data = {**upload(master.getvalue()), "title": "Livre des membres", "amount_minor": 0, "listed": "on"}
+    assert admin.post(BASE + "add/", data).status_code == 302
+    assert Edition.objects.count() == 2
+    assert Edition.objects.filter(free=True, listed=True).count() == 1
+    books = "/api/v1/bookshop/"
+    assert len(admin.get(books).json()["results"]) == 2
+    assert all(book["access"] == "preview" for book in admin.get(books).json()["results"])
+    assert len(editor.get(books).json()["results"]) == 1
+    assert editor.get(books).json()["results"][0]["access"] == "member"
+    ui = admin.get(BASE).content.decode()
+    for delivery in ("read", "download"):
+        url = f"{books}{paid.id}/{delivery}/"
+        assert url in ui
+        assert editor.get(url).status_code == 404
+        response = admin.get(url)
+        assert response.status_code == 200
+        document = PdfReader(BytesIO(b"".join(response.streaming_content)))
+        assert "UFALME Group | Licence " in document.metadata.subject
+    assert admin.post(f"{BASE}{paid.id}/change/", {
+        "listed": "on", "free": "on", "amount_minor": "0", "mode": "members",
+    }).status_code == 302
+    paid.refresh_from_db()
+    assert paid.listed and paid.amount_minor == 350 and not paid.free and paid.mode == "sandbox"
+    assert editor.get(f"{books}{paid.id}/read/").status_code == 404
 
 
 def test_production_scan_is_mandatory_and_only_clean_reply_passes(settings, monkeypatch, tmp_path):

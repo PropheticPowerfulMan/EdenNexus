@@ -35,4 +35,19 @@ html[data-theme="dark"]{--link-fg:#aadac7;--link-hover-color:#f2d08f;}
 .uf-links strong{font-size:16px;}
 .uf-cards a:hover,.uf-links a:hover{border-color:#c9a45c;}
 .uf-desk a:focus-visible{outline:3px solid #c9a45c;outline-offset:2px;}
+.uf-desk .uf-lab {padding:10px 14px;border-left:3px solid #c9a45c;background:var(--darkened-bg)}
+.uf-books {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 30px;align-items:center;border:1px solid var(--hairline-color);border-radius:16px;margin:18px 0;padding:clamp(14px,2vw,26px);background:var(--body-bg)}
+.uf-desk .uf-books h2 {font:normal 26px/1.15 Georgia,serif;color:var(--body-fg);padding:0;margin:0;text-transform:none;letter-spacing:normal}
+.uf-books p {max-width:66ch;line-height:1.55;margin:8px 0 0}
+.uf-books nav {display:grid;gap:5px;text-align:center}
+.uf-books nav a {border:1px solid var(--hairline-color);border-radius:9px;padding:10px 16px;font-weight:600}
+.uf-books a.uf-add,.uf-books a.uf-add:visited {background:#123d30;color:#fff7e8;border-color:#bf9851}
+.uf-books a:hover {text-decoration:underline}
+.uf-books ul {grid-column:1/-1;margin:0;padding:0}
+.uf-books ul li {display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;list-style:none;border-top:1px solid var(--hairline-color);padding:13px 0 3px;font-size:14px}
+.uf-books li div {display:grid;gap:3px;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.uf-books li div a {font-weight:bold}
+.uf-books li small {letter-spacing:.6px;font-weight:normal}
+.uf-books li>a {padding:8px 0}
+@media(max-width:690px){.uf-books{grid-template-columns:minmax(0,1fr)}.uf-books li div{flex-basis:100%}}
 @media(max-width:760px){.uf-welcome{grid-template-columns:auto 1fr;padding:20px;gap:16px}.uf-welcome a{grid-column:1/-1}.uf-welcome h1{font-size:24px}.uf-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.uf-cards a{padding:14px;overflow-wrap:anywhere}}

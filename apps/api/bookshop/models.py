@@ -13,6 +13,7 @@ class Edition(models.Model):
     digest = models.CharField(max_length=64)
     pages = models.PositiveIntegerField()
     amount_minor = models.PositiveIntegerField()
+    free = models.BooleanField(default=False, editable=False)
     currency = models.CharField(max_length=3)
     listed = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -21,7 +22,17 @@ class Edition(models.Model):
         ordering = ["-created_at", "id"]
         constraints = [
             models.UniqueConstraint(fields=["mode", "digest"], name="book_unique_pdf"),
-            models.CheckConstraint(condition=models.Q(amount_minor__gt=0), name="book_price_positive"),
+            # The live catalogue includes the free members collection. Never
+            # publish the same master there twice under different access rules.
+            models.UniqueConstraint(
+                fields=["digest"], condition=models.Q(mode="members") | models.Q(mode="stripe_live"),
+                name="book_one_live_pdf",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(free=True, amount_minor=0) |
+                (models.Q(free=False, amount_minor__gt=0) & ~models.Q(mode="members")),
+                name="book_access_price",
+            ),
         ]
 
 

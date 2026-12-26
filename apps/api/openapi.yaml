@@ -561,6 +561,28 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/bookshop/{id}/read/:
+    get:
+      operationId: v1_bookshop_read_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/bookshop/orders/{id}/checkout/:
     post:
       operationId: v1_bookshop_orders_checkout_create

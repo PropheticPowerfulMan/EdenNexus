@@ -26,4 +26,6 @@ docs/screenshots/
 /apps/api/management_guides/
 /scripts/gestion-locale.cmd
 /scripts/gestion_locale.py
+/scripts/atelier_prive.py
+/UFALME - *.cmd
 /docs/user-guides/acces-gestion-fr.md

@@ -14,10 +14,12 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import IntegrityError, transaction
 from pypdf import PdfReader, PdfWriter
 from rest_framework.test import APIClient
 
-from . import provider
+from core.models import AuditEvent
+from . import provider, views
 from .models import Edition, Order, Receipt
 from .storage import BookError, location, stamp, vault
 
@@ -49,14 +51,14 @@ def config(monkeypatch, tmp_path):
     cache.clear()
 
 
-def publish(tmp_path):
+def publish(tmp_path, amount=700):
     source = tmp_path / "fixture.pdf"
     writer = PdfWriter()
     writer.add_blank_page(width=240, height=320)
     writer.add_blank_page(width=595, height=842)
     writer.write(source)
     call_command(
-        "import_book", str(source), "--approved", "--amount-minor", "700", "--currency", "EUR",
+        "import_book", str(source), "--approved", "--amount-minor", str(amount), "--currency", "EUR",
         "--language", "fr", "--title", "Document test",
     )
     return Edition.objects.get()
@@ -119,6 +121,121 @@ def test_narrow_stamp_spacing_and_reference_format():
     offset = float(operators[b"Td"][0])
     advance = len(label) * float(operators[b"Tf"][1]) * 0.6 * float(operators[b"Tz"][0]) / 100
     assert offset >= 5.99 and offset + advance <= 234.01
+
+
+def delivered_pdf(result, disposition):
+    assert result.status_code == 200
+    assert result["Content-Type"] == "application/pdf"
+    assert result["Content-Disposition"].startswith(disposition + ";")
+    assert result["Cache-Control"] == "no-store, private"
+    assert result["Cross-Origin-Resource-Policy"] == "same-origin"
+    contents = b"".join(result.streaming_content)
+    assert len(contents) == int(result["Content-Length"])
+    return PdfReader(BytesIO(contents))
+
+
+def test_member_access_without_checkout_or_stripe(monkeypatch, buyer, tmp_path):
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    monkeypatch.delenv("UFALME_STRIPE_KEY")
+    monkeypatch.delenv("UFALME_STRIPE_WEBHOOK_SECRET")
+    with pytest.raises(CommandError):
+        publish(tmp_path)
+    book = publish(tmp_path, amount=0)
+    assert book.mode == "members" and book.free and book.amount_minor == 0
+    read = f"{BASE}{book.pk}/read/"
+    download = f"{BASE}{book.pk}/download/"
+    guest = APIClient()
+    listing = guest.get(BASE).data["results"][0]
+    assert listing["free"] and listing["listed"] and not listing["access"]
+    assert guest.get(read).status_code == guest.get(download).status_code == 403
+    assert buyer.get(BASE).data["results"][0]["access"] == "member"
+    assert buyer.post(f"{BASE}{book.pk}/order/").status_code == 404
+    assert not Order.objects.exists()
+
+    members = [buyer, customer("second")]
+    tokens = set()
+    for user in members:
+        pdf = delivered_pdf(user.get(read, HTTP_ACCEPT="application/pdf"), "inline")
+        token = pdf.metadata.subject.rsplit(" ", 1)[-1]
+        actor = user.handler._force_user
+        assert token != actor.pk.hex and token != book.id.hex
+        assert AuditEvent.objects.filter(
+            action="book.read", actor=actor, object_id=f"{book.id.hex}:{token}",
+        ).exists()
+        assert all(token in page.extract_text() for page in pdf.pages)
+        tokens.add(token)
+    assert len(tokens) == 2
+    delivered_pdf(buyer.get(download), "attachment")
+    assert buyer.get(read, HTTP_SEC_FETCH_SITE="cross-site").status_code == 404
+    book.listed = False
+    book.save(update_fields=["listed"])
+    assert not buyer.get(BASE).data["results"]
+    assert buyer.get(read).status_code == members[1].get(download).status_code == 404
+    assert not Order.objects.exists()
+
+
+def test_member_access_isolated_and_price_cannot_be_downgraded(monkeypatch, buyer, tmp_path):
+    book = publish(tmp_path)
+    with pytest.raises(CommandError, match="already in the catalogue"):
+        publish(tmp_path, amount=0)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Edition.objects.filter(pk=book.pk).update(amount_minor=0)
+    book.refresh_from_db()
+    assert not book.free and book.amount_minor == 700
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    assert buyer.get(BASE).data["count"] == 0
+    assert buyer.get(f"{BASE}{book.pk}/read/").status_code == 404
+    monkeypatch.setenv("UFALME_BOOK_MODE", "off")
+    assert buyer.get(BASE).data["count"] == 0
+
+
+def test_download_rechecks_member_entitlement_during_render(tmp_path, buyer, monkeypatch):
+    book = publish(tmp_path, amount=0)
+    original = views.personalize
+
+    def retire(reader, reference):
+        Edition.objects.filter(pk=book.pk).update(listed=False)
+        return original(reader, reference)
+
+    monkeypatch.setattr(views, "personalize", retire)
+    assert buyer.get(f"{BASE}{book.pk}/download/").status_code == 404
+    assert not AuditEvent.objects.filter(action="book.download").exists()
+
+
+def test_members_collection_survives_live_sales_but_not_test_modes(monkeypatch, buyer, tmp_path):
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    free = publish(tmp_path, amount=0)
+    path = f"{BASE}{free.pk}/read/"
+    for inactive in ["off", "sandbox", "stripe_test"]:
+        monkeypatch.setenv("UFALME_BOOK_MODE", inactive)
+        assert not buyer.get(BASE).data["results"]
+    # Only exercise the catalogue selection policy. Keep the database and
+    # all network services in the isolated test environment.
+    monkeypatch.setattr(provider, "settings", SimpleNamespace(DEVELOPMENT=False))
+    monkeypatch.setenv("UFALME_BOOK_MODE", "stripe_live")
+    monkeypatch.setenv("UFALME_STRIPE_KEY", "sk_live_" + uuid4().hex)
+    assert buyer.get(BASE).data["results"][0]["access"] == "member"
+    delivered_pdf(buyer.get(path), "inline")
+    with pytest.raises(CommandError, match="already in the catalogue"):
+        publish(tmp_path, amount=100)
+
+
+def test_paid_reader_requires_confirmation_and_survives_sales_pause(buyer, tmp_path):
+    book = publish(tmp_path)
+    path = f"{BASE}{book.pk}/read/"
+    checkout = order(buyer, book)
+    assert buyer.get(path).status_code == 404
+    assert buyer.post(checkout).data["status"] == "paid"
+    book.listed = False
+    book.save(update_fields=["listed"])
+    assert customer("other").get(path).status_code == 404
+    view = delivered_pdf(buyer.get(path), "inline")
+    offline = delivered_pdf(buyer.get(f"{BASE}{book.pk}/download/"), "attachment")
+    assert view.metadata.subject == offline.metadata.subject
+    sale = Order.objects.get()
+    assert sale.pk.hex in view.metadata.subject
+    provider.set_state(sale, Order.State.REVOKED)
+    assert buyer.get(path).status_code == 404
 
 
 def test_disabled_and_environment_boundaries(settings, monkeypatch, buyer, tmp_path):

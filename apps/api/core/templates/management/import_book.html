@@ -1,0 +1,47 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block title %}{% if fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %} | UFALME Group{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'management/import.css' %}">{% endblock %}
+{% block extrahead %}<meta charset="utf-8">{{ block.super }}<script defer src="{% static 'management/import.js' %}"></script>{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% with f=adminform.form %}
+<div class="book-desk">
+<nav><a href="{% url 'admin:index' %}">← {% if fr %}Tableau de bord{% else %}Dashboard{% endif %}</a> / <a href="{% url 'admin:bookshop_edition_changelist' %}">{% if fr %}Mes livres{% else %}My books{% endif %}</a></nav>
+<header><img src="{% static 'management/ufalme.svg' %}" width="42" height="46" alt="">
+<div><small>UFALME GROUP &nbsp; / &nbsp; {% if fr %}ÉDITIONS{% else %}PUBLISHING{% endif %}</small>
+<h1>{% if fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</h1></div></header>
+{% if not shop_mode %}<p role="alert">{% if fr %}Import indisponible. Vérifiez la configuration de la librairie.{% else %}Import unavailable. Check the bookshop settings.{% endif %}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" id="book-upload" data-mode="{{ shop_mode|default:'' }}" lang="{% if fr %}fr{% else %}en{% endif %}">
+{% csrf_token %}
+{% if f.errors %}<div class="problem" role="alert"><strong>{% if fr %}Vérifiez les champs et sélectionnez à nouveau le PDF.{% else %}Check the fields and reselect your PDF.{% endif %}</strong>{{ f.non_field_errors }}</div>{% endif %}
+<section>
+<h2><span>01</span>{% if fr %}Fichier et informations{% else %}File and details{% endif %}</h2>
+<label class="drop" for="id_master">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5v5h5M12 18v-8m-4 4 4-4 4 4"/></svg>
+<strong id="filename">{% if fr %}Choisir un PDF ou le déposer ici{% else %}Choose a PDF or drop it here{% endif %}</strong>
+<span id="filesize">{% if fr %}PDF statique · 32 Mio et 800 pages maximum{% else %}Static PDF · Up to 32 MiB and 800 pages{% endif %}</span>
+{{ f.master }}</label>{{ f.master.errors }}
+<p id="file-note" role="alert"></p>
+<div class="row">
+<div><label for="id_title">{% if fr %}Titre du livre{% else %}Book title{% endif %}</label>{{ f.title }}{{ f.title.errors }}</div>
+<div><label for="id_language">{% if fr %}Langue{% else %}Language{% endif %}</label>{{ f.language }}{{ f.language.errors }}</div></div>
+<h2><span>02</span>{% if fr %}Prix et accès{% else %}Pricing and access{% endif %}</h2>
+<div class="row"><div><label for="id_amount_minor">{% if fr %}Prix en centimes{% else %}Price in cents{% endif %}</label>{{ f.amount_minor }}{{ f.amount_minor.errors }}</div>
+<div><label for="id_currency">{% if fr %}Devise{% else %}Currency{% endif %}</label>{{ f.currency }}{{ f.currency.errors }}</div></div>
+<p id="price-note">{% if fr %}0 pour un livre gratuit, 500 pour 5,00. Le prix et le fichier ne pourront plus être modifiés après l’import.{% else %}Enter 0 for free access or 500 for 5.00. Price and file are fixed after import.{% endif %}</p>
+</section>
+<aside>
+<h2><span>03</span>{% if fr %}Publication{% else %}Publication{% endif %}</h2>
+<div class="summary" aria-live="polite"><strong id="book-name"></strong><b id="book-price"></b><span id="visibility">{% if fr %}Brouillon privé{% else %}Private draft{% endif %}</span></div>
+{% if shop_mode == "members" %}<p>{% if fr %}Les ventes sont fermées. Seuls les livres gratuits peuvent être publiés. Les titres payants restent privés.{% else %}Sales are closed. Only free books can be published. Paid titles remain private.{% endif %}</p>{% endif %}
+<label class="check">{{ f.listed }}<span>{% if fr %}Publier dans la librairie{% else %}Publish in the bookshop{% endif %}</span></label>{{ f.listed.errors }}
+<label class="check">{{ f.approved }}<span>{% if fr %}J’ai vérifié les droits de diffusion, le contenu et la sécurité du PDF.{% else %}I have checked distribution rights, content and PDF safety.{% endif %}</span></label>{{ f.approved.errors }}
+<button type="submit" name="_save" {% if not shop_mode %}disabled{% endif %}>{% if fr %}Enregistrer le livre{% else %}Save book{% endif %}</button>
+<a class="cancel" href="{% url 'admin:bookshop_edition_changelist' %}">{% if fr %}Annuler{% else %}Cancel{% endif %}</a>
+<p role="status" id="progress"></p>
+</aside></form></div>
+{% endwith %}
+{% endblock %}

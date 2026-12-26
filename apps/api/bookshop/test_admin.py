@@ -203,3 +203,46 @@ def test_members_paid_draft_is_private_until_provider_activation(monkeypatch):
         # Django's test client closes the response when the stream is exhausted.
         assert b"".join(response.streaming_content).startswith(b"%PDF-")
         assert response.closed
+
+
+def test_members_import_from_csrf_form_and_repeat_personal_download(monkeypatch, tmp_path):
+    from django.urls import reverse
+
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    admin = staff(True, csrf=True)
+    page = admin.get(BASE + "add/")
+    html = page.content.decode()
+    assert 'enctype="multipart/form-data"' in html
+    assert 'data-mode="members"' in html and 'name="csrfmiddlewaretoken"' in html
+    assert "management/import.js" in html and "management/import.css" in html
+    form = page.context["adminform"].form
+    assert form["amount_minor"].value() == 0 and not form["listed"].value()
+    data = {**upload(), "amount_minor": 0, "listed": "on",
+            "csrfmiddlewaretoken": page.context["csrf_token"]}
+    res = admin.post(BASE + "add/", data)
+    assert res.status_code == 302
+    book = Edition.objects.get()
+    assert book.free and book.listed and book.mode == "members"
+    assert not location(tmp_path, book).read_bytes().startswith(b"%PDF")
+    reader = Client()
+    reader.force_login(get_user_model().objects.create_user(username="reader", email="reader@example.org"))
+    url = reverse("book-download", args=[book.pk])
+    for _ in range(4):
+        response = reader.get(url)
+        assert response.status_code == 200 and "attachment" in response["Content-Disposition"]
+        assert "no-store" in response["Cache-Control"]
+        assert len(PdfReader(BytesIO(b"".join(response.streaming_content))).pages) == 1
+    assert reader.get(url).status_code == 429
+    assert AuditEvent.objects.filter(action="book.download").count() == 4
+
+
+def test_locked_paid_publication_and_duplicate_are_visible_on_form(monkeypatch):
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    admin = staff(True)
+    rejected = admin.post(BASE + "add/", {**upload(), "listed": "on"})
+    assert rejected.status_code == 200 and b"Only free books" in rejected.content
+    assert not Edition.objects.exists()
+    assert admin.post(BASE + "add/", upload()).status_code == 302
+    duplicate = admin.post(BASE + "add/", upload())
+    assert duplicate.status_code == 200 and b"already in the catalogue" in duplicate.content
+    assert Edition.objects.count() == 1

@@ -54,6 +54,17 @@ class ImportForm(EditionForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial.setdefault("listed", False)
+        self.initial.setdefault("amount_minor", 0)
+        self.fields["title"].widget.attrs["autocomplete"] = "off"
+        self.fields["amount_minor"].widget.attrs["aria-describedby"] = "price-note"
+
+    def clean_amount_minor(self):
+        amount = self.cleaned_data["amount_minor"]
+        if 0 < amount < 100:
+            from django.utils.translation import get_language
+            raise forms.ValidationError("Indiquez 0 ou au moins 100 centimes." if get_language() == "fr"
+                                        else "Enter 0 or at least 100 cents.")
+        return amount
 
     class Meta(EditionForm.Meta):
         fields = ("title", "language", "currency", "amount_minor", "master", "approved", "listed")
@@ -91,6 +102,7 @@ class SuperuserOnly(admin.ModelAdmin):
 
 @admin.register(Edition)
 class EditionAdmin(SuperuserOnly):
+    add_form_template = "management/import_book.html"
     list_display = ("title", "language", "mode", "listed", "pages", "amount_minor", "currency", "personal_copy")
     list_filter = ("mode", "listed", "free")
     search_fields = ("title",)
@@ -124,7 +136,8 @@ class EditionAdmin(SuperuserOnly):
 
     def add_view(self, request, form_url="", extra_context=None):
         try:
-            return super().add_view(request, form_url, extra_context)
+            context = {**(extra_context or {}), "fr": request.user.locale == "fr", "shop_mode": mode()}
+            return super().add_view(request, form_url, context)
         except BookError as exc:
             self.message_user(request, str(exc), level=messages.ERROR)
             return redirect("admin:bookshop_edition_changelist")

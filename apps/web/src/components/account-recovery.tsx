@@ -1,4 +1,6 @@
 "use client";
+
+import { PasswordField } from "./password-field";
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
@@ -140,29 +142,23 @@ export function RecoveryDialog({
         <form className="auth-form" onSubmit={submit}>
           {token ? (
             <>
-              <label>
-                {tr(
+              <PasswordField tr={tr} label={tr(
                   "New password (12+ characters)",
                   "Nouveau mot de passe (12 caractères minimum)",
                 )}
-                <input
                   required
-                  type="password"
+
                   autoComplete="new-password"
                   minLength={12}
                   maxLength={128}
                   name="password"
                 />
-              </label>
-              <label>
-                {tr("Confirm password", "Confirmer le mot de passe")}
-                <input
+              <PasswordField tr={tr} label={tr("Confirm password", "Confirmer le mot de passe")}
                   required
-                  type="password"
+
                   autoComplete="new-password"
                   name="confirmation"
                 />
-              </label>
             </>
           ) : (
             <label>

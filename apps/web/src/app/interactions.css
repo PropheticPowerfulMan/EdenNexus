@@ -595,3 +595,9 @@ html[data-low-data="true"] .catalog-tabs button.selected::after {
 .dialog-content:has(.access-brand) :is(.auth-switch button,.form-help,.form-error,.secure-note,.login-tools a){font-size:13px;line-height:1.5}
 .dialog-content:has(.access-brand) .auth-switch button{font-weight:600;text-underline-offset:4px;color:var(--text)}
 .dialog-content:has(.access-brand) .login-tools{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+
+.auth-form .uf-password {display:grid;gap:7px;min-width:0}
+.uf-password > div {position:relative}
+.auth-form .uf-password input {width:100%;padding-inline-end:48px;box-sizing:border-box;min-height:46px}
+.uf-password button {position:absolute;inset-inline-end:1px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;color:inherit;border:none;cursor:pointer;border-radius:10px}
+.uf-password button:hover,.uf-password button:focus-visible {background:var(--soft)}

@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}
+{{ block.super }}
+<script defer src="{% static 'management/password.js' %}"></script>
+{% endblock %}

@@ -1,5 +1,7 @@
 "use client";
 
+import { PasswordField } from "./password-field";
+
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
@@ -318,44 +320,35 @@ export function AccountProtection({ user, tr, onVerified }: { user: User; tr: Tr
               </>
             )}
             {step !== "verify" && (
-              <label>
-                {tr("Current password", "Mot de passe actuel")}
-                <input
+              <PasswordField tr={tr} label={tr("Current password", "Mot de passe actuel")}
                   name="password"
-                  type="password"
+
                   autoFocus
                   required
                   autoComplete="current-password"
                 />
-              </label>
             )}
             {step === "password" && (
               <>
-                <label>
-                  {tr("New password", "Nouveau mot de passe")}
-                  <input
+                <PasswordField tr={tr} label={tr("New password", "Nouveau mot de passe")}
                     required
                     name="new_password"
-                    type="password"
+
                     autoComplete="new-password"
                     minLength={12}
                     maxLength={128}
                   />
-                </label>
-                <label>
-                  {tr(
+                <PasswordField tr={tr} label={tr(
                     "Confirm new password",
                     "Confirmer le nouveau mot de passe",
                   )}
-                  <input
                     required
                     name="confirmation"
-                    type="password"
+
                     autoComplete="new-password"
                     minLength={12}
                     maxLength={128}
                   />
-                </label>
               </>
             )}
             {step !== "start" && (step !== "password" || user.mfa_enabled) && (

@@ -1,0 +1,13 @@
+{
+    admin off
+}
+ufalmegroup.com, http://ufalmegroup.com:8080 {
+    header -Server
+    reverse_proxy gateway:80 {
+        header_up Host ufalmegroup.com
+        header_up X-Forwarded-For {remote_host}
+    }
+}
+www.ufalmegroup.com {
+    redir https://ufalmegroup.com{uri} permanent
+}

@@ -1,0 +1,15 @@
+*.env
+*.key
+*.crt
+*.csr
+*.srl
+secrets*
+backups/
+books/
+guides/
+pgcert/
+rediscert/
+*.lock
+gateway.conf
+.env*
+*.log

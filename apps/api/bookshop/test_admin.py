@@ -199,8 +199,7 @@ def test_members_paid_draft_is_private_until_provider_activation(monkeypatch):
         assert other.get(url).status_code == 404
         assert Client().get(url).status_code in (401, 403)
         response = admin.get(url)
-        try:
-            assert response.status_code == 200
-            assert b"".join(response.streaming_content).startswith(b"%PDF-")
-        finally:
-            response.close()
+        assert response.status_code == 200
+        # Django's test client closes the response when the stream is exhausted.
+        assert b"".join(response.streaming_content).startswith(b"%PDF-")
+        assert response.closed

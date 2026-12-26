@@ -49,6 +49,7 @@ services:
       - ./ca.crt:/certs/ca.crt:ro
       - static:/app/staticfiles
       - ./guides:/app/management_guides:ro
+      - /run/ufalme-control:/run/ufalme:ro
       - ./books:/private/books
     networks: [data, outbound, edge]
     healthcheck:

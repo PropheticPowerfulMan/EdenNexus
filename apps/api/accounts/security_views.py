@@ -121,7 +121,8 @@ class ChangePassword(FactorView):
         if user.mfa_enabled and not factors.consume(user, data.get("code")):
             return rejected(user)
         user.set_password(new_password)
-        user.save(update_fields=["password"])
+        user.temporary_until = None
+        user.save(update_fields=["password", "temporary_until"])
         factors.rotate(request, user)
         AuditEvent.objects.create(actor=user, action="account.password_changed")
         return Response(status=204)
@@ -198,7 +199,8 @@ class ResetConfirm(APIView):
         except ValidationError as error:
             return Response({"password": error.messages}, status=400)
         user.set_password(password)
-        user.save(update_fields=["password"])
+        user.temporary_until = None
+        user.save(update_fields=["password", "temporary_until"])
         if request.user.is_authenticated and request.user.pk == user.pk:
             request.session.flush()
         factors.revoke_sessions(user)

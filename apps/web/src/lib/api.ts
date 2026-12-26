@@ -8,6 +8,7 @@ export type User = {
   locale: Locale;
   mfa_enabled?: boolean;
   mfa_enrollment_required?: boolean;
+  must_change_password?: boolean;
   mfa_required_by_policy?: boolean;
 };
 export type Lesson = {

@@ -1,4 +1,5 @@
 import uuid
+from django.utils import timezone
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import IntegrityError, transaction
 from django.middleware.csrf import get_token
@@ -86,7 +87,7 @@ class LoginView(APIView):
             locked = get_user_model().objects.select_for_update().filter(
                 pk=user.pk, is_active=True, password=user.password
             ).first()
-            if locked is None:
+            if locked is None or (locked.temporary_until and locked.temporary_until <= timezone.now()):
                 return Response({"detail": "Invalid email or password."}, status=400)
             if locked.mfa_enabled:
                 code = values.get("code", "")

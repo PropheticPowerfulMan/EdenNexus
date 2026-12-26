@@ -1,4 +1,5 @@
 """Create the first UFALME manager via a private SSH stdin stream."""
+from datetime import timedelta
 import json
 import os
 import sys
@@ -12,6 +13,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import validate_email
 from django.db import connection, transaction
+from django.utils import timezone
 
 email, password = json.load(sys.stdin)
 validate_email(email)
@@ -25,6 +27,6 @@ with transaction.atomic():
         raise RuntimeError("First manager already created")
     values = dict(username="ufalme-admin", email=email.lower(), locale="fr", display_name="UFALME")
     validate_password(password, User(**values))
-    manager = User.objects.create_superuser(password=password, **values)
+    manager = User.objects.create_superuser(password=password, temporary_until=timezone.now()+timedelta(hours=24), **values)
     if not manager.mfa_enrollment_required or not manager.can_manage_site:
         raise RuntimeError("Administrator policy check failed")

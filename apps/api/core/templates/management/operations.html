@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'management/desk.css' %}">{% endblock %}
+{% block content %}
+<section class="uf-desk">
+  <div class="uf-welcome">
+    <img src="{% static 'management/ufalme.svg' %}" width="48" height="52" alt="">
+    <div><small>UFALME GROUP · VPS</small><h2>{% if fr %}Exploitation du site{% else %}Site operations{% endif %}</h2></div>
+    <nav class="uf-welcome-actions"><a href="{% url 'management-operations' %}">{% if fr %}Actualiser{% else %}Refresh{% endif %}</a>
+    <a href="/sessions#password">{% if fr %}Changer le mot de passe{% else %}Change password{% endif %}</a></nav>
+  </div>
+  {% if status %}
+  <div class="ops-grid">
+    <article><small>{% if fr %}Disque libre{% else %}Free disk{% endif %}</small><strong>{{ status.free }} GiB</strong></article>
+    <article><small>{% if fr %}Mémoire disponible{% else %}Available memory{% endif %}</small><strong>{{ status.memory }} MiB</strong></article>
+    <article><small>{% if fr %}Version{% else %}Release{% endif %}</small><strong>{{ status.version }}</strong></article>
+    <article><small>{% if fr %}Dernière sauvegarde UTC{% else %}Last backup UTC{% endif %}</small><strong>{{ status.backup|default:"—" }}</strong></article>
+  </div>
+  <div class="ops-services">{% for name,state in status.services.items %}<span>{{ name }} · {{ state }}</span>{% endfor %}</div>
+  <p>{% if fr %}Dernière opération{% else %}Last operation{% endif %} · {{ status.job|default:"—" }} · {{ status.result|default:"—" }} {{ status.time }}</p>
+  <div class="ops-layout"><section>
+  <h2>{% if fr %}Maintenance{% else %}Maintenance{% endif %}</h2>
+  <p>{% if fr %}Les correctifs et les redémarrages peuvent interrompre le site. Le test restaure une copie temporaire sans remplacer les données actives.{% else %}Updates and restarts may interrupt service. Restore testing uses a disposable database without replacing live data.{% endif %}</p>
+  <form method="post" class="ops-form">{% csrf_token %}
+    <label>{% if fr %}Opération{% else %}Operation{% endif %}<select name="action" required><option value="">—</option>{% for value,label in actions %}<option value="{{ value }}" {% if value == "release" and not status.available %}disabled{% endif %}>{{ label }}{% if value == "release" %} · {{ status.available|default:"—" }}{% endif %}</option>{% endfor %}</select></label>
+    <label>{% if fr %}Mot de passe actuel{% else %}Current password{% endif %}<input name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
+    <label>{% if fr %}Nouveau code de vérification{% else %}Fresh verification code{% endif %}<input name="code" required autocomplete="one-time-code" maxlength="64"></label>
+    <label><input type="checkbox" name="confirm" value="yes" required> {% if fr %}Je confirme cette opération sur le serveur en production.{% else %}I confirm this action on the production server.{% endif %}</label>
+    <button class="button" {% if status.busy %}disabled{% endif %}>{% if fr %}Exécuter{% else %}Run{% endif %}</button>
+  </form></section>
+  {% else %}<p role="alert">{% if fr %}Service de maintenance indisponible. Aucune commande envoyée.{% else %}Maintenance service unavailable. No command sent.{% endif %}</p><div>{% endif %}
+  <section><h2>{% if fr %}Journal des actions{% else %}Activity log{% endif %}</h2>
+  {% for event in events %}<p>{{ event.created_at }} · {{ event.object_id }} · {{ event.action }}</p>{% empty %}<p>{% if fr %}Aucune opération enregistrée.{% else %}No operations recorded.{% endif %}</p>{% endfor %}
+  <a href="{% url 'admin:core_auditevent_changelist' %}">{% if fr %}Historique complet{% else %}Full log{% endif %} ↗</a></section>
+  </div>
+</section>
+{% endblock %}

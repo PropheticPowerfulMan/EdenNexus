@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 from core.management_guide import management_guide
+from core.operations import operations
 from accounts.session_views import SessionListView, RevokeView, RevokeOthersView
 from accounts.views import CSRFView, RegisterView, LoginView, LogoutView, MeView
 from core.views import (HealthView, CourseListView, CourseDetailView, EnrollView, CompleteLessonView,
@@ -28,6 +29,7 @@ urlpatterns = [
          {"download": True}, name="management-guide-download"),
     path("admin/management-guide/<str:language>/page/<int:number>.webp",
          management_guide, name="management-guide-page"),
+    path("admin/operations/", operations, name="management-operations"),
     path("admin/", admin.site.urls),
     path("api/v1/health/", HealthView.as_view()),
     path("api/v1/auth/csrf/", CSRFView.as_view()),

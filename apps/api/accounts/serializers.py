@@ -44,7 +44,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ["id", "email", "display_name", "locale", "private_profile", "mfa_enabled",
-                  "mfa_required_by_policy", "mfa_enrollment_required", "can_manage_site"]
+                  "mfa_required_by_policy", "mfa_enrollment_required", "can_manage_site", "must_change_password"]
 
 
 class PasswordProofSerializer(serializers.Serializer):

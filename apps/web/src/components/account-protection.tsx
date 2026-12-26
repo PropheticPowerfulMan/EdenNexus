@@ -16,7 +16,10 @@ type Tr = (en: string, fr: string) => string;
 
 export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
   const client = useQueryClient();
-  const [step, show] = useState<Step>("idle");
+  const [step, show] = useState<Step>(() =>
+    user.must_change_password || (typeof window !== "undefined" && window.location.hash === "#password")
+      ? "password" : "idle",
+  );
   const [factor, setup] = useState<Setup | null>(null);
   const [codes, save] = useState<string[]>([]);
   const [busy, wait] = useState(false);
@@ -110,6 +113,7 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
       } else return;
       client.setQueryData(["me"], {
         ...user,
+        must_change_password: step === "password" ? false : user.must_change_password,
         mfa_enabled:
           step === "password" ? user.mfa_enabled : step !== "disable",
         mfa_enrollment_required:
@@ -155,7 +159,10 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
           {user.mfa_enabled ? tr("On", "Activée") : tr("Off", "Désactivée")}
         </strong>
       </div>
-      {user.mfa_enrollment_required && (
+      {user.must_change_password && (
+        <p role="alert">{tr("Replace the temporary password before setting up verification.", "Remplacez le mot de passe temporaire avant de configurer la double authentification.")}</p>
+      )}
+      {user.mfa_enrollment_required && !user.must_change_password && (
         <p role="alert">
           {tr(
             "Staff must enable verification to access the platform.",
@@ -178,7 +185,7 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
           </p>
           {notice && <p role="status">{notice}</p>}
           <div className={styles.actions}>
-            {user.mfa_required_by_policy && user.mfa_enabled ? (
+            {user.must_change_password ? null : user.mfa_required_by_policy && user.mfa_enabled ? (
               <p>
                 {tr(
                   "Your role requires two-step verification.",

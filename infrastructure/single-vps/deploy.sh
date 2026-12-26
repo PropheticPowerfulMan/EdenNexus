@@ -10,7 +10,8 @@ exec >>deploy.log 2>&1
 say(){ echo "UF: $*" >&3; }
 stage=initialisation
 trap 'say "Échec $stage ligne $LINENO"; exit 1' ERR
-release=ebf7e8d8162a0ea1dc2a34ef2c7a78e0412ead0c
+release=${UFALME_RELEASE:?Specify a verified commit}
+[[ $release =~ ^[0-9a-f]{40}$ ]]
 src=/opt/ufalme/$release
 test -f "$src/infrastructure/nginx/lws.conf"
 chmod 700 .
@@ -148,6 +149,7 @@ stage=Redis
 dc api python manage.py shell -c 'from django.core.cache import cache; cache.set("deployment_probe","ready",30); assert cache.get("deployment_probe")=="ready"'
 stage=application
 say "Démarrage API, site et traitements asynchrones"
+bash install-control.sh
 docker compose up -d --wait --wait-timeout 180 api web worker scheduler
 docker compose up -d --force-recreate gateway
 docker compose exec -T gateway nginx -t

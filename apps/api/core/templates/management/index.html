@@ -25,6 +25,13 @@
       {% if site_url %}<a href="{{ site_url }}">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>{% endif %}
     </nav>
   </div>
+  {% if not desk.preview %}
+  <nav class="ops-links" aria-label="{% if desk.fr %}Administration technique{% else %}System administration{% endif %}">
+    <a href="{% url 'management-operations' %}"><strong>{% if desk.fr %}Serveur et maintenance{% else %}Server and maintenance{% endif %} ↗</strong><span>{% if desk.fr %}VPS, sauvegardes et mises à jour{% else %}VPS, backups and updates{% endif %}</span></a>
+    <a href="/sessions#password"><strong>{% if desk.fr %}Changer le mot de passe{% else %}Change password{% endif %} ↗</strong><span>{% if desk.fr %}Compte et double authentification{% else %}Account and two-step verification{% endif %}</span></a>
+    <a href="{% url 'admin:core_auditevent_changelist' %}"><strong>{% if desk.fr %}Journal de sécurité{% else %}Security log{% endif %} ↗</strong><span>{% if desk.fr %}Connexions et actions sensibles{% else %}Sign-ins and sensitive actions{% endif %}</span></a>
+  </nav>
+  {% endif %}
   {% if desk.preview %}
     <p class="uf-lab">Atelier local · Les données et paiements de test restent sur cet ordinateur. Utilisez uniquement des documents de démonstration.</p>
   {% endif %}

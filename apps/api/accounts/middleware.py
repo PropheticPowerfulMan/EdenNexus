@@ -2,7 +2,7 @@
 from django.conf import settings
 from django.contrib.auth import logout
 from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
-from django.utils import translation
+from django.utils import translation, timezone
 
 from .factors import VERIFIED
 from .models import AccountSession
@@ -36,6 +36,15 @@ class AccountSecurityMiddleware:
     def __call__(self, request):
         user = request.user
         if user.is_authenticated:
+            if user.must_change_password:
+                if user.temporary_until <= timezone.now():
+                    logout(request)
+                    return JsonResponse({"detail": "Temporary password expired."}, status=403)
+                if request.path_info not in {
+                    "/api/v1/auth/password/change/", "/api/v1/auth/me/", "/api/v1/auth/logout/",
+                    "/api/v1/auth/csrf/", "/api/v1/sessions/",
+                }:
+                    return JsonResponse({"detail": "Change the temporary password first."}, status=403)
             tracked = AccountSession.objects.filter(
                 user=user, session_id=request.session.session_key
             ).exists()

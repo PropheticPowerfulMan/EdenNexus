@@ -15,6 +15,11 @@ class User(AbstractUser):
     mfa_secret = models.TextField(blank=True, editable=False)
     mfa_last_step = models.BigIntegerField(default=-1, editable=False)
     mfa_recovery_hashes = models.JSONField(default=list, editable=False)
+    temporary_until = models.DateTimeField(null=True, editable=False)
+
+    @property
+    def must_change_password(self):
+        return self.temporary_until is not None
 
     @property
     def can_manage_site(self):
@@ -30,7 +35,7 @@ class User(AbstractUser):
 
     @property
     def mfa_enrollment_required(self):
-        return self.mfa_required_by_policy and not self.mfa_enabled
+        return self.must_change_password or (self.mfa_required_by_policy and not self.mfa_enabled)
 
     class Meta(AbstractUser.Meta):
         constraints = [models.UniqueConstraint(Lower("email"), name="unique_user_email_lower")]

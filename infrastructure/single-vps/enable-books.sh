@@ -18,10 +18,17 @@ for i in {1..60}; do
   sleep 3
 done
 compgen -G '/var/lib/clamav/daily.c[lv]d' >/dev/null
-systemctl enable --now clamav-daemon.socket clamav-daemon
+systemctl start clamav-daemon.socket
+systemctl enable --now clamav-daemon
+for i in {1..60}; do
+  if test -S /run/clamav/clamd.ctl && python3 -c 'import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect("/run/clamav/clamd.ctl"); s.sendall(b"nPING\n"); assert s.recv(64).strip()==b"PONG"' 2>/dev/null; then break; fi
+  sleep 2
+done
 test -S /run/clamav/clamd.ctl
 gid=$(stat -c %g /run/clamav/clamd.ctl)
-test "$gid" != 0
+# Some systemd packages use a root-owned socket. Never grant group 0.
+if test "$gid" = 0; then gid=$(getent group clamav | cut -d: -f3); fi
+[[ "$gid" =~ ^[1-9][0-9]*$ ]]
 if ! test -e shop.env; then
   test -z "$(find books -type f -print -quit)"
   {

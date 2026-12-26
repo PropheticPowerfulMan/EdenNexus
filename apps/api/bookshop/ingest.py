@@ -74,7 +74,7 @@ def check_objects(reader):
             pending.extend(entry)
 
 
-def prepare(edition, data):
+def prepare(edition, data, *, private_draft=False):
     """Populate only server-owned fields and return encrypted bytes. Never persist plaintext."""
     current = mode()
     if not current:
@@ -83,7 +83,9 @@ def prepare(edition, data):
         raise BookError("Prix invalide. Enter 0 for members or a price of at least 100 minor units.")
     edition.free = edition.amount_minor == 0
     if current == "members" and not edition.free:
-        raise BookError("Ce mode accepte les livres gratuits uniquement. Only free books are enabled.")
+        if not private_draft or edition.listed:
+            raise BookError("Décochez la publication pour un livre payant. Only free books are enabled.")
+        current = "stripe_live"
     if len(data) > MAX_SIZE or not data.startswith(b"%PDF-"):
         raise BookError("Supply a PDF up to 32 MiB.")
     root, cipher = vault()
@@ -108,6 +110,8 @@ def prepare(edition, data):
 
 @transaction.atomic
 def persist(edition, encrypted):
+    if mode() == "members" and not edition.free and edition.listed:
+        raise BookError("Publication payante désactivée. Paid publishing disabled.")
     root, _ = vault()
     path = location(root, edition)
     # Claim the unique digest before touching the vault. Two operators may

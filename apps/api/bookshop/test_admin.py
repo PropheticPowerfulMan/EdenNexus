@@ -179,3 +179,28 @@ def test_production_scan_is_mandatory_and_only_clean_reply_passes(settings, monk
     ingest.scan(b"demo")
     server.sendall.assert_any_call(b"zINSTREAM\0")
     server.sendall.assert_any_call(b"\0\0\0\x04demo")
+
+
+def test_members_paid_draft_is_private_until_provider_activation(monkeypatch):
+    from django.urls import reverse
+    monkeypatch.setenv("UFALME_BOOK_MODE", "members")
+    admin = staff(True)
+    assert admin.post(BASE + "add/", {**upload(), "listed": "on"}).status_code == 200
+    assert not Edition.objects.exists()
+    assert admin.post(BASE + "add/", upload()).status_code == 302
+    book = Edition.objects.get()
+    assert book.mode == "stripe_live" and not book.listed and not book.free
+    assert admin.post(f"{BASE}{book.id}/change/", {"listed": "on"}).status_code == 200
+    book.refresh_from_db()
+    assert not book.listed
+    other = staff(False)
+    for route in ("book-read", "book-download"):
+        url = reverse(route, args=[book.id])
+        assert other.get(url).status_code == 404
+        assert Client().get(url).status_code in (401, 403)
+        response = admin.get(url)
+        try:
+            assert response.status_code == 200
+            assert b"".join(response.streaming_content).startswith(b"%PDF-")
+        finally:
+            response.close()

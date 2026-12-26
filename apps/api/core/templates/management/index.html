@@ -25,6 +25,25 @@
       {% if site_url %}<a href="{{ site_url }}">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>{% endif %}
     </nav>
   </div>
+  <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
+    <a href="#workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</a>
+    <a href="#uf-books-title">{% if desk.fr %}Livres PDF{% else %}PDF books{% endif %}</a>
+    <a href="{% url 'admin:participation_post_changelist' %}">Forum</a>
+    <a href="{% url 'admin:accounts_user_changelist' %}">{% if desk.fr %}Comptes{% else %}Accounts{% endif %}</a>
+    {% if not desk.preview %}<a href="{% url 'management-operations' %}">{% if desk.fr %}VPS et sauvegardes{% else %}VPS and backups{% endif %}</a>{% endif %}
+    <a href="#all-tools">{% if desk.fr %}Tous les outils{% else %}All tools{% endif %}</a>
+  </nav>
+  <div class="uf-cards">
+    {% for metric in desk.metrics %}
+    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong>{{ metric.title }}</a>
+    {% endfor %}
+  </div>
+  <h2 id="workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
+  <div class="uf-links">
+   {% for link in desk.links %}
+    <a href="{{ link.url }}"><small>{{ forloop.counter|stringformat:"02d" }} &nbsp; / &nbsp; {{ link.section }}</small><strong>{{ link.title }} ↗</strong></a>
+   {% endfor %}
+  </div>
   {% if not desk.preview %}
   <nav class="ops-links" aria-label="{% if desk.fr %}Administration technique{% else %}System administration{% endif %}">
     <a href="{% url 'management-operations' %}"><strong>{% if desk.fr %}Serveur et maintenance{% else %}Server and maintenance{% endif %} ↗</strong><span>{% if desk.fr %}VPS, sauvegardes et mises à jour{% else %}VPS, backups and updates{% endif %}</span></a>
@@ -40,6 +59,7 @@
       <h2 id="uf-books-title">{% if desk.fr %}Mes livres PDF{% else %}My PDF books{% endif %}</h2>
       {% if desk.book_mode %}
         <p>{% if desk.fr %}Un fichier par édition. Indiquez 0 pour offrir le livre aux membres ou saisissez son prix en centimes. Cochez la publication pour le rendre visible.{% else %}Upload one file per edition. Enter 0 for free member access or a price in cents. Select the publication checkbox to list the book.{% endif %}</p>
+        {% if desk.book_mode == "members" %}<p><strong>{% if desk.fr %}Les ventes sont désactivées. Pour un livre payant, indiquez son prix et laissez la publication décochée. Seule la direction pourra le prévisualiser.{% else %}Sales are disabled. Enter a price and leave publication unchecked for a private management preview.{% endif %}</strong></p>{% endif %}
         {% if desk.sandbox %}<p><strong>{% if desk.fr %}Paiements simulés. Aucun débit réel.{% else %}Simulated payments. No real charges.{% endif %}</strong></p>{% endif %}
       {% else %}
         <p>{% if desk.fr %}La librairie est désactivée sur ce serveur. Configurez le coffre de fichiers et le mode de publication avant tout import.{% else %}The bookshop is disabled on this server. Configure the vault and publication mode before importing books.{% endif %}</p>
@@ -65,19 +85,13 @@
       </ul>
     {% endif %}
   </section>
-  <div class="uf-cards">
-    {% for metric in desk.metrics %}
-    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong>{{ metric.title }}</a>
-    {% endfor %}
-  </div>
-  <h2>{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
-  <div class="uf-links">
-   {% for link in desk.links %}
-    <a href="{{ link.url }}"><small>{{ forloop.counter|stringformat:"02d" }} &nbsp; / &nbsp; {{ link.section }}</small><strong>{{ link.title }} ↗</strong></a>
-   {% endfor %}
-  </div>
   <p>{% if desk.fr %}Les compteurs de la librairie concernent le mode configuré. Vérifiez la langue et relisez les contenus avant publication.{% else %}Bookshop counts reflect the configured mode. Check languages and review content before publishing.{% endif %}</p>
 </section>
-{% endif %}
+<details class="uf-all" id="all-tools" open>
+  <summary>{% if desk.fr %}Tous les outils de gestion{% else %}All management tools{% endif %}</summary>
+  {{ block.super }}
+</details>
+{% else %}
 {{ block.super }}
+{% endif %}
 {% endblock %}

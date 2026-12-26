@@ -546,3 +546,52 @@ html[data-low-data="true"] .catalog-tabs button.selected::after {
     transform: none;
   }
 }
+
+/* Keyboard search and account access */
+.topbar .global-search {
+  color:var(--muted); gap:10px; padding:0 9px 0 15px;
+  border:1px solid color-mix(in srgb,var(--text) 17%,var(--surface));
+  border-radius:999px; min-height:44px;
+  background:color-mix(in srgb,var(--surface) 54%,var(--soft));
+  transition:border-color .16s, box-shadow .16s, background-color .16s;
+}
+.topbar .global-search:focus-within,.access-field:focus-within {
+  border-color:var(--gold);box-shadow:0 0 0 3px #c9a45c38;background:var(--surface);
+}
+.topbar .global-search input{min-width:0;flex:1;line-height:1.4;outline:none;margin:0;font-size:14px}
+.topbar .global-search input::placeholder{color:var(--muted);opacity:1}
+.global-search input::-webkit-search-cancel-button{display:none}
+.global-search kbd,.global-search button,.access-field button{display:grid;place-items:center;color:var(--muted);flex:none}
+.global-search kbd{font:600 13px var(--sans);background:var(--surface);border:1px solid var(--line);border-radius:7px;width:26px;height:26px}
+.global-search button{height:36px;width:36px;border-radius:50%}
+.global-search button:hover,.access-field button:hover{background:var(--soft);color:var(--text)}
+@media(min-width:1100px){.topbar .global-search input{width:clamp(185px,16vw,300px)}}
+@media(max-width:900px){.topbar .global-search input{font-size:16px}.global-search kbd{display:none}}
+.dialog-overlay:has(+ .dialog-content .access-brand){backdrop-filter:blur(5px);background:#061d17ac}
+.dialog-content:has(.access-brand){
+  --gutter:clamp(20px,4vw,36px);max-width:480px;padding:0 var(--gutter) 24px;
+  max-height:calc(100dvh - 32px);border-radius:22px;box-shadow:0 20px 90px #04140e5e;
+}
+.dialog-content:has(.access-brand)>.access-brand{
+  position:absolute;top:20px;left:var(--gutter);color:#f1cf8e;display:flex;align-items:center;gap:10px;font:600 11px var(--sans);letter-spacing:.18em;
+}
+.dialog-content:has(.access-brand)>h2{
+  margin:0 calc(-1 * var(--gutter));padding:60px var(--gutter) 20px;
+  color:#fffaf0;font:500 clamp(29px,4vw,35px)/1.06 var(--serif);letter-spacing:-.02em;
+  border-bottom:3px solid #c9a45c;background:#123d30;
+  background-image:radial-gradient(circle at 93% 122%,#c9a45c25,transparent 54%),repeating-radial-gradient(circle at 101% 115%,transparent 0 12px,#f5e6bc12 13px 14px);
+}
+.dialog-content:has(.access-brand[data-management=true])>h2{background-color:#0b1915}
+.dialog-content:has(.access-brand)>.dialog-close{color:#fff;background:#ffffff14;border-radius:50%;width:38px;height:38px}
+.dialog-content:has(.access-brand)>p{font-size:14px;line-height:1.5;margin:17px 0 0}
+.dialog-content:has(.access-brand) .auth-form{margin-top:16px}
+.dialog-content:has(.access-brand) .auth-form label{font-size:14px;font-weight:600;margin:14px 0 7px;gap:7px}
+.access-password{margin-bottom:14px}
+.access-field{display:flex;align-items:center;gap:10px;padding:0 5px 0 14px;color:var(--muted);background:var(--surface);border:1px solid color-mix(in srgb,var(--muted) 52%,var(--surface));border-radius:11px}
+.access-field>svg{flex:none}
+.access-field button{height:42px;width:42px;border-radius:9px}
+.auth-form .access-field input{min-width:0;flex:1;border:0;outline:none;padding:12px 0;background:transparent;color:var(--text);font-size:16px;box-shadow:none}
+.dialog-content:has(.access-brand) .auth-form .button{min-height:48px;border-radius:12px;font-size:15px}
+.dialog-content:has(.access-brand) :is(.auth-switch button,.form-help,.form-error,.secure-note,.login-tools a){font-size:13px;line-height:1.5}
+.dialog-content:has(.access-brand) .auth-switch button{font-weight:600;text-underline-offset:4px;color:var(--text)}
+.dialog-content:has(.access-brand) .login-tools{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}

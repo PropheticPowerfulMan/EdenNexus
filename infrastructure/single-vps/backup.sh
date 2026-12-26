@@ -9,8 +9,10 @@ if ! test -s backup.key; then
   test ! -f backups/config
   openssl rand -hex 48 >backup.key
 fi
+extra=()
+if test -s shop.env; then extra=(-v "$PWD/shop.env:/config/shop.env:ro"); fi
 restic(){
-  docker run --rm -i --network none -v "$PWD/backups:/repo" -v "$PWD/backup.key:/key:ro" \
+  docker run --rm -i --network none "${extra[@]}" -v "$PWD/backups:/repo" -v "$PWD/backup.key:/key:ro" \
     -v "$PWD/runtime.env:/config/runtime.env:ro" -v "$PWD/secrets:/config/secrets:ro" \
     -v "$PWD/books:/books:ro" "$RESTIC_IMAGE" --password-file /key -r /repo "$@"
 }

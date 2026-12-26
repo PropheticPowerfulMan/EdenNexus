@@ -9,7 +9,7 @@ from django.utils.html import format_html
 from core.models import AuditEvent
 from .ingest import CURRENCIES, persist, prepare
 from .models import Edition, Order
-from .provider import catalogue_modes
+from .provider import catalogue_modes, mode
 from .storage import MAX_SIZE, BookError, read_master
 
 
@@ -71,7 +71,8 @@ class ImportForm(EditionForm):
             # ModelForm normally assigns this after clean(), but the encrypted
             # import must choose its access policy before processing the file.
             self.instance.amount_minor = values["amount_minor"]
-            self.encrypted = prepare(self.instance, upload.read(MAX_SIZE + 1))
+            self.instance.listed = values["listed"]
+            self.encrypted = prepare(self.instance, upload.read(MAX_SIZE + 1), private_draft=True)
         except BookError as exc:
             raise forms.ValidationError(str(exc)) from exc
         return values
@@ -97,7 +98,7 @@ class EditionAdmin(SuperuserOnly):
 
     @admin.display(description="Exemplaire personnel / Personal copy")
     def personal_copy(self, obj):
-        if obj.mode not in catalogue_modes():
+        if obj.mode not in catalogue_modes() and not (mode() == "members" and obj.mode == "stripe_live" and not obj.listed):
             return "Mode inactif / Inactive"
         return format_html(
             '<a href="{}" target="_blank" rel="noopener noreferrer">Lire / Read</a> · '

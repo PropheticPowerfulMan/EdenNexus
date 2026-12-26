@@ -25,6 +25,8 @@ def management_data(context):
 
     mode = book_mode()
     editions = Edition.objects.filter(mode__in=catalogue_modes())
+    if mode == "members":
+        editions = editions | Edition.objects.filter(mode="stripe_live", listed=False)
     metrics = [
         (tr("Pending review", "À modérer"), Post.objects.filter(state=Post.State.PENDING).count(), "participation_post"),
         (tr("Newsletter opt-ins", "Abonnements"), Preference.objects.filter(newsletter_since__isnull=False).count(), "participation_issue"),

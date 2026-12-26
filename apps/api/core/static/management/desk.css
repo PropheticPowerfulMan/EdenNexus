@@ -66,3 +66,14 @@ html[data-theme="dark"]{--link-fg:#aadac7;--link-hover-color:#f2d08f;}
 .ops-services span{background:var(--darkened-bg);padding:7px 11px;border:1px solid var(--hairline-color);border-radius:18px}
 .uf-welcome h2{font:normal 26px Georgia,serif;color:#fff7e8}
 @media(min-width:900px){.ops-layout{grid-template-columns:1.2fr 1fr}}
+
+.desk-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid var(--hairline-color)}
+.desk-tabs a,.uf-all summary{cursor:pointer;font-size:14px;font-weight:600;line-height:1.5;padding:12px;border-radius:10px}
+.desk-tabs a:hover,.desk-tabs a:focus-visible,.uf-all summary{background:var(--darkened-bg)}
+.uf-all summary{margin-bottom:18px}
+.uf-all{display:flow-root}
+.uf-desk h2#workspace{font:normal 27px Georgia,serif;text-transform:none;color:var(--body-fg);letter-spacing:0}
+.uf-desk :is(.uf-links,.uf-cards) a{transition:box-shadow .18s,border-color .18s}
+.uf-desk :is(.uf-links,.uf-cards) a:hover{box-shadow:0 6px 18px #123d3017}
+@media(min-width:1100px){.uf-links,.uf-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.desk-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.desk-tabs a{background:var(--darkened-bg);overflow-wrap:anywhere}}

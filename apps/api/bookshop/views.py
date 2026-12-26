@@ -36,6 +36,8 @@ def catalogue_for(user):
     if not user.is_authenticated:
         return books.filter(listed=True)
     if user.can_manage_site:
+        if mode() == "members":
+            return books | Edition.objects.filter(mode="stripe_live", listed=False)
         return books
     # The partial unique constraint ensures at most one current order.
     active = Order.objects.filter(user=user, edition_id=OuterRef("pk"),
@@ -167,7 +169,7 @@ class PersonalPDF(APIView):
             ).exists()
         else:
             allowed = Edition.objects.filter(pk=book.pk, free=True, listed=True).exists()
-        if not allowed:
+        if not allowed or not get_user_model().objects.filter(pk=request.user.pk, is_active=True).exists():
             copy.close()
             raise Http404
         AuditEvent.objects.create(

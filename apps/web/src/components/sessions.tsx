@@ -33,10 +33,12 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
   const client = useQueryClient();
   const [target, setTarget] = useState<Login | "others" | null>(null);
   const [page, setPage] = useState(1);
+  const [completing, setCompleting] = useState(false);
+  const activation = user?.can_manage_site && user.mfa_enrollment_required;
   const list = useQuery({
     queryKey: ["sessions", user?.id, page],
     queryFn: () => api<Page<Login>>("/sessions/?page=" + page),
-    enabled: !!user,
+    enabled: !!user && !activation,
     retry: false,
     gcTime: 0,
     staleTime: 0,
@@ -73,6 +75,17 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
   const busy = revoke.isPending;
   const canRevoke =
     data && (data.count > 1 || data.results.some((item) => !item.current));
+  if (user?.can_manage_site && (activation || completing)) return (
+    <section className={css.sessions}>
+      <div className="page-title">
+        <span className="eyebrow">{tr("SITE MANAGEMENT", "ADMINISTRATION UFALME")}</span>
+        <h1>{tr("Unlock your dashboard", "Accéder au tableau de bord")}</h1>
+        <p>{tr("Complete the steps below to manage the site, books, accounts and server.",
+          "Terminez ces étapes pour gérer le site, les livres, les comptes et le serveur.")}</p>
+      </div>
+      <AccountProtection user={user} tr={tr} onVerified={() => setCompleting(true)} />
+    </section>
+  );
   return (
     <section className={css.sessions}>
       <div className="page-title">

@@ -38,6 +38,7 @@ import {
   Library,
   Landmark,
   Leaf,
+  Eye, EyeOff, Mail,
   LockKeyhole,
   Search,
   Globe2,
@@ -286,6 +287,18 @@ function Workspace() {
   const managementReady = !isPages && user?.can_manage_site && !user.mfa_enrollment_required;
   const managementRequested = authOpen === "management";
   const managementInfo = managementRequested && (isPages || Boolean(user));
+  const searchBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+          !searchBox.current || document.querySelector('[role="dialog"]') ||
+          (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input, textarea, select")))) return;
+      event.preventDefault();
+      searchBox.current.focus();
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const mobileOpener = useRef<HTMLButtonElement>(null);
   const mobileCloser = useRef<HTMLButtonElement>(null);
   const restoreMenuFocus = useRef(false);
@@ -583,23 +596,28 @@ function Workspace() {
           </div>
           <div className="topbar-actions">
             {["/", "/education", "/publishing", "/library", "/heritage"].includes(pathname) && (
-              <label className="global-search">
-                <Search size={17} />
+              <div className="global-search" role="search">
+                <Search size={18} aria-hidden="true" />
                 <input
+                  ref={searchBox}
+                  type="search"
+                  aria-keyshortcuts="/"
+                  onKeyDown={(e) => { if (e.key === "Escape") { setSearch(""); e.currentTarget.focus(); } }}
                   aria-label={tr(
                     "Search this collection",
                     "Rechercher dans cette collection",
                   )}
                   placeholder={tr(
-                    "Find your next discovery…",
-                    "Votre prochaine découverte…",
+                    "Search this collection…",
+                    "Rechercher ici…",
                   )}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                   }}
                 />
-              </label>
+                {search ? <button type="button" aria-label={tr("Clear search", "Effacer la recherche")} onClick={() => {setSearch("");searchBox.current?.focus();}}><X size={17}/></button> : <kbd aria-hidden="true">/</kbd>}
+              </div>
             )}
             <button
               className="language-button"
@@ -1216,6 +1234,7 @@ function AuthDialog({
   tr: Tr;
   locale: Locale;
 }) {
+  const [visible, setVisible] = useState(false);
   const [create, setCreate] = useState(registerFirst),
     [code, setCode] = useState<string | null>(null),
     [emailCode, setEmailCode] = useState<string | null>(null),
@@ -1254,6 +1273,7 @@ function AuthDialog({
     setCode(null);
     setEmailCode(null);
     setError("");
+    setVisible(false);
     setCreate(!create);
   }
   async function submit(data: Fields) {
@@ -1286,7 +1306,7 @@ function AuthDialog({
       if (management) {
         if (signedIn.can_manage_site && !signedIn.mfa_enrollment_required)
           window.location.assign("/admin/");
-        // Otherwise the parent explains missing rights or MFA enrollment.
+        else if (signedIn.can_manage_site) onClose();
         return;
       }
       onClose();
@@ -1350,6 +1370,10 @@ function AuthDialog({
     >
       {!isPages && (
         <>
+          <div className="access-brand" data-management={management}>
+            {management ? <ShieldCheck size={24}/> : <BookOpen size={24}/>}
+            <span>UFALME GROUP</span>
+          </div>
           <form className="auth-form" onSubmit={handleSubmit(submit)}>
             {create && (
               <label>
@@ -1359,27 +1383,35 @@ function AuthDialog({
             )}
             <label>
               {tr("Email", "E-mail")}
+              <span className="access-field"><Mail size={18} aria-hidden="true"/>
               <input
                 type="email"
                 autoComplete="email"
                 readOnly={emailCode !== null}
                 {...field("email")}
               />
+              </span>
               {errors.email && (
                 <small role="alert">{errors.email.message}</small>
               )}
             </label>
-            <label>
-              {tr("Password", "Mot de passe")}
+            <div className="access-password">
+              <label htmlFor="uf-access-password">{tr("Password", "Mot de passe")}</label>
+              <div className="access-field"><LockKeyhole size={18} aria-hidden="true"/>
               <input
-                type="password"
+                id="uf-access-password"
+                type={visible ? "text" : "password"}
                 autoComplete={create ? "new-password" : "current-password"}
                 {...field("password")}
               />
+              <button type="button" onClick={() => setVisible(v=>!v)}
+                aria-label={visible ? tr("Hide password","Masquer le mot de passe") : tr("Show password","Afficher le mot de passe")}>
+                {visible ? <EyeOff size={18}/> : <Eye size={18}/>}
+              </button></div>
               {errors.password && (
                 <small role="alert">{errors.password.message}</small>
               )}
-            </label>
+            </div>
             {create && emailCode !== null && (
               <>
                 <p role="status" className="form-help" id="email-code-help">
@@ -1441,8 +1473,8 @@ function AuthDialog({
             {create && emailCode === null && (
               <p className="form-help">
                 {tr(
-                  "Use 12+ characters. This development edition is for adults 18 and over. Use fictional data only.",
-                  "Utilisez au moins 12 caractères. Cette édition est réservée aux adultes de 18 ans et plus. Utilisez uniquement des données fictives.",
+                  "Use at least 12 characters. Registration is for adults aged 18 or older.",
+                  "Utilisez au moins 12 caractères. Inscription réservée aux personnes de 18 ans ou plus.",
                 )}
               </p>
             )}

@@ -14,11 +14,12 @@ type Step =
   "idle" | "start" | "verify" | "codes" | "disable" | "renew" | "password";
 type Tr = (en: string, fr: string) => string;
 
-export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
+export function AccountProtection({ user, tr, onVerified }: { user: User; tr: Tr; onVerified?: () => void }) {
+  const activation = Boolean(onVerified);
   const client = useQueryClient();
   const [step, show] = useState<Step>(() =>
-    user.must_change_password || (typeof window !== "undefined" && window.location.hash === "#password")
-      ? "password" : "idle",
+    user.must_change_password || (!activation && typeof window !== "undefined" && window.location.hash === "#password")
+      ? "password" : activation ? "start" : "idle",
   );
   const [factor, setup] = useState<Setup | null>(null);
   const [codes, save] = useState<string[]>([]);
@@ -79,6 +80,8 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
           }),
         });
         close();
+        if (activation && !user.mfa_enabled) show("start");
+        if (window.location.hash === "#password") history.replaceState(history.state, "", window.location.pathname);
         announce(
           tr(
             "Password updated. All other devices have been signed out.",
@@ -96,6 +99,7 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
           },
         );
         setup(null);
+        onVerified?.();
         save(result.recovery_codes);
         show("codes");
       } else if (step === "disable") {
@@ -117,7 +121,7 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
         mfa_enabled:
           step === "password" ? user.mfa_enabled : step !== "disable",
         mfa_enrollment_required:
-          step === "password" && user.mfa_enrollment_required,
+          step === "password" && Boolean(user.mfa_required_by_policy && !user.mfa_enabled),
       });
       void client.invalidateQueries({ queryKey: ["sessions"] });
       void client.invalidateQueries({ queryKey: ["me"] });
@@ -150,10 +154,20 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
   }
   return (
     <section className={styles.card} aria-labelledby="mfa-heading">
+      {activation && (
+        <ol className={styles.progress}>
+          {[tr("Password", "Mot de passe"), tr("Authenticator", "Authentificateur"), tr("Recovery codes", "Codes de secours")].map((label, i) => {
+            const current = step === "password" ? 0 : step === "codes" ? 2 : 1;
+            return <li key={label} aria-current={current === i ? "step" : undefined}>{i < current ? "✓" : i+1} · {label}</li>;
+          })}
+        </ol>
+      )}
       <div className={styles.heading}>
         <ShieldCheck size={24} aria-hidden="true" />
         <h2 id="mfa-heading">
-          {tr("Two-step verification", "Vérification en deux étapes")}
+          {activation && step === "password" ? tr("Replace temporary password", "Remplacer le mot de passe temporaire")
+            : step === "codes" ? tr("Save recovery codes", "Enregistrer les codes de secours")
+            : tr("Two-step verification", "Vérification en deux étapes")}
         </h2>
         <strong>
           {user.mfa_enabled ? tr("On", "Activée") : tr("Off", "Désactivée")}
@@ -162,7 +176,11 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
       {user.must_change_password && (
         <p role="alert">{tr("Replace the temporary password before setting up verification.", "Remplacez le mot de passe temporaire avant de configurer la double authentification.")}</p>
       )}
-      {user.mfa_enrollment_required && !user.must_change_password && (
+      {activation && step === "start" && (
+        <p role="status">{notice} {tr("Enter your current password to display the QR code. Scan it with Google Authenticator or Microsoft Authenticator on your phone.",
+        "Saisissez votre mot de passe actuel pour afficher le QR code. Scannez-le sur votre téléphone avec Google Authenticator ou Microsoft Authenticator.")}</p>
+      )}
+      {!activation && user.mfa_enrollment_required && !user.must_change_password && (
         <p role="alert">
           {tr(
             "Staff must enable verification to access the platform.",
@@ -248,8 +266,8 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
               </li>
             ))}
           </ul>
-          <Button onClick={close}>
-            {tr("I saved my codes", "J’ai conservé mes codes")}
+          <Button onClick={() => activation ? window.location.assign("/admin/") : close()}>
+            {activation ? tr("I saved my codes · Open dashboard", "J’ai conservé mes codes · Ouvrir le tableau de bord") : tr("I saved my codes", "J’ai conservé mes codes")}
           </Button>
         </>
       ) : (
@@ -370,7 +388,7 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
                   : step === "renew"
                     ? tr("Confirm replacement", "Confirmer le renouvellement")
                     : step === "start"
-                      ? tr("Continue", "Continuer")
+                      ? activation ? tr("Display QR code", "Afficher le QR code") : tr("Continue", "Continuer")
                       : step === "verify"
                         ? tr("Activate verification", "Activer la vérification")
                         : tr(
@@ -378,14 +396,14 @@ export function AccountProtection({ user, tr }: { user: User; tr: Tr }) {
                             "Confirmer la désactivation",
                           )}
               </Button>
-              <Button
+              {(!activation || step === "verify") && <Button
                 variant="ghost"
                 type="button"
                 disabled={busy}
-                onClick={close}
+                onClick={() => { close(); if (activation) show("start"); }}
               >
-                {tr("Cancel", "Annuler")}
-              </Button>
+                {activation ? tr("Start again", "Recommencer") : tr("Cancel", "Annuler")}
+              </Button>}
             </div>
           </form>
         )

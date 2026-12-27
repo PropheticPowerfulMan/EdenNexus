@@ -218,23 +218,23 @@ def live_chapters(fr):
         "Choose Read online or Download. On a personal device, open the saved file without a connection to check your copy.",
         "Each copy is personalised. Keep your PDF private. If you reach the download limit, wait one minute."])
     register = either(["register","Créer son compte","Chaque membre choisit son propre mot de passe.",
-        "Choisissez Se connecter puis Créer un compte. Indiquez un nom, votre adresse et un mot de passe personnel de 12 à 128 caractères.",
-        "En mode invitation, demandez à UFALME un code pour cette adresse. Aucun envoi automatique n’est prévu dans ce mode.",
-        "Entrez les huit chiffres dans les dix minutes. Si le site annonce un envoi par courriel, utilisez le code reçu dans le même navigateur.",
-        "Ne transmettez jamais votre mot de passe. Pour un code expiré, demandez une nouvelle invitation."],
+        "Choisissez Se connecter puis Créer un compte. Indiquez votre nom complet, votre e-mail et un mot de passe personnel de 12 à 128 caractères.",
+        "Vérifiez votre adresse et validez. L’inscription directe ne demande ni invitation ni code.",
+        "Pour ajouter ou changer votre photo, ouvrez votre compte en haut du site, choisissez une image, puis Enregistrer la photo.",
+        "Votre portrait reste privé. Utilisez un fichier JPEG, PNG ou WebP de 4 Mio maximum."],
         ["register","Create your account","Every member chooses their own password.",
-        "Choose Sign in, then Create account. Enter your name, email address and a personal password of 12 to 128 characters.",
-        "In invitation mode, request a code for this address from UFALME. No automatic email is sent in this mode.",
-        "Enter all eight digits within ten minutes. If prompted to check your email instead, use the emailed code in the same browser.",
-        "Never share your password. Ask for another invitation if the code expires."])
+        "Choose Sign in, then Create account. Enter your full name, email address and a personal password of 12 to 128 characters.",
+        "Check your email address and submit. Direct registration requires no invitation or code.",
+        "To add or replace your photo, open your account at the top of the site, choose an image and select Save photo.",
+        "Your portrait is private. Use a JPEG, PNG or WebP file of up to 4 MiB."])
     recover = either(["recover","Retrouver son accès","La récupération dépend de l’activation des courriels.",
         "Ouvrez Se connecter puis Mot de passe oublié. Saisissez l’adresse associée au compte.",
         "Si le service est indisponible, contactez UFALME. N’envoyez jamais votre mot de passe ni un code de secours.",
         "Quand le service est actif, suivez les instructions du dernier courriel reçu. Choisissez un nouveau mot de passe unique.",
-        "Un code d’invitation permet de créer un compte. Il ne remplace pas un lien de récupération."],
+        "La création d’un autre compte ne rétablit pas l’accès au premier."],
         ["recover","Recover access","Password recovery depends on email delivery.",
         "Open Sign in and choose Forgot password. Enter the email address associated with your account.",
         "If delivery is unavailable, contact UFALME. Never send your password or a recovery code.",
         "When email delivery is active, follow the instructions in the most recent message. Choose a unique new password.",
-        "An invitation creates a new account. It cannot be used to reset a password."])
+        "Creating another account does not restore access to your original account."])
     return [rows["home"],rows["install"],register,recover]+[rows[k] for k in ("compact","about","education","publishing","listen","projects","contact","calendar","countries","forum","activities","newsletter")]

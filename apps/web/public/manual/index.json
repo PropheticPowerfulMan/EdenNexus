@@ -1,6 +1,6 @@
 {
   "fr": {
-    "bytes": 13775859,
+    "bytes": 13775823,
     "pages": [
       {
         "title": "Manuel d’utilisation",
@@ -20,11 +20,11 @@
       },
       {
         "title": "Créer son compte",
-        "text": "Chaque membre choisit son propre mot de passe.\n\n1. Choisissez Se connecter puis Créer un compte. Indiquez un nom, votre adresse et un mot de passe personnel de 12 à 128 caractères.\n\n2. En mode invitation, demandez à UFALME un code pour cette adresse. Aucun envoi automatique n’est prévu dans ce mode.\n\n3. Entrez les huit chiffres dans les dix minutes. Si le site annonce un envoi par courriel, utilisez le code reçu dans le même navigateur.\n\nNe transmettez jamais votre mot de passe. Pour un code expiré, demandez une nouvelle invitation."
+        "text": "Chaque membre choisit son propre mot de passe.\n\n1. Choisissez Se connecter puis Créer un compte. Indiquez votre nom complet, votre e-mail et un mot de passe personnel de 12 à 128 caractères.\n\n2. Vérifiez votre adresse et validez. L’inscription directe ne demande ni invitation ni code.\n\n3. Pour ajouter ou changer votre photo, ouvrez votre compte en haut du site, choisissez une image, puis Enregistrer la photo.\n\nVotre portrait reste privé. Utilisez un fichier JPEG, PNG ou WebP de 4 Mio maximum."
       },
       {
         "title": "Retrouver son accès",
-        "text": "La récupération dépend de l’activation des courriels.\n\n1. Ouvrez Se connecter puis Mot de passe oublié. Saisissez l’adresse associée au compte.\n\n2. Si le service est indisponible, contactez UFALME. N’envoyez jamais votre mot de passe ni un code de secours.\n\n3. Quand le service est actif, suivez les instructions du dernier courriel reçu. Choisissez un nouveau mot de passe unique.\n\nUn code d’invitation permet de créer un compte. Il ne remplace pas un lien de récupération."
+        "text": "La récupération dépend de l’activation des courriels.\n\n1. Ouvrez Se connecter puis Mot de passe oublié. Saisissez l’adresse associée au compte.\n\n2. Si le service est indisponible, contactez UFALME. N’envoyez jamais votre mot de passe ni un code de secours.\n\n3. Quand le service est actif, suivez les instructions du dernier courriel reçu. Choisissez un nouveau mot de passe unique.\n\nLa création d’un autre compte ne rétablit pas l’accès au premier."
       },
       {
         "title": "Réduire le menu",
@@ -77,7 +77,7 @@
     ]
   },
   "en": {
-    "bytes": 13346069,
+    "bytes": 13346060,
     "pages": [
       {
         "title": "User manual",
@@ -97,11 +97,11 @@
       },
       {
         "title": "Create your account",
-        "text": "Every member chooses their own password.\n\n1. Choose Sign in, then Create account. Enter your name, email address and a personal password of 12 to 128 characters.\n\n2. In invitation mode, request a code for this address from UFALME. No automatic email is sent in this mode.\n\n3. Enter all eight digits within ten minutes. If prompted to check your email instead, use the emailed code in the same browser.\n\nNever share your password. Ask for another invitation if the code expires."
+        "text": "Every member chooses their own password.\n\n1. Choose Sign in, then Create account. Enter your full name, email address and a personal password of 12 to 128 characters.\n\n2. Check your email address and submit. Direct registration requires no invitation or code.\n\n3. To add or replace your photo, open your account at the top of the site, choose an image and select Save photo.\n\nYour portrait is private. Use a JPEG, PNG or WebP file of up to 4 MiB."
       },
       {
         "title": "Recover access",
-        "text": "Password recovery depends on email delivery.\n\n1. Open Sign in and choose Forgot password. Enter the email address associated with your account.\n\n2. If delivery is unavailable, contact UFALME. Never send your password or a recovery code.\n\n3. When email delivery is active, follow the instructions in the most recent message. Choose a unique new password.\n\nAn invitation creates a new account. It cannot be used to reset a password."
+        "text": "Password recovery depends on email delivery.\n\n1. Open Sign in and choose Forgot password. Enter the email address associated with your account.\n\n2. If delivery is unavailable, contact UFALME. Never send your password or a recovery code.\n\n3. When email delivery is active, follow the instructions in the most recent message. Choose a unique new password.\n\nCreating another account does not restore access to your original account."
       },
       {
         "title": "Collapse the menu",

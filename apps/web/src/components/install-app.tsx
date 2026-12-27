@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, ChevronDown, Download, Share } from "lucide-react";
 import styles from "./install-app.module.css";
+import { Dialog } from "./ui/dialog";
 
 type Locale = "en" | "fr";
 type Choice = { outcome: "accepted" | "dismissed" };
@@ -120,12 +121,57 @@ function installationSteps(locale: Locale) {
     : "In Chrome or Edge, select the install icon in the address bar, then Install. If it’s missing, check whether UFALME Group is already in your apps.";
 }
 
-export function InstallApp({ locale }: { locale: Locale }) {
-  const state = useSyncExternalStore(
+function useInstallPhase() {
+  return useSyncExternalStore(
     subscribe,
     () => phase,
     (): Phase => "manual",
   );
+}
+
+// Share the one-use browser prompt with the sign-in dialog. Installation
+// stays available to guests and members without opening the login form.
+export function InstallShortcut({ locale }: { locale: Locale }) {
+  const state = useInstallPhase();
+  const [showHelp, setShowHelp] = useState(false);
+  const fr = locale === "fr";
+  const title = fr ? "Installer UFALME Group" : "Install UFALME Group";
+  if (state === "installed") return null;
+  if (state === "requested") return (
+    <span className={styles.accepted} role="status">
+      <CheckCircle2 size={19} aria-hidden />
+      <span className="sr-only">{fr ? "Installation acceptée" : "Installation accepted"}</span>
+    </span>
+  );
+  const native = state === "ready" || state === "waiting";
+  return (
+    <>
+      <button className={styles.shortcut} data-install-app="" type="button"
+        title={title} aria-label={title} disabled={state === "waiting"}
+        aria-haspopup={native ? undefined : "dialog"}
+        onClick={() => {
+          if (deferred) void promptOnce(deferred);
+          setShowHelp(true);
+        }}>
+        <Download size={18} aria-hidden />
+        <span>{fr ? "Installer" : "Install"}</span>
+      </button>
+      {showHelp && !native && (
+        <Dialog open onOpenChange={setShowHelp} title={title}
+          description={fr ? "Ajoutez l’application à votre appareil." : "Add the app to your device."}>
+          <div className={styles.install}>
+            {state === "error" && <p role="status">{fr ? "Installation automatique indisponible." : "The install prompt is unavailable."}</p>}
+            {state === "dismissed" && <p role="status">{fr ? "Installation annulée." : "Installation dismissed."}</p>}
+            <p>{installationSteps(locale)}</p>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+export function InstallApp({ locale }: { locale: Locale }) {
+  const state = useInstallPhase();
   const [expanded, setExpanded] = useState(false);
   const instructions = useId();
   const fr = locale === "fr";

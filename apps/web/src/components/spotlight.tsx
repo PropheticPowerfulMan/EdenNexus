@@ -91,7 +91,7 @@ function Feature({ day, locale }: { day: EventDay; locale: Locale }) {
   );
 }
 
-export function AnniversarySpotlight({ locale }: { locale: Locale }) {
+export function AnniversarySpotlight({ locale, guest }: { locale: Locale; guest: boolean }) {
   const days = useDays(locale);
   const t = translate(locale);
   const next = days.filter((d) => d.days === days[0].days);
@@ -122,9 +122,10 @@ export function AnniversarySpotlight({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {t(
-            "What has changed since independence? Share a memory, a lesson or an event. Create an account first to participate.",
-            "Depuis l’indépendance, qu’est-ce qui a changé ? Partagez un souvenir, une leçon ou une activité. Créez d’abord un compte pour participer.",
+            "What has changed since independence? Share a memory, a lesson or an event.",
+            "Depuis l’indépendance, qu’est-ce qui a changé ? Partagez un souvenir, une leçon ou une activité.",
           )}
+          {guest && t(" Create an account first to participate.", " Créez d’abord un compte pour participer.")}
         </p>
         <div className={styles.row}>
           <Link

@@ -50,3 +50,36 @@
   font-size: 0.8125rem;
   line-height: 1.65;
 }
+
+.shortcut, .accepted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  height: 42px;
+  border-radius: 999px;
+}
+.shortcut {
+  background: #dbb875;
+  color: #0b241c;
+  border: 1px solid #c9a45c;
+  padding: 0 15px;
+  font: 600 13px var(--sans);
+  white-space: nowrap;
+}
+.shortcut:hover {background: #e8c889}
+.shortcut:focus-visible {outline: 2px solid var(--text); outline-offset: 3px}
+.shortcut:disabled {cursor:progress}
+.accepted {width:42px;color:var(--text)}
+@media (max-width: 1250px) {
+  .shortcut {width:42px;padding:0}
+  .shortcut span {display:none}
+}
+@media (max-width: 520px) {
+  .shortcut, .accepted {width:36px;height:36px}
+}
+@media (min-width: 386px) and (max-width: 440px), (min-width: 600px) and (max-width: 760px) and (min-height: 521px) {
+  .shortcut {width:auto;padding-inline:10px;font-size:12px}
+  .shortcut span {display:inline}
+}

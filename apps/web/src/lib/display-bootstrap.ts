@@ -38,6 +38,10 @@ export const displayBootstrap = `(() => {
   window.addEventListener("pageshow", syncTheme);
   window.addEventListener("storage", event => { if (event.key === "eden-theme") syncTheme(); });
   document.addEventListener("click", event => {
+    // A first click can precede React hydration on slow mobile devices.
+    // Record only intent. No form fields or credentials are stored.
+    if (!root.dataset.accessReady && event.target instanceof Element &&
+        event.target.closest("[data-open-login]")) root.dataset.loginRequested = "true";
     const button = event.target instanceof Element && event.target.closest("button[data-eden-setting]");
     if (!button || button.disabled) return;
     const key = button.dataset.edenSetting;

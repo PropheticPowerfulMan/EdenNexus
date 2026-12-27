@@ -3,7 +3,7 @@ import { countries, longDate, labelOf } from "@/lib/calendar";
 import { Avatar } from "./profile-photo";
 import { DesktopMenuToggle, DisplayControls, HeaderTheme } from "./display-controls";
 import { ScrollIndicator } from "./scroll-indicator";
-import { InstallApp, useInstallPrompt } from "./install-app";
+import { InstallApp, InstallShortcut, useInstallPrompt } from "./install-app";
 import {
   RecoveryDialog,
   readResetLink,
@@ -19,7 +19,7 @@ import { Welcome, EducationIntro, GroupStory, motto } from "./group";
 import { useEditorial } from "./editorial";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -202,10 +202,13 @@ function Workspace() {
   const pathname = usePathname().replace(/\/$/, "") || "/",
     router = useRouter(),
     qc = useQueryClient();
+  const access = useRef<(mode: AccessMode) => void>(null);
+  function setAuthOpen(mode: AccessMode) {
+    access.current?.(mode);
+  }
   const [locale, setLocale] = useState<Locale>(() => activeLocale),
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
-    [authOpen, setAuthOpen] = useState<boolean | "register" | "management">(false),
     [recovery, setRecovery] = useState<string | null>(null),
     [search, setSearch] = useState(""),
     [offline, setOffline] = useState(false),
@@ -226,6 +229,10 @@ function Workspace() {
     [401, 403].includes(me.error.status) &&
     !!me.data;
   const user = revoked ? undefined : me.data;
+  // A pending or unreachable session is not confirmation that we have a visitor.
+  const guest = isPages || (!user && (me.isSuccess ||
+    (me.error instanceof ApiError && [401, 403].includes(me.error.status))));
+  const join = guest && !isPages ? () => setAuthOpen("register") : undefined;
   const { logo } = useEditorial(locale);
   useEffect(() => {
     if (!revoked) return;
@@ -290,8 +297,6 @@ function Workspace() {
   }, []);
   const managementTitle = tr("Site management", "Gestion du site");
   const managementReady = !isPages && user?.can_manage_site && !user.mfa_enrollment_required;
-  const managementRequested = authOpen === "management";
-  const managementInfo = managementRequested && (isPages || Boolean(user));
   const searchBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -632,6 +637,7 @@ function Workspace() {
                 {search ? <button type="button" aria-label={tr("Clear search", "Effacer la recherche")} onClick={() => {setSearch("");searchBox.current?.focus();}}><X size={17}/></button> : <kbd aria-hidden="true">/</kbd>}
               </div>
             )}
+            <InstallShortcut locale={locale} />
             <HeaderTheme locale={locale} />
             <button
               className="language-button"
@@ -667,6 +673,8 @@ function Workspace() {
               <Button
                 variant="outline"
                 size="sm"
+                data-open-login=""
+                aria-haspopup="dialog"
                 onClick={() => setAuthOpen(true)}
               >
                 {tr("Sign in", "Se connecter")}
@@ -699,13 +707,13 @@ function Workspace() {
         <main id="main-content" className="main-content">
           {pathname === "/manual" && <ManualPage locale={locale} />}
           {(pathname === "/" || pathname === "/education") && (
-            <Discover home={pathname === "/"} {...{ locale, tr, search, user }} />
+            <Discover home={pathname === "/"} {...{ locale, tr, search, user, guest }} />
           )}
           {pathname === "/projects" && <ProjectsPage locale={locale} />}
           {pathname === "/contact" && <ContactPage locale={locale} />}
           {pathname === "/calendar" && <CalendarPage locale={locale} />}
           {pathname === "/forum" && (
-            <ForumPage key={user?.id || "guest"} {...{locale, user}} onJoin={() => setAuthOpen("register")} />
+            <ForumPage key={user?.id || "guest"} {...{locale, user}} onJoin={join} />
           )}
           {pathname === "/learn" && (
             <LearningPage
@@ -794,7 +802,7 @@ function Workspace() {
             />
           )}
           {pathname === "/about" && (
-            <AboutPage tr={tr} onAuth={() => setAuthOpen(true)} />
+            <AboutPage tr={tr} member={!!user} onAuth={isPages ? () => setAuthOpen(true) : join} />
           )}
           {certificatePath && isPages && (
             <section className="page-title">
@@ -838,6 +846,59 @@ function Workspace() {
           </span>
         </footer>
       </div>
+      <AccessDialogs ref={access} pending={me.isPending} managementReady={!!managementReady}
+        onRecover={() => setRecovery("")} {...{ tr, locale, user, guest, managementTitle, logout }} />
+      {!isPages && recovery !== null && (
+        <RecoveryDialog
+          key={recovery}
+          token={recovery}
+          tr={tr}
+          onClose={() => setRecovery(null)}
+          onLogin={() => {
+            setRecovery(null);
+            setAuthOpen(true);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+type AccessMode = boolean | "register" | "management";
+
+// Only the small dialog subtree should render on a sign-in click. In
+// particular, do not rebuild the catalogue or the country timeline.
+function AccessDialogs({
+  ref, tr, locale, user, guest, pending, managementTitle, managementReady, logout, onRecover,
+}: {
+  ref: Ref<(mode: AccessMode) => void>;
+  tr: Tr;
+  locale: Locale;
+  user?: User;
+  guest: boolean;
+  pending: boolean;
+  managementTitle: string;
+  managementReady: boolean;
+  logout: () => Promise<void>;
+  onRecover: () => void;
+}) {
+  const [authOpen, setAuthOpen] = useState<AccessMode>(false);
+  useImperativeHandle(ref, () => setAuthOpen, []);
+  const managementRequested = authOpen === "management";
+  const managementInfo = managementRequested && (isPages || !!user);
+  useEffect(() => {
+    if (user && authOpen && !managementRequested) setAuthOpen(false);
+  }, [user, authOpen, managementRequested]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.accessReady = "true";
+    if (root.dataset.loginRequested) {
+      delete root.dataset.loginRequested;
+      if (!location.hash) setAuthOpen(true);
+    }
+    return () => { delete root.dataset.accessReady; };
+  }, []);
+  return (
+    <>
       {managementInfo && (
         <Dialog
           open
@@ -872,34 +933,23 @@ function Workspace() {
           </div>
         </Dialog>
       )}
-      {authOpen && !managementInfo && (!managementRequested || !me.isPending) && (
+      {authOpen && !managementInfo && (managementRequested ? !pending : !user) && (
         <AuthDialog
           management={managementRequested}
-          open={!!authOpen}
+          allowRegistration={guest}
           registerFirst={authOpen === "register"}
           onClose={() => setAuthOpen(false)}
           onRecover={() => {
             setAuthOpen(false);
-            setRecovery("");
+            onRecover();
           }}
           {...{ tr, locale }}
         />
       )}
-      {!isPages && recovery !== null && (
-        <RecoveryDialog
-          key={recovery}
-          token={recovery}
-          tr={tr}
-          onClose={() => setRecovery(null)}
-          onLogin={() => {
-            setRecovery(null);
-            setAuthOpen(true);
-          }}
-        />
-      )}
-    </div>
+    </>
   );
 }
+
 function SectionHeading({
   eyebrow,
   title,
@@ -1093,12 +1143,14 @@ function ReadingText({text}: {text: string}) {
 
 function Discover({
   home,
+  guest,
   locale,
   tr,
   search,
   user,
 }: {
   home: boolean;
+  guest: boolean;
   locale: Locale;
   tr: Tr;
   search: string;
@@ -1119,7 +1171,7 @@ function Discover({
   return (
     <>
       {home ? (
-        <Welcome locale={locale} />
+        <Welcome locale={locale} guest={guest} />
       ) : (
         <EducationIntro locale={locale} name={user?.display_name} />
       )}
@@ -1271,7 +1323,7 @@ function Discover({
 z.config({ jitless: true });
 
 function AuthDialog({
-  open,
+  allowRegistration,
   management,
   registerFirst,
   onClose,
@@ -1279,7 +1331,7 @@ function AuthDialog({
   tr,
   locale,
 }: {
-  open: boolean;
+  allowRegistration: boolean;
   management: boolean;
   registerFirst: boolean;
   onClose: () => void;
@@ -1392,7 +1444,8 @@ function AuthDialog({
   }
   return (
     <Dialog
-      open={open}
+      open
+      instant
       onOpenChange={(v) => !v && onClose()}
       title={
         management
@@ -1560,7 +1613,7 @@ function AuthDialog({
               </button>
             </p>
           )}
-          {!management && <p className="auth-switch">
+          {!management && (create || allowRegistration) && <p className="auth-switch">
             {create
               ? tr("Already a member?", "Déjà membre ?")
               : tr("New to UFALME Group?", "Nouveau sur UFALME Group ?")}{" "}
@@ -2776,7 +2829,7 @@ function CertificatePage({
     </>
   );
 }
-function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
+function AboutPage({ tr, member, onAuth }: { tr: Tr; member: boolean; onAuth?: () => void }) {
   return (
     <>
       <PageTitle
@@ -2801,21 +2854,31 @@ function AboutPage({ tr, onAuth }: { tr: Tr; onAuth: () => void }) {
           </p>
           <div className="free-plan">
             <span className="eyebrow">
-              {tr("OPEN ACCESS", "ACCÈS LIBRE")}
+              {member ? tr("MY SPACE", "MON ESPACE") : tr("OPEN ACCESS", "ACCÈS LIBRE")}
             </span>
-            <h3>{tr("Free to begin.", "Commencez gratuitement.")}</h3>
+            <h3>{member ? tr("Continue learning", "Poursuivez votre apprentissage")
+              : tr("Free to begin.", "Commencez gratuitement.")}</h3>
             <p>
               {tr(
                 "Courses · Publications · Media",
                 "Cours · Publications · Médias",
               )}
             </p>
-            <Button onClick={onAuth}>
-              {isPages
-                ? tr("Get the app", "Obtenir l’application")
-                : tr("Create your free account", "Créer votre compte gratuit")}
-              <ArrowRight size={16} />
-            </Button>
+            {member ? (
+              <Button asChild>
+                <Link href="/learn">
+                  {tr("My learning", "Mes cours")}
+                  <ArrowRight size={16} />
+                </Link>
+              </Button>
+            ) : onAuth && (
+              <Button onClick={onAuth}>
+                {isPages
+                  ? tr("Get the app", "Obtenir l’application")
+                  : tr("Create your free account", "Créer votre compte gratuit")}
+                <ArrowRight size={16} />
+              </Button>
+            )}
           </div>
         </section>
         <section className="faq">

@@ -69,7 +69,7 @@ function Scripture({ tr }: { tr: Tr }) {
   );
 }
 
-export function Welcome({ locale }: { locale: Locale }) {
+export function Welcome({ locale, guest }: { locale: Locale; guest: boolean }) {
   const tr = translate(locale);
   const { copy, hero } = useEditorial(locale);
   return (
@@ -122,7 +122,7 @@ export function Welcome({ locale }: { locale: Locale }) {
         </figure>
         <p className={styles.motto}>{copy.tagline || motto(tr)}</p>
       </section>
-      <AnniversarySpotlight locale={locale} />
+      <AnniversarySpotlight locale={locale} guest={guest} />
       <Scripture tr={tr} />
       <div className={styles.portals}>
         {[

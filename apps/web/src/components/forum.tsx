@@ -23,7 +23,7 @@ import {
 import { Button } from "./ui/button";
 import s from "./participation.module.css";
 
-type Props = { locale: Locale; user?: User; onJoin: () => void };
+type Props = { locale: Locale; user?: User; onJoin?: () => void };
 type Prefs = {
   newsletter: boolean;
   reminders: boolean;
@@ -243,7 +243,7 @@ function Subscriptions({
           </p>
           <EventsExport days={[day]} locale={locale} />
         </>
-      ) : !user ? (
+      ) : !user ? onJoin && (
         <Button onClick={onJoin}>
           {t(
             "Create an account to subscribe",
@@ -504,10 +504,10 @@ export function ForumPage(props: Props) {
           <ShieldCheck size={28} aria-hidden />
           <div>
             <strong>
-              {t(
+              {isPages || onJoin ? t(
                 "Reading is open. Create an account before participating.",
                 "La lecture est libre. Créez un compte avant de participer.",
-              )}
+              ) : t("Discussion guidelines", "Règles de participation")}
             </strong>
             <p>
               {isPages
@@ -521,7 +521,7 @@ export function ForumPage(props: Props) {
                   )}
             </p>
           </div>
-          {!user && !isPages && (
+          {onJoin && (
             <Button onClick={onJoin}>
               {t("Create my account", "Créer mon compte")}
             </Button>

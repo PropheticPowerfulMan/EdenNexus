@@ -300,3 +300,9 @@
     margin-left: var(--inset);
   }
 }
+
+.letter .counter {justify-self:end;font:500 12px var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.letter label {display:flex;align-items:center;gap:9px;font-size:14px}
+.letter label::before {content:"";width:4px;height:16px;border-radius:6px;background:var(--gold)}
+.letter .prepare {justify-self:stretch;justify-content:center;margin-top:12px}
+.note {border-radius:22px}

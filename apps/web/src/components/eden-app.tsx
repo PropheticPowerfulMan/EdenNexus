@@ -25,6 +25,7 @@ import {
   QueryClientProvider,
   useQuery,
   useQueryClient,
+  useInfiniteQuery,
   useMutation,
 } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -1053,6 +1054,43 @@ function CourseCard({
     </article>
   );
 }
+// Never follow a URL supplied by a paginated response. Only the page
+// number changes, and every page goes through the same permission checks.
+function useCatalogue<T extends { id: string }>(path: string, tr: Tr, userId?: string) {
+  const query = useInfiniteQuery({
+    queryKey: ["catalogue", path, userId],
+    initialPageParam: 1,
+    queryFn: ({pageParam, signal}) =>
+      api<Page<T>>(path + (pageParam === 1 ? "" : "?page=" + pageParam), {signal}),
+    getNextPageParam: (page, pages) => !isPages && page.next ? pages.length + 1 : undefined,
+  });
+  const records = new Map<string,T>();
+  query.data?.pages.forEach(page => page.results.forEach(item => records.set(item.id, item)));
+  const more = query.hasNextPage && (
+    <div className="catalogue-more">
+      <span role="status">{records.size} / {query.data?.pages[0].count}</span>
+      <Button variant="outline" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>
+        {query.isFetchNextPageError ? tr("Retry", "Réessayer")
+          : query.isFetchingNextPage ? tr("Loading…", "Chargement…") : tr("Show more", "Afficher la suite")}
+      </Button>
+    </div>
+  );
+  return {...query, records: [...records.values()], more};
+}
+
+// Published prose stays plain text. Display the actual HTTPS destination.
+function ReadingText({text}: {text: string}) {
+  return text.split(/(https:\/\/[^\s<>"\\]+)/gi).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const address = part.replace(/[.,;:!?]+$/, "");
+    try {
+      const url = new URL(address);
+      if (url.protocol !== "https:" || url.username || url.password) return part;
+      return <span key={i}><a className="reading-url" rel="noreferrer" href={url.href}>{address}</a>{part.slice(address.length)}</span>;
+    } catch { return part; }
+  });
+}
+
 function Discover({
   home,
   locale,
@@ -1066,12 +1104,9 @@ function Discover({
   search: string;
   user?: User;
 }) {
-  const courses = useQuery({
-    queryKey: ["courses", user?.id],
-    queryFn: () => api<Page<Course>>("/courses/"),
-  });
+  const courses = useCatalogue<Course>("/courses/", tr, user?.id);
   const [category, setCategory] = useState("all");
-  const all = courses.data?.results || [];
+  const all = courses.records;
   const filtered = all.filter(
     (c) =>
       (category === "all" ||
@@ -1144,6 +1179,7 @@ function Discover({
               <CourseCard key={c.id} course={c} {...{ locale, tr }} />
             ))}
           </div>
+          {courses.more}
         </section>
         <aside className="discovery-aside">
           <div className="journal-promo">
@@ -1952,7 +1988,7 @@ function CoursePage({
                 {(locale === "fr" ? lesson.body_fr : lesson.body)
                   .split("\n\n")
                   .map((p, i) => (
-                    <p key={i}>{p}</p>
+                    <p key={i}><ReadingText text={p} /></p>
                   ))}
               </div>
               {c.learning_path?.eligible === false ? (
@@ -2039,13 +2075,10 @@ function LibraryPage({
   tr: Tr;
   search: string;
 }) {
-  const resources = useQuery({
-    queryKey: ["resources"],
-    queryFn: () => api<Page<Resource>>("/resources/"),
-  });
+  const resources = useCatalogue<Resource>("/resources/", tr);
   const [selected, setSelected] = useState<Resource | null>(null);
   const [kind, setKind] = useState("");
-  const books = resources.data?.results ?? [];
+  const books = resources.records;
   const kinds = [
     ...new Set(books.flatMap((book) => (book.kind ? [book.kind] : []))),
   ];
@@ -2157,13 +2190,14 @@ function LibraryPage({
           </article>
         ))}
       </div>
+      {resources.more}
       <Dialog
         open={!!selected}
         onOpenChange={(v) => !v && setSelected(null)}
         title={selected ? localize(selected, locale) : ""}
         description={tr(
-          "Licensed educational material · Demonstration collection",
-          "Support éducatif sous licence · Collection de démonstration",
+          "Educational material · Source and licence",
+          "Support éducatif · Source et licence",
         )}
       >
         <div className="prose resource-reading">
@@ -2176,7 +2210,7 @@ function LibraryPage({
               : selected.body || selected.description || selected.summary || ""
             )
               .split("\n\n")
-              .map((p, i) => <p key={i}>{p}</p>)}
+              .map((p, i) => <p key={i}><ReadingText text={p} /></p>)}
         </div>
         {selected && (
           <div className="citation-row">
@@ -2201,10 +2235,7 @@ function HeritagePage({
   search: string;
   clearSearch: () => void;
 }) {
-  const articles = useQuery({
-    queryKey: ["heritage"],
-    queryFn: () => api<Page<HeritageArticle>>("/heritage/"),
-  });
+  const articles = useCatalogue<HeritageArticle>("/heritage/", tr);
   const [selected, setSelected] = useState<HeritageArticle | null>(null);
   const [era, setEra] = useState<number | null>(null);
   const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -2212,7 +2243,7 @@ function HeritagePage({
   const dates = countries.filter(c => (era === null || c.year === era) &&
     fold([c.fr, c.en, c.code, c.year, labelOf(c, locale), c.noteFr, c.noteEn].join(" ")).includes(query))
     .sort((a,b) => a.year-b.year || a.month-b.month || a.day-b.day);
-  const records = articles.data?.results ?? [];
+  const records = articles.records;
   const list = records.filter(a => (era === null || a.year === era) &&
     fold([a.title, a.title_fr, a.summary, a.summary_fr, a.body, a.body_fr, a.year].join(" ")).includes(query));
   const years = [...new Set([...countries, ...records].map(r => r.year))].sort((a,b) => a-b);
@@ -2313,6 +2344,7 @@ function HeritagePage({
           </article>
         ))}
       </div>
+      {articles.more}
       {dates.length > 0 && <section className="country-history">
         <h2>{tr("Independence and national milestones", "Indépendances et repères nationaux")}</h2>
         <div>{dates.map(c => <Link key={c.code} prefetch={false} href={"/calendar/?country=" + c.code}>
@@ -2334,7 +2366,7 @@ function HeritagePage({
           {selected &&
             (locale === "fr" ? selected.body_fr : selected.body)
               .split("\n\n")
-              .map((p, i) => <p key={i}>{p}</p>)}
+              .map((p, i) => <p key={i}><ReadingText text={p} /></p>)}
         </div>
         <h3>
           {tr(

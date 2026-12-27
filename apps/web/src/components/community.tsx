@@ -104,6 +104,7 @@ export function ContactPage({ locale }: Props) {
   const [letter, setLetter] = useState<Letter>();
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<Letter>();
@@ -121,7 +122,7 @@ export function ContactPage({ locale }: Props) {
       </header>
       <div className={styles.columns}>
         <form
-          className={styles.letter}
+          className={styles.letter} data-uf-fields="contact"
           noValidate
           autoComplete="off"
           onSubmit={handleSubmit(({ subject, body }) =>
@@ -131,6 +132,7 @@ export function ContactPage({ locale }: Props) {
           <label htmlFor="contact-subject">{t("Subject", "Objet")}</label>
           <input
             id="contact-subject"
+            placeholder={t("What would you like to discuss?", "Quel sujet souhaitez-vous aborder ?")}
             required
             maxLength={100}
             aria-invalid={!!errors.subject}
@@ -148,6 +150,7 @@ export function ContactPage({ locale }: Props) {
           <label htmlFor="contact-body">{t("Message", "Message")}</label>
           <textarea
             id="contact-body"
+            placeholder={t("Tell us about your question or project…", "Présentez votre question ou votre projet…")}
             rows={7}
             required
             maxLength={1200}
@@ -160,6 +163,7 @@ export function ContactPage({ locale }: Props) {
               {t("Enter a message.", "Saisissez un message.")}
             </p>
           )}
+          <span className={styles.counter}>{watch("body", "").length} / 1 200</span>
           <p className={styles.hint} id="message-help">
             {t(
               "Up to 1,200 characters. Leave out private details.",

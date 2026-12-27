@@ -220,7 +220,7 @@ function Subscriptions({
       document.getElementById("subscriptions")?.scrollIntoView();
   }, []);
   return (
-    <section className={s.panel} id="subscriptions">
+    <section data-uf-fields="forum" className={s.panel} id="subscriptions">
       <span className={s.kicker}>
         <Mail size={17} aria-hidden /> UFALME Group
       </span>
@@ -314,7 +314,8 @@ function Compose({
       {!reply && !flag && (
         <label>
           {t("Discussion title", "Titre de la discussion")}
-          <input required name="title" minLength={3} maxLength={140} />
+          <input required name="title" minLength={3} maxLength={140}
+            placeholder={t("Give your discussion a title", "Donnez un titre à votre discussion")} />
         </label>
       )}
       <label>
@@ -325,7 +326,10 @@ function Compose({
             : t("Your contribution", "Votre contribution")}
         <textarea
           name="body"
-          rows={4}
+          placeholder={flag ? t("Explain your concern…", "Expliquez le problème…")
+            : reply ? t("Write your reply…", "Écrivez votre réponse…")
+            : t("Share an idea, a question or a source…", "Partagez une idée, une question ou une source…")}
+          rows={5}
           required
           minLength={flag ? 5 : 10}
           maxLength={flag ? 500 : 3000}
@@ -532,7 +536,7 @@ export function ForumPage(props: Props) {
             {t("Newsletter and reminders", "Lettre d’information et rappels")}
           </a>
         </div>
-        <section className={s.panel}>
+        <section data-uf-fields="forum" className={s.panel}>
           <div className={s.fields}>
             <label>
               {t("Country", "Pays")}

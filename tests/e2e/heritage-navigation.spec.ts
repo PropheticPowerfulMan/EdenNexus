@@ -29,3 +29,22 @@ test('French heritage works with an empty article catalogue and keeps its langua
   await expect(page.locator('#record h2')).toHaveText('Cameroun');
   await expect(page.locator('html')).not.toHaveAttribute('data-locale-flash','yes');
 });
+
+test('a publication from the next page opens its own reading and HTTPS link', async ({page}) => {
+  await page.route('**/api/v1/resources/**', route => {
+    const second = new URL(route.request().url()).searchParams.get('page') === '2';
+    const title = second ? 'Reading two' : 'Reading one';
+    return route.fulfill({json:{
+      count:2, next:second ? null : '/api/v1/resources/?page=2', previous:null,
+      results:[{id:second ? 'second' : 'first', title, title_fr:title, kind:'reading',
+        description:title, body:second ? 'Source https://example.org/reading-two.' : 'First body',
+        license:'CC0',author:'Test'}]
+    }});
+  });
+  await page.goto('/library');
+  await page.locator('.catalogue-more button').click();
+  await page.locator('.resource-card').filter({hasText:'Reading two'}).getByRole('button',{name:'Read resource'}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Reading two');
+  await expect(dialog.locator('a.reading-url')).toHaveAttribute('href','https://example.org/reading-two');
+});

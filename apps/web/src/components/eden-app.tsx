@@ -1,4 +1,5 @@
 "use client";
+import { countries, longDate, labelOf } from "@/lib/calendar";
 import { Avatar } from "./profile-photo";
 import { DesktopMenuToggle, DisplayControls, HeaderTheme } from "./display-controls";
 import { ScrollIndicator } from "./scroll-indicator";
@@ -193,12 +194,14 @@ export function EdenApp() {
     </QueryClientProvider>
   );
 }
+// Routes share this module, but each Next page mounts a new Workspace.
+let activeLocale: Locale = "en";
 function Workspace() {
   useInstallPrompt();
   const pathname = usePathname().replace(/\/$/, "") || "/",
     router = useRouter(),
     qc = useQueryClient();
-  const [locale, setLocale] = useState<Locale>("en"),
+  const [locale, setLocale] = useState<Locale>(() => activeLocale),
     [preferencesReady, setPreferencesReady] = useState(false),
     [mobile, setMobile] = useState(false),
     [authOpen, setAuthOpen] = useState<boolean | "register" | "management">(false),
@@ -351,7 +354,8 @@ function Workspace() {
   }, [mobile]);
   useEffect(() => {
     try {
-      if (localStorage.getItem("eden-locale") === "fr") setLocale("fr");
+      const saved = localStorage.getItem("eden-locale");
+      if (saved === "fr" || saved === "en") setLocale(saved);
     } catch {
       // Browsers may block storage. Keep the in-memory preferences.
     }
@@ -374,7 +378,9 @@ function Workspace() {
   }, []);
   useEffect(() => {
     if (!preferencesReady) return;
+    activeLocale = locale;
     document.documentElement.lang = locale;
+    delete document.documentElement.dataset.waitLocale;
     try {
       localStorage.setItem("eden-locale", locale);
     } catch {
@@ -603,7 +609,12 @@ function Workspace() {
                   ref={searchBox}
                   type="search"
                   aria-keyshortcuts="/"
-                  onKeyDown={(e) => { if (e.key === "Escape") { setSearch(""); e.currentTarget.focus(); } }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") { setSearch(""); e.currentTarget.focus(); }
+                    if (e.key === "Enter") {
+                      document.querySelector("#course-catalog, .era-filter, .library-kinds, .resource-grid, .catalog-empty")?.scrollIntoView({block: "start"});
+                    }
+                  }}
                   aria-label={tr(
                     "Search this collection",
                     "Rechercher dans cette collection",
@@ -772,7 +783,7 @@ function Workspace() {
               <LibraryPage {...{ locale, tr, search }} />
             ))}
           {pathname === "/heritage" && (
-            <HeritagePage {...{ locale, tr, search }} />
+            <HeritagePage {...{ locale, tr, search }} clearSearch={() => setSearch("")} />
           )}
           {pathname === "/journal" && (
             <JournalPage
@@ -1094,7 +1105,7 @@ function Discover({
               <SlidersHorizontal size={15} />
             </span>
           </SectionHeading>
-          <div
+          {all.length > 0 && <div
             className="catalog-tabs"
             role="group"
             aria-label={tr("Filter courses", "Filtrer les cours")}
@@ -1109,16 +1120,22 @@ function Discover({
                 key={key}
                 aria-pressed={category === key}
                 className={category === key ? "selected" : ""}
-                onClick={() => setCategory(key)}
+                onClick={() => setCategory(category === key ? "all" : key)}
               >
                 {label}
               </button>
             ))}
-          </div>
+          </div>}
+          {courses.isSuccess && !all.length && <div className="catalog-empty">
+            <p>{tr("No courses have been published yet. Explore the historical records or join a discussion.",
+              "Aucun cours publié pour le moment. Explorez les fiches historiques ou participez aux discussions.")}</p>
+            <Link className="button button-outline" href="/heritage">{tr("African heritage", "Patrimoine africain")} <ArrowRight size={16}/></Link>
+            <Link className="button button-outline" href="/forum">{tr("Visit the forum", "Accéder au forum")}</Link>
+          </div>}
           <State
             loading={courses.isLoading}
             error={courses.error}
-            empty={!courses.isLoading && !filtered.length}
+            empty={all.length > 0 && !filtered.length}
             tr={tr}
             onRetry={() => courses.refetch()}
           />
@@ -2085,7 +2102,7 @@ function LibraryPage({
               type="button"
               key={value}
               aria-pressed={kind === value}
-              onClick={() => setKind(value)}
+              onClick={() => setKind(kind === value ? "" : value)}
             >
               {value
                 ? resourceKind(value, locale)
@@ -2097,10 +2114,14 @@ function LibraryPage({
           </span>
         </div>
       )}
+      {resources.isSuccess && !books.length && <div className="catalog-empty">
+        <p>{tr("No open publications yet.", "Aucune publication en libre accès pour le moment.")}</p>
+        <Link className="button button-outline" href="/calendar">{tr("Browse country records", "Consulter les fiches pays")} <ArrowRight size={16}/></Link>
+      </div>}
       <State
         loading={resources.isLoading}
         error={resources.error}
-        empty={!resources.isLoading && !list.length}
+        empty={books.length > 0 && !list.length}
         tr={tr}
         onRetry={() => resources.refetch()}
       />
@@ -2173,10 +2194,12 @@ function HeritagePage({
   locale,
   tr,
   search,
+  clearSearch,
 }: {
   locale: Locale;
   tr: Tr;
   search: string;
+  clearSearch: () => void;
 }) {
   const articles = useQuery({
     queryKey: ["heritage"],
@@ -2184,14 +2207,17 @@ function HeritagePage({
   });
   const [selected, setSelected] = useState<HeritageArticle | null>(null);
   const [era, setEra] = useState<number | null>(null);
-  const list =
-    articles.data?.results.filter(
-      (a) =>
-        (era === null || a.year === era) &&
-        (localize(a, locale) + " " + a.body)
-          .toLowerCase()
-          .includes(search.toLowerCase()),
-    ) || [];
+  const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const query = fold(search.trim());
+  const dates = countries.filter(c => (era === null || c.year === era) &&
+    fold([c.fr, c.en, c.code, c.year, labelOf(c, locale), c.noteFr, c.noteEn].join(" ")).includes(query))
+    .sort((a,b) => a.year-b.year || a.month-b.month || a.day-b.day);
+  const records = articles.data?.results ?? [];
+  const list = records.filter(a => (era === null || a.year === era) &&
+    fold([a.title, a.title_fr, a.summary, a.summary_fr, a.body, a.body_fr, a.year].join(" ")).includes(query));
+  const years = [...new Set([...countries, ...records].map(r => r.year))].sort((a,b) => a-b);
+  const yearLabel = (year: number) => year < 0 ? Math.abs(year) + tr(" BCE", " av. J.-C.") : String(year);
+  const reset = () => { setEra(null); clearSearch(); };
   return (
     <>
       <PageTitle
@@ -2219,8 +2245,8 @@ function HeritagePage({
           </h2>
           <p>
             {tr(
-              "We distinguish documented evidence, scholarly interpretation, and oral tradition. Demonstration articles introduce research questions; they are not a substitute for expert-reviewed scholarship.",
-              "Nous distinguons les faits documentés, les interprétations savantes et les traditions orales. Les articles de démonstration ouvrent des pistes de recherche, sans remplacer un travail scientifique validé.",
+              "Explore independence dates and national milestones. Each country record provides context, a source and a way to join the discussion.",
+              "Explorez les indépendances et les grandes dates nationales. Chaque fiche pays présente le contexte, une source et un accès aux discussions.",
             )}
           </p>
         </div>
@@ -2238,25 +2264,21 @@ function HeritagePage({
         role="group"
         aria-label={tr("Timeline", "Chronologie")}
       >
-        <button onClick={() => setEra(null)} aria-pressed={era === null}>
-          {tr("All periods", "Toutes les périodes")}
-        </button>
-        {Array.from(new Set(articles.data?.results.map((a) => a.year))).map(
-          (year) => (
-            <button
-              key={year}
-              onClick={() => setEra(year)}
-              aria-pressed={era === year}
-            >
-              {year < 0 ? Math.abs(year) + tr(" BCE", " av. J.-C.") : year}
-            </button>
-          ),
-        )}
+        <select aria-label={tr("All periods", "Toutes les périodes")} value={era ?? ""}
+          onChange={e => e.target.value ? setEra(Number(e.target.value)) : reset()}>
+          <option value="">{tr("All periods", "Toutes les périodes")}</option>
+          {years.map(y => <option key={y} value={y}>{yearLabel(y)}</option>)}
+        </select>
+        {[...new Set(records.map(a => a.year))].slice(0, 6).map(year =>
+          <button type="button" key={year} onClick={() => setEra(era === year ? null : year)}
+            aria-pressed={era === year}>{yearLabel(year)}</button>)}
+        {(era !== null || search) && <button type="button" onClick={reset}>{tr("Reset filters", "Réinitialiser les filtres")}</button>}
+        <span role="status">{list.length + dates.length} {tr("result(s)", "résultat(s)")}</span>
       </div>
       <State
         loading={articles.isLoading}
         error={articles.error}
-        empty={!articles.isLoading && !list.length}
+        empty={!articles.isLoading && !list.length && !dates.length}
         tr={tr}
         onRetry={() => articles.refetch()}
       />
@@ -2291,6 +2313,14 @@ function HeritagePage({
           </article>
         ))}
       </div>
+      {dates.length > 0 && <section className="country-history">
+        <h2>{tr("Independence and national milestones", "Indépendances et repères nationaux")}</h2>
+        <div>{dates.map(c => <Link key={c.code} prefetch={false} href={"/calendar/?country=" + c.code}>
+          <span>{longDate(c, locale, c.year)}</span>
+          <strong>{c[locale]} <ArrowUpRight size={18} aria-hidden /></strong>
+          <small>{labelOf(c, locale)}</small>
+        </Link>)}</div>
+      </section>}
       <Dialog
         open={!!selected}
         onOpenChange={(v) => !v && setSelected(null)}

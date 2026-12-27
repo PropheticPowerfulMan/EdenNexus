@@ -63,8 +63,6 @@ export function ScrollIndicator() {
       clearTimeout(timers.get(target));
       timers.delete(target);
       delete target.dataset.edenPress;
-      target.style.removeProperty("--tap-x");
-      target.style.removeProperty("--tap-y");
     }
     function reset() {
       for (const target of timers.keys()) clear(target);
@@ -88,21 +86,7 @@ export function ScrollIndicator() {
         target.closest("[inert]")
       )
         return;
-      const rect = target.getBoundingClientRect();
-      const point = (value: number, start: number, size: number) =>
-        event.detail && size
-          ? Math.min(100, Math.max(0, (100 * (value - start)) / size)) + "%"
-          : "50%";
-      target.style.setProperty(
-        "--tap-x",
-        point(event.clientX, rect.left, rect.width),
-      );
-      target.style.setProperty(
-        "--tap-y",
-        point(event.clientY, rect.top, rect.height),
-      );
-      // Alternate names to restart on a second tap without forcing layout.
-      target.dataset.edenPress = target.dataset.edenPress === "a" ? "b" : "a";
+      target.dataset.edenPress = "active";
       clearTimeout(timers.get(target));
       timers.set(
         target,

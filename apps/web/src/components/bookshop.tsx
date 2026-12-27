@@ -143,13 +143,13 @@ function Shop({ locale, user, onAuth }: Props) {
         {!isPages && manager && (
           <div className={css.editor}>
             <Button asChild>
-              <a href="/admin/bookshop/edition/add/">
+              <a target="_self" href="/admin/bookshop/edition/add/">
                 <Plus size={16} />
                 {tr("Add a PDF book", "Ajouter un livre PDF")}
               </a>
             </Button>
             <Button variant="outline" asChild>
-              <a href="/admin/bookshop/edition/">
+              <a target="_self" href="/admin/bookshop/edition/">
                 <SquareArrowOutUpRight size={16} />
                 {tr("Manage editions", "Gérer les éditions")}
               </a>

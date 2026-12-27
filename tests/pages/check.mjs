@@ -290,6 +290,8 @@ try {
       JSON.stringify(palette),
     );
   }
+  await wait(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.locator(".header-theme").click();
   await checkThumb("html", "rgb(57, 112, 91)");
   await checkThumb("#eden-sidebar", "rgb(201, 164, 92)");
   await capture("discover");

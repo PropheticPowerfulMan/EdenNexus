@@ -1,10 +1,19 @@
 {% extends "admin/index.html" %}
 {% load static management %}
+{% block coltype %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}
+{% block bodyclass %}{{ block.super }}{% if user.is_superuser %} uf-home{% endif %}{% endblock %}
+{% block sidebar %}
+{% if user.is_superuser %}
+<details class="uf-all" id="activity"><summary>{% if user.locale == "fr" %}Mes actions récentes{% else %}My recent actions{% endif %}</summary>{{ block.super }}</details>
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
 {% block content_title %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}
-{% block extrahead %}<meta charset="utf-8">{{ block.super }}{% endblock %}
+{% block extrahead %}<meta charset="utf-8">{{ block.super }}
+{% if user.is_superuser %}<script defer src="{% static 'management/home.js' %}"></script>{% endif %}{% endblock %}
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'management/desk.css' %}">
+{% if user.is_superuser %}<link rel="stylesheet" href="{% static 'management/home.css' %}">{% endif %}
 {% endblock %}
 {% block content %}
 {% if user.is_superuser %}
@@ -26,26 +35,30 @@
     </nav>
   </div>
   <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
-    {% if desk.invitations %}<a class="uf-invite" href="{% url 'management-invitation' %}">{% if desk.fr %}Inviter un membre{% else %}Invite a member{% endif %}</a>{% endif %}
-    <a href="#workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</a>
-    <a href="#uf-books-title">{% if desk.fr %}Livres PDF{% else %}PDF books{% endif %}</a>
-    <a href="{% url 'admin:participation_post_changelist' %}">Forum</a>
-    <a href="{% url 'admin:accounts_user_changelist' %}">{% if desk.fr %}Comptes{% else %}Accounts{% endif %}</a>
-    {% if not desk.preview %}<a href="{% if user.mfa_enabled %}{% url 'management-operations' %}{% else %}/sessions{% endif %}">{% if desk.fr %}VPS et sauvegardes{% else %}VPS and backups{% endif %}</a>{% endif %}
+    {% if desk.book_mode %}<a class="new-book" target="_self" href="{% url 'admin:bookshop_edition_add' %}"><span aria-hidden="true">＋</span>{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
+    {% if desk.invitations %}<a href="{% url 'management-invitation' %}">{% if desk.fr %}Inviter un membre{% else %}Invite a member{% endif %}</a>{% endif %}
+    <a href="#uf-books-title">{% if desk.fr %}Mes livres{% else %}My books{% endif %}</a>
+    {% if not desk.preview %}<a href="#security">{% if desk.fr %}Sécurité et VPS{% else %}Security and VPS{% endif %}</a>{% endif %}
     <a href="#all-tools">{% if desk.fr %}Tous les outils{% else %}All tools{% endif %}</a>
+    <a href="#activity">{% if desk.fr %}Historique{% else %}History{% endif %}</a>
   </nav>
   <div class="uf-cards">
     {% for metric in desk.metrics %}
-    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong>{{ metric.title }}</a>
+    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong><span>{{ metric.title }}</span></a>
     {% endfor %}
   </div>
-  <h2 id="workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
-  <div class="uf-links">
+  <div class="work-head"><h2 id="workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
+    <label hidden class="find-tool"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="find-tool" placeholder="{% if desk.fr %}Rechercher dans cet espace{% else %}Search workspace{% endif %}" aria-label="{% if desk.fr %}Rechercher dans cet espace{% else %}Search workspace{% endif %}" aria-controls="work-links"></label>
+  </div>
+  <p hidden id="no-tool" role="status">{% if desk.fr %}Aucun outil trouvé. Effacez la recherche ou consultez tous les outils.{% else %}No match. Clear the search or browse all tools.{% endif %}</p>
+  <div class="uf-links" id="work-links">
    {% for link in desk.links %}
-    <a href="{{ link.url }}"><small>{{ forloop.counter|stringformat:"02d" }} &nbsp; / &nbsp; {{ link.section }}</small><strong>{{ link.title }} ↗</strong></a>
+    <a href="{{ link.url }}"><span class="tool-symbol">{% include "management/tool_icon.html" with icon=link.icon %}</span><small>{{ link.section }}</small><strong>{{ link.title }}</strong><span class="go" aria-hidden="true">→</span></a>
    {% endfor %}
   </div>
   {% if not desk.preview %}
+  <h2 id="security">{% if desk.fr %}Sécurité et serveur{% else %}Security and server{% endif %}</h2>
   <nav class="ops-links" aria-label="{% if desk.fr %}Administration technique{% else %}System administration{% endif %}">
     {% if not user.mfa_enabled %}<a href="/sessions"><strong>{% if desk.fr %}Protéger les opérations serveur{% else %}Protect server operations{% endif %}</strong><span>{% if desk.fr %}Activez la double authentification pour gérer le VPS et les sauvegardes.{% else %}Enable two-step verification to manage the VPS and backups.{% endif %}</span></a>{% else %}
     <a href="{% url 'management-operations' %}"><strong>{% if desk.fr %}Serveur et maintenance{% else %}Server and maintenance{% endif %} ↗</strong><span>{% if desk.fr %}VPS, sauvegardes et mises à jour{% else %}VPS, backups and updates{% endif %}</span></a>
@@ -61,15 +74,15 @@
     <div>
       <h2 id="uf-books-title">{% if desk.fr %}Mes livres PDF{% else %}My PDF books{% endif %}</h2>
       {% if desk.book_mode %}
-        <p>{% if desk.fr %}Un fichier par édition. Indiquez 0 pour offrir le livre aux membres ou saisissez son prix en centimes. Cochez la publication pour le rendre visible.{% else %}Upload one file per edition. Enter 0 for free member access or a price in cents. Select the publication checkbox to list the book.{% endif %}</p>
-        {% if desk.book_mode == "members" %}<p><strong>{% if desk.fr %}Les ventes sont désactivées. Pour un livre payant, indiquez son prix et laissez la publication décochée. Seule la direction pourra le prévisualiser.{% else %}Sales are disabled. Enter a price and leave publication unchecked for a private management preview.{% endif %}</strong></p>{% endif %}
-        {% if desk.sandbox %}<p><strong>{% if desk.fr %}Paiements simulés. Aucun débit réel.{% else %}Simulated payments. No real charges.{% endif %}</strong></p>{% endif %}
+        <p>{% if desk.fr %}Retrouvez les dernières éditions et vos brouillons privés.{% else %}Browse recent editions and private drafts.{% endif %}</p>
+        {% if desk.book_mode == "members" %}<p>{% if desk.fr %}Seuls les livres gratuits peuvent être publiés. Les titres payants restent privés.{% else %}Only free books can be published. Paid titles stay private.{% endif %}</p>{% endif %}
+        {% if desk.sandbox %}<p>{% if desk.fr %}Paiements simulés. Aucun débit réel.{% else %}Simulated payments. No real charges.{% endif %}</p>{% endif %}
       {% else %}
         <p>{% if desk.fr %}La librairie est désactivée sur ce serveur. Configurez le coffre de fichiers et le mode de publication avant tout import.{% else %}The bookshop is disabled on this server. Configure the vault and publication mode before importing books.{% endif %}</p>
       {% endif %}
     </div>
     <nav aria-labelledby="uf-books-title">
-      {% if desk.book_mode %}<a class="uf-add" href="{% url 'admin:bookshop_edition_add' %}">{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
+      {% if desk.book_mode %}<a class="uf-add" target="_self" href="{% url 'admin:bookshop_edition_add' %}">{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
       <a href="{% url 'admin:bookshop_edition_changelist' %}">{% if desk.fr %}Gérer les éditions{% else %}Manage editions{% endif %}</a>
       {% if site_url and desk.book_mode %}<a href="{{ site_url }}publishing/#bookshop">{% if desk.fr %}Voir la librairie{% else %}View bookshop{% endif %} ↗</a>{% endif %}
     </nav>
@@ -88,9 +101,9 @@
       </ul>
     {% endif %}
   </section>
-  <p>{% if desk.fr %}Les compteurs de la librairie concernent le mode configuré. Vérifiez la langue et relisez les contenus avant publication.{% else %}Bookshop counts reflect the configured mode. Check languages and review content before publishing.{% endif %}</p>
+  <p class="fine">{% if desk.fr %}Les compteurs de la librairie concernent le mode configuré. Vérifiez la langue et relisez les contenus avant publication.{% else %}Bookshop counts reflect the configured mode. Check languages and review content before publishing.{% endif %}</p>
 </section>
-<details class="uf-all" id="all-tools" open>
+<details class="uf-all" id="all-tools">
   <summary>{% if desk.fr %}Tous les outils de gestion{% else %}All management tools{% endif %}</summary>
   {{ block.super }}
 </details>

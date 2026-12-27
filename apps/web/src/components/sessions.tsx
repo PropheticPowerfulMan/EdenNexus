@@ -102,7 +102,7 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
       </div>
       {user?.can_manage_site && !user.mfa_enrollment_required && (
         <div className="login-tools">
-          <a href="/admin/">
+          <a target="_self" href="/admin/">
             <ShieldCheck size={18} />
             {tr("Open dashboard", "Ouvrir le tableau de bord")}
           </a>

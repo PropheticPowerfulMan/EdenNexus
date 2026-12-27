@@ -20,6 +20,7 @@ async function audit(page: Page, step: string) {
 }
 
 test('accessibility of discovery, account dialog and bilingual library at two sizes', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('eden-theme')) localStorage.setItem('eden-theme','light'); });
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Learning how to learn', exact: true })).toBeVisible();
   await audit(page, 'discovery');

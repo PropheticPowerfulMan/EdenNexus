@@ -301,6 +301,9 @@ test('French interface is selectable and persists after navigation', async ({ pa
   await expect(page.locator('main h1')).toHaveText('Là où se rencontrent foi, savoir et créativité');
   await expect(page.getByRole('button', { name: /Switch to English|Passer en anglais/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Apprendre à apprendre', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('.header-theme').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await capture(page, 'home-french');
   await page.getByRole('button', { name: 'Activer le mode sombre', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

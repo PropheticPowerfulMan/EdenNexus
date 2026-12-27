@@ -53,5 +53,5 @@ def management_data(context):
         "preview": context["request"].META.get("ufalme.private_preview", False),
         "has_guide": guide_available(),
         "metrics": [{"value": count, "title": label, "url": url(model)} for label, count, model in metrics],
-        "links": [{"section": section, "title": label, "url": url(model)} for model, section, label in links],
+        "links": [{"icon": model, "section": section, "title": label, "url": url(model)} for model, section, label in links],
     }

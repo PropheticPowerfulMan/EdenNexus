@@ -6,14 +6,11 @@ Utilisez https://ufalmegroup.com/#administration puis ouvrez https://ufalmegroup
 
 Par défaut la double authentification reste obligatoire pour le personnel. Le serveur peut définir UFALME_OPTIONAL_MFA_OWNER_ID dans runtime.env avec l’UUID d’un seul superadministrateur actif. Cette exception ne désactive jamais un authentificateur déjà inscrit. Elle affaiblit la protection des droits de publication, de gestion des comptes et des documents. Retirez cette variable et recréez le conteneur API pour rétablir l’obligation. Révoquez les autres sessions après une intervention.
 
-## Inscriptions sans serveur de messagerie
+## Inscription directe
 
-UFALME_REGISTRATION_MODE=invitation permet une ouverture contrôlée. Activez le mode côté API avant de retirer le blocage Nginx de register. Conservez le blocage de password/reset tant que la messagerie ne fonctionne pas.
+UFALME_REGISTRATION_MODE=direct ouvre les inscriptions sans invitation. Chaque membre fournit son nom complet, son e-mail et son mot de passe. Une adresse déclarée ne constitue pas une preuve d’identité. Ne jamais attribuer de droits sur la seule base de cette adresse. Les nouveaux comptes restent privés et sans privilèges. Les doublons sont refusés.
 
-1. Dans le tableau de bord, sélectionnez Inviter un membre. Vérifiez indépendamment que cette personne détient son adresse.
-2. Saisissez son adresse. Remettez le code en privé à la personne vérifiée. Validité de dix minutes, cinq essais par invitation, usage unique. Une nouvelle invitation remplace la précédente.
-3. Le destinataire choisit Se connecter, puis Créer un compte, et saisit la même adresse, son propre mot de passe et le code. Aucun privilège de gestion ne lui est attribué.
-4. Pour revenir au courriel, validez la livraison par le worker et le lien de récupération sur une boîte de test, retirez le mode invitation, recréez les services et vérifiez les règles Nginx.
+Le mode invitation reste une option de repli. Pour rétablir la confirmation par courriel, configurez et testez la messagerie, retirez le mode direct et recréez les services. Conservez le blocage Nginx de la récupération du mot de passe tant que la livraison ne fonctionne pas. Vérifiez séparément les comptes historiques avant de leur donner des droits sensibles.
 
 ## Librairie
 

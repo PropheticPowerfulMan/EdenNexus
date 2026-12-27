@@ -21,6 +21,8 @@ def test_management_home_is_staff_scoped(client):
     assert 'id="workspace"' in response.content.decode()
     assert 'id="all-tools"' in response.content.decode()
     assert "À modérer" in response.content.decode()
+    for control in ('id="find-tool"', 'id="activity"', 'data-uf-theme', 'management/home.js', 'management/theme.css'):
+        assert control in response.content.decode()
     assert "no-store" in response["Cache-Control"]
     for model in ("editorial_homepage", "bookshop_edition", "participation_issue", "participation_post"):
         assert reverse(f"admin:{model}_changelist") in response.content.decode()

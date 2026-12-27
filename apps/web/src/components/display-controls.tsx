@@ -35,6 +35,20 @@ export function useDarkMode() {
   );
 }
 
+export function HeaderTheme({ locale }: { locale: Locale }) {
+  const dark = useDarkMode();
+  const label = locale === "fr"
+    ? dark ? "Mode clair" : "Mode sombre"
+    : dark ? "Light mode" : "Dark mode";
+  return (
+    <button className="header-theme" type="button" data-eden-setting="theme"
+      aria-label={label} title={label}>
+      <Sun size={19} aria-hidden="true" />
+      <Moon size={19} aria-hidden="true" />
+    </button>
+  );
+}
+
 // RootLayout handles these native button clicks even before hydration.
 export function DisplayControls({ locale }: { locale: Locale }) {
   const fr = locale === "fr";

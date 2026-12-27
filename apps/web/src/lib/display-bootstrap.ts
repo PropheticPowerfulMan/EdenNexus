@@ -17,10 +17,21 @@ export const displayBootstrap = `(() => {
     sidebar: ["eden-sidebar", "visible", "compact"]
   };
   for (const [key, [storage, off, on]] of Object.entries(options)) {
-    let value = off;
-    try { const saved = localStorage.getItem(storage); if (saved === on || (key === "sidebar" && saved === "hidden")) value = on; } catch {}
+    let value = key === "theme" ? on : off;
+    try { const saved = localStorage.getItem(storage); if (saved === off) value = off; else if (saved === on || (key === "sidebar" && saved === "hidden")) value = on; } catch {}
     root.dataset[key] = value;
   }
+  function syncTheme() {
+    try {
+      const choice = localStorage.getItem("eden-theme") === "light" ? "light" : "dark";
+      if (root.dataset.theme !== choice) {
+        root.dataset.theme = choice;
+        document.dispatchEvent(new Event("eden:display"));
+      }
+    } catch {}
+  }
+  window.addEventListener("pageshow", syncTheme);
+  window.addEventListener("storage", event => { if (event.key === "eden-theme") syncTheme(); });
   document.addEventListener("click", event => {
     const button = event.target instanceof Element && event.target.closest("button[data-eden-setting]");
     if (!button || button.disabled) return;

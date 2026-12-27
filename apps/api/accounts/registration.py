@@ -45,6 +45,8 @@ def redeem(email, code):
 
 
 def requires_confirmation():
+    if os.getenv("UFALME_REGISTRATION_MODE") == "direct":
+        return False
     return invitation_mode() or not settings.DEVELOPMENT or getattr(settings, "EDEN_VERIFY_REGISTRATION_EMAIL", False)
 
 

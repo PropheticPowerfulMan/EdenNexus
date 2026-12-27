@@ -50,3 +50,26 @@ def test_invitation_flow(client, monkeypatch):
     assert not redeem(email, code)
     assert visitor.get(url).status_code == 403
     assert visitor.get("/api/v1/auth/me/").json()["can_manage_site"] is False
+
+
+def test_direct_registration_in_production(client, monkeypatch, settings):
+    settings.DEVELOPMENT = False
+    monkeypatch.setenv("UFALME_REGISTRATION_MODE", "direct")
+    cache.clear()
+    url = "/api/v1/auth/register/"
+    data = dict(email="Reader@example.org", display_name="New Reader", password=secrets.token_urlsafe(25))
+    assert client.post(url, dict(data, password="weak")).status_code == 400
+    assert client.post(url, dict(data, email="invalid")).status_code == 400
+    assert not User.objects.exists()
+    created = client.post(url, data)
+    assert created.status_code == 201
+    assert "email_verification_required" not in created.json()
+    member = User.objects.get(email="reader@example.org")
+    assert not member.is_staff and not member.is_superuser and member.private_profile
+    assert client.get("/api/v1/auth/me/").json()["display_name"] == "New Reader"
+    assert client.get("/admin/invitations/").status_code == 404
+    assert Client().post(url, dict(data, email=member.email)).status_code == 400
+    assert User.objects.count() == 1
+    assert Client().post("/api/v1/auth/login/", {
+        "email": member.email, "password": data["password"],
+    }).status_code == 200

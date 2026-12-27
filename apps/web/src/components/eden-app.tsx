@@ -1,5 +1,5 @@
 "use client";
-import { DesktopMenuToggle, DisplayControls } from "./display-controls";
+import { DesktopMenuToggle, DisplayControls, HeaderTheme } from "./display-controls";
 import { ScrollIndicator } from "./scroll-indicator";
 import { InstallApp, useInstallPrompt } from "./install-app";
 import {
@@ -542,7 +542,7 @@ function Workspace() {
         <div className="sidebar-bottom">
           <div className="group-support">
             {managementReady ? (
-              <a className="nav-link" href="/admin/" title={managementTitle} aria-label={managementTitle}>
+              <a className="nav-link" target="_self" href="/admin/" title={managementTitle} aria-label={managementTitle}>
                 <ShieldCheck size={19} />
                 <span>{managementTitle}</span>
               </a>
@@ -619,6 +619,7 @@ function Workspace() {
                 {search ? <button type="button" aria-label={tr("Clear search", "Effacer la recherche")} onClick={() => {setSearch("");searchBox.current?.focus();}}><X size={17}/></button> : <kbd aria-hidden="true">/</kbd>}
               </div>
             )}
+            <HeaderTheme locale={locale} />
             <button
               className="language-button"
               onClick={() => setLocale(locale === "en" ? "fr" : "en")}
@@ -851,7 +852,7 @@ function Workspace() {
                 <LogOut size={16} />{tr("Sign out", "Se déconnecter")}
               </Button>
             ) : managementReady ? (
-              <a href="/admin/"><ShieldCheck size={18} />{tr("Open dashboard", "Ouvrir le tableau de bord")}</a>
+              <a target="_self" href="/admin/"><ShieldCheck size={18} />{tr("Open dashboard", "Ouvrir le tableau de bord")}</a>
             ) : (
               <Link href="/sessions" onClick={() => setAuthOpen(false)}>
                 <LockKeyhole size={18} />{tr("Secure my account", "Sécuriser mon compte")}

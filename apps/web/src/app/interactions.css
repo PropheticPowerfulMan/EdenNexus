@@ -404,7 +404,7 @@
       .login-tools > a:active,
       .drawer-close:active
     ):not(:disabled) {
-    scale: 0.965;
+    box-shadow: inset 0 0 0 2px var(--gold);
   }
   html:not([data-low-data="true"])
     :is(
@@ -423,7 +423,7 @@
   .page-label,
   .notice,
   .connection-banner {
-    animation: eden-rise 200ms ease-out;
+    animation: eden-fade 180ms ease-out;
   }
   .nav-link.active .active-dot,
   .catalog-tabs button.selected::after {
@@ -433,7 +433,7 @@
     animation: eden-fade 160ms ease-out;
   }
   html:not([data-low-data="true"]) .dialog-content {
-    animation: eden-rise 190ms ease-out;
+    animation: eden-fade 160ms ease-out;
   }
   :is([data-eden-setting="theme"], .language-button)[data-eden-press]
     svg:first-child {
@@ -465,7 +465,7 @@
         border-color 170ms;
     }
     html:not([data-low-data="true"]) .pillar:hover {
-      translate: 0 -3px;
+      border-color: var(--gold);
       box-shadow: 0 8px 20px #0b191513;
     }
     html:not([data-low-data="true"])
@@ -601,3 +601,32 @@ html[data-low-data="true"] .catalog-tabs button.selected::after {
 .auth-form .uf-password input {width:100%;padding-inline-end:48px;box-sizing:border-box;min-height:46px}
 .uf-password button {position:absolute;inset-inline-end:1px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;color:inherit;border:none;cursor:pointer;border-radius:10px}
 .uf-password button:hover,.uf-password button:focus-visible {background:var(--soft)}
+
+/* A stable viewport prevents the navigation and editor jumping when dialogs lock scroll. */
+@supports (scrollbar-gutter:stable) {
+  html {scrollbar-gutter:stable}
+  html body[data-scroll-locked] {margin-right:0!important;padding-right:0!important}
+}
+.topbar .header-theme{flex:none;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--text)}
+html[data-theme=dark] .header-theme{color:#edca86}
+html[data-theme=dark] .header-theme .lucide-moon,html:not([data-theme=dark]) .header-theme .lucide-sun{display:none}
+@media(max-width:520px){
+.topbar .topbar-actions{gap:5px}
+.topbar .header-theme{width:36px;height:36px}
+.topbar .language-button svg:last-child{display:none}
+.topbar .topbar-title{min-width:0;overflow:hidden;white-space:nowrap}
+.topbar .topbar-title .mobile-menu{flex-shrink:0}
+}
+html[data-theme] .auth-form :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  background-color:var(--soft);color:var(--text);caret-color:var(--text);-webkit-text-fill-color:var(--text);font-size:16px;opacity:1
+}
+html[data-theme] .auth-form .access-field {background-color:var(--soft)}
+html[data-theme] .auth-form .access-field input {background:transparent}
+html[data-theme] .auth-form input:-webkit-autofill{box-shadow:0 0 0 1000px var(--soft) inset!important;-webkit-text-fill-color:var(--text)!important}
+html[data-theme] .auth-form input::placeholder{-webkit-text-fill-color:var(--muted);color:var(--muted);opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-low-data=true]) button:not(:disabled):active {box-shadow:inset 0 0 0 2px #c9a45c;transition:box-shadow .12s ease-out}
+  .header-theme:hover{border-color:var(--gold)}
+  .header-theme svg{transition:transform .18s ease-out}
+  .header-theme:active svg{transform:rotate(24deg)}
+}

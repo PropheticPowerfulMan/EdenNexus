@@ -1,0 +1,5 @@
+{% load i18n %}{% get_current_language as lang %}
+<button type="button" class="uf-switch" data-uf-theme>
+  <span class="uf-sun"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M18 18l1.5 1.5M5 19l1.5-1.5M18 6l1.5-1.5"/></svg><span class="visually-hidden">{% if lang == "fr" %}Mode clair{% else %}Light mode{% endif %}</span></span>
+  <span class="uf-moon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg><span class="visually-hidden">{% if lang == "fr" %}Mode sombre{% else %}Dark mode{% endif %}</span></span>
+</button>

@@ -4,14 +4,14 @@
 @import "@fontsource/cormorant-garamond/latin-500.css";
 @import "@fontsource/cormorant-garamond/latin-500-italic.css";
 :root {
-  --bg: #f7f8f4;
-  --surface: #fff;
+  --bg: #efeee6;
+  --surface: #f8f6ef;
   --text: #1c3029;
   --muted: #576658;
-  --line: #e5e9e2;
+  --line: #d9ddd3;
   --emerald: #123d30;
   --gold: #c9a45c;
-  --soft: #f0f3ed;
+  --soft: #e7ebe2;
   --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --sans: Inter, "Segoe UI", Arial, sans-serif;
 }
@@ -373,7 +373,7 @@ textarea:focus {
   border: 1px solid transparent;
 }
 .button:hover {
-  transform: translateY(-1px);
+  box-shadow: 0 2px 8px #123d301a;
 }
 .button-primary {
   background: #184b36;

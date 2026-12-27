@@ -1,4 +1,5 @@
 "use client";
+import { Avatar } from "./profile-photo";
 import { DesktopMenuToggle, DisplayControls, HeaderTheme } from "./display-controls";
 import { ScrollIndicator } from "./scroll-indicator";
 import { InstallApp, useInstallPrompt } from "./install-app";
@@ -639,9 +640,7 @@ function Workspace() {
                     aria-label={user.display_name + " · " + tr("Manage sessions", "Gérer les sessions")}
                   className="account"
                 >
-                    <span className="avatar" aria-hidden="true">
-                    {user.display_name?.slice(0, 1).toUpperCase() || "U"}
-                  </span>
+                    <Avatar name={user.display_name} />
                   <span className="account-name">{user.display_name}</span>
                 </Link>
                 <button

@@ -11,8 +11,8 @@ MIME_FORMATS = {
 MAX_UPLOAD = 4 * 1024 * 1024
 MAX_PIXELS = 12_000_000
 MAX_EDGE = 4096
-OUTPUT_EDGE = {"hero": 2400, "logo": 512}
-OUTPUT_BYTES = {"hero": 2 * 1024 * 1024, "logo": 512 * 1024}
+OUTPUT_EDGE = {"hero": 2400, "logo": 512, "portrait": 256}
+OUTPUT_BYTES = {"hero": 2 * 1024 * 1024, "logo": 512 * 1024, "portrait": 128 * 1024}
 INVALID = "Le fichier est invalide ou ne correspond pas au type déclaré."
 ANIMATED = "Les images animées ne sont pas acceptées."
 

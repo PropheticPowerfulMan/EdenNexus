@@ -52,8 +52,8 @@ def test_invitation_flow(client, monkeypatch):
     assert visitor.get("/api/v1/auth/me/").json()["can_manage_site"] is False
 
 
-def test_direct_registration_in_production(client, monkeypatch, settings):
-    settings.DEVELOPMENT = False
+def test_direct_registration_overrides_email_challenge(client, monkeypatch, settings):
+    settings.EDEN_VERIFY_REGISTRATION_EMAIL = True
     monkeypatch.setenv("UFALME_REGISTRATION_MODE", "direct")
     cache.clear()
     url = "/api/v1/auth/register/"

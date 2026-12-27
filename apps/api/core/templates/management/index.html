@@ -37,6 +37,7 @@
   <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
     {% if desk.book_mode %}<a class="new-book" target="_self" href="{% url 'admin:bookshop_edition_add' %}"><span aria-hidden="true">＋</span>{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
     {% if desk.invitations %}<a href="{% url 'management-invitation' %}">{% if desk.fr %}Inviter un membre{% else %}Invite a member{% endif %}</a>{% endif %}
+    {% if not desk.preview %}<a href="/sessions#photo">{% if desk.fr %}Ma photo{% else %}My photo{% endif %}</a>{% endif %}
     <a href="#uf-books-title">{% if desk.fr %}Mes livres{% else %}My books{% endif %}</a>
     {% if not desk.preview %}<a href="#security">{% if desk.fr %}Sécurité et VPS{% else %}Security and VPS{% endif %}</a>{% endif %}
     <a href="#all-tools">{% if desk.fr %}Tous les outils{% else %}All tools{% endif %}</a>

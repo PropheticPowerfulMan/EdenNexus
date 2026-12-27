@@ -32,7 +32,7 @@ TABLE_GROUPS = {
         "bookshop_edition",
     ),
     "SELECT, INSERT, UPDATE, DELETE": (
-        "django_session", "auth_group", "academy_course", "academy_lesson", "library_resource",
+        "accounts_portrait", "django_session", "auth_group", "academy_course", "academy_lesson", "library_resource",
         "library_readingentry", "heritage_historicalarticle", "discipleship_privatejournal",
     ),
 }

@@ -155,7 +155,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     credentials: "same-origin",
     cache: "no-store",
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(csrf ? { "X-CSRFToken": csrf } : {}),
       ...options.headers,
     },

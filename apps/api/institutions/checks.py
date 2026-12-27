@@ -8,7 +8,7 @@ from psycopg import sql
 from .privileges import ROLE_CHECK, validate_grants
 
 # Immutable migration data doubles as the expected policy inventory.
-schema = import_module("institutions.migrations.0004_reading_scope")
+schema = import_module("accounts.migrations.0005_portrait")
 PROTECTED_TABLES = frozenset(schema.POLICIES)
 COMMANDS = {"ALL": "*", "SELECT": "r", "INSERT": "a", "UPDATE": "w", "DELETE": "d"}
 EXPECTED = {

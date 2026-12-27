@@ -1,4 +1,5 @@
 "use client";
+import { ProfilePhoto } from "./profile-photo";
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -108,6 +109,7 @@ function SessionList({ locale, tr, user, onAuth }: Props) {
           </a>
         </div>
       )}
+      {user && <ProfilePhoto name={user.display_name} tr={tr} />}
       {user && <AccountProtection user={user} tr={tr} />}
       {!user && (
         <Button onClick={onAuth}>

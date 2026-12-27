@@ -60,3 +60,16 @@ class AccountSession(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["user", "issued_at"], name="account_recent_sessions")]
+
+
+class Portrait(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
+    institution = models.OneToOneField("institutions.Institution", null=True, on_delete=models.CASCADE)
+    pixels = models.BinaryField(editable=False)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=models.Q(owner__isnull=False, institution__isnull=True)
+            | models.Q(owner__isnull=True, institution__isnull=False), name="one_portrait_subject",
+        )]

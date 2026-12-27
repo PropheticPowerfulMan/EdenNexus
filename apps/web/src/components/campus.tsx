@@ -1,4 +1,5 @@
 "use client";
+import { ProfilePhoto } from "./profile-photo";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type User } from "@/lib/api";
@@ -192,6 +193,7 @@ export function CampusPage({
               <h2>
                 {data.name} · {labels[data.role]}
               </h2>
+              <ProfilePhoto key={current} name={data.name} tr={tr} path={base + "photo/"} editable={data.role === "admin"} />
               {data.metrics && (
                 <section>
                   <h3>

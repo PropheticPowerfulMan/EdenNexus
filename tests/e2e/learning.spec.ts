@@ -621,6 +621,24 @@ test('a learner can revoke another session and keep the current one', async ({
     await page.goto('/sessions');
     await expect(page.getByRole('heading', { name: /Active sessions \(2\)/ })).toBeVisible();
     await capture(page, 'devices');
+    const photo = page.locator('#photo');
+    await expect(photo.locator('img')).toHaveCount(0);
+    const pixels = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      canvas.getContext('2d')!.fillRect(0, 0, 64, 64);
+      return canvas.toDataURL().split(',')[1];
+    });
+    await photo.locator('input[type=file]').setInputFiles({
+      name: 'portrait.png', mimeType: 'image/png', buffer: Buffer.from(pixels, 'base64'),
+    });
+    await photo.getByRole('button', { name: 'Save photo' }).click();
+    await expect(photo.locator('img')).toHaveJSProperty('naturalWidth', 64);
+    await expect(page.locator('.topbar .uf-avatar img')).toHaveJSProperty('naturalWidth', 64);
+    page.once('dialog', dialog => dialog.accept());
+    await photo.getByRole('button', { name: 'Remove' }).click();
+    await expect(photo.getByRole('status')).toHaveText('Photo removed.');
+    await expect(page.locator('.uf-avatar img')).toHaveCount(0);
     await page.getByRole('button', { name: 'End session', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Confirm sign-out' }).click();
     await expect(page.getByText('Sign-out confirmed.', { exact: true })).toBeVisible();

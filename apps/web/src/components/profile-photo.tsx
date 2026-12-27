@@ -8,9 +8,26 @@ import { api } from "@/lib/api";
 type Tr = (en: string, fr: string) => string;
 
 export function Avatar({ name, path = "/auth/photo/" }: { name: string; path?: string }) {
-  const { data: version } = useQuery<number>({ queryKey: ["photo", path], enabled: false, initialData: 0 });
-  return <span className="uf-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase() || "U"}
-    <img key={version} src={"/api/v1" + path + "?v=" + version} alt="" onError={e => {e.currentTarget.hidden = true;}} />
+  const { data: photo } = useQuery({
+    queryKey: ["photo", path],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const response = await fetch("/api/v1" + path, {
+        signal, credentials: "same-origin", cache: "no-store",
+      });
+      if (response.status !== 200 || response.headers.get("content-type") !== "image/webp") return null;
+      const image = await response.blob();
+      return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(image);
+      });
+    },
+  });
+  return <span className="uf-avatar" aria-hidden="true">
+    {photo ? <img src={photo} alt="" /> : name.slice(0, 1).toUpperCase() || "U"}
   </span>;
 }
 
@@ -36,7 +53,7 @@ export function ProfilePhoto({ name, tr, path = "/auth/photo/", editable = true 
     setNotice("");
     try {
       await api(path, { method:"POST", body:data });
-      client.setQueryData(["photo",path],Date.now());
+      await client.invalidateQueries({ queryKey: ["photo", path] });
       form.reset();
       setNotice(remove ? tr("Photo removed.","Photo supprimée.") : tr("Photo saved.","Photo enregistrée."));
     } catch {

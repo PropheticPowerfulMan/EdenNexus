@@ -36,8 +36,8 @@ html, .uf-reader aside, .uf-reader ol {
 .uf-reader { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 24px; margin: 24px 0; }
 .uf-reader aside {
   position: sticky;
-  top: 12px;
-  max-height: calc(100vh - 24px);
+  top: calc(var(--uf-bar-height, 0px) + 12px);
+  max-height: calc(100dvh - var(--uf-bar-height, 0px) - 24px);
   overflow-y: auto;
 }
 .uf-guide .uf-download, .uf-guide .uf-mode {

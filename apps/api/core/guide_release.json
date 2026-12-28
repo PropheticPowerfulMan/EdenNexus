@@ -1,0 +1,122 @@
+{
+  "issued": 1798444028,
+  "verify": "e4c9353191c7100899c92a9a3e56c5b9247ad19802d7bee2fcc8f6d2eb232d62",
+  "assets": {
+    "fr.pdf": [
+      "f7afec6e62bad0f245e0accfa4ffdec4e2a2ced84c50f58c8090d8dfd0232f26",
+      5222361
+    ],
+    "fr/1.webp": [
+      "9936c2d1be8e7c85c59c5019054f583569d5c481f6c9f288744991713b1d94ab",
+      65312
+    ],
+    "fr/2.webp": [
+      "04f6fd6206b84d9d4d63aa952970a77c7094b7fcdf1ed2d22dfd4274f28b80e1",
+      98552
+    ],
+    "fr/3.webp": [
+      "56aec43badca3c50a8d00f9dff02ca9750b28591b23b61d354f41bc37aeedd77",
+      170602
+    ],
+    "fr/4.webp": [
+      "49ec76d8249abb5b6cd8d58b7245a51407a935d08bf2c2f7db28f1e9fccbf0ce",
+      158300
+    ],
+    "fr/5.webp": [
+      "d314ccd39507b5ce5bc40255b4981fe94568a234ba2fa5444bc5e6bcb9b16054",
+      168340
+    ],
+    "fr/6.webp": [
+      "8273338060544a996b05e657d36c165d6ad4ef3772119dc6e4018026b8d93ab9",
+      142810
+    ],
+    "fr/7.webp": [
+      "f1d359a41ba7a9da91384085a4f60f17b8e57fb8a16e19a4aed081303aaa5468",
+      154964
+    ],
+    "fr/8.webp": [
+      "a279eb6d49cbe3861d0b133a3c995909e7e677d9dbb213c3c377a6da30bfda00",
+      134986
+    ],
+    "fr/9.webp": [
+      "76e8a1967f214a4bdaa137b35f134216254bb18b1d70a02c835ae97f319b0beb",
+      122660
+    ],
+    "fr/10.webp": [
+      "ec95e34c66d113048784abc1c256465ac6dc67e94830c0daded6e0d654f6ccf8",
+      130606
+    ],
+    "fr/11.webp": [
+      "444e0ae275421d2701f95edd2605ed7b03e38d5330c5ad3ca48055060065ed52",
+      132394
+    ],
+    "fr/12.webp": [
+      "b531e82bd06418bdc254d66675c375efe95d8d4b7ac18e303da0516cb3f97313",
+      139124
+    ],
+    "fr/13.webp": [
+      "59b596f65e8f9e3adcbe3ca121f451f613c3470ecb19d74785f5fbaddf519f7f",
+      151658
+    ],
+    "en.pdf": [
+      "70911d5d3f28298c3d6910187675bd423937fe9948f82b1638b34107fd91a20b",
+      4822893
+    ],
+    "en/1.webp": [
+      "1abc3c74ba0c00af7d5d9fed7768ba08e3edcc5d5aafc4d11917e0b4ab3c6805",
+      61792
+    ],
+    "en/2.webp": [
+      "af27bf63662bc3bc60b5d330505e059947a3f03433ebe62d5b75aa0cf2b9c00f",
+      83480
+    ],
+    "en/3.webp": [
+      "e10d53dfa0656ed86534fc61c695a99cbc2bee6c703731a2f227a28021641336",
+      160870
+    ],
+    "en/4.webp": [
+      "6c783c5df6af152bcb90df7a890ca459eba4e53811f71c9da1654df0e289a138",
+      143178
+    ],
+    "en/5.webp": [
+      "e51617f06e09ef41ed5b5c81df915658c2c9b2de151ab6fbe64e8d3af540771c",
+      156762
+    ],
+    "en/6.webp": [
+      "9879967a945fb75a5c70e29579bd405bb580a257f9697f5eca989c8bd3d3534f",
+      135142
+    ],
+    "en/7.webp": [
+      "f8cceb0d1e0cb2987ea6472f640a8466ad140e878ad68c4cb10620d2a061cbaa",
+      136948
+    ],
+    "en/8.webp": [
+      "3320f676f760b0889568e31cf01c28061a4cf9748efbd5f2dfb28c9bc480f3fb",
+      119052
+    ],
+    "en/9.webp": [
+      "42d86d356b8a371a6cbdfbf5a159a3d3c52769881f3fbdbfd7bb47a2c6d17221",
+      107240
+    ],
+    "en/10.webp": [
+      "a0f6503c770f2d22ba71d645478ef627b9831c998a4294021e2faea3ce3a17c0",
+      114554
+    ],
+    "en/11.webp": [
+      "3a99b3da357c94bf4a1cb6578bd0101f62eb301a46bfc2217e61c4e45272e615",
+      121028
+    ],
+    "en/12.webp": [
+      "10dce4b6b82ee345495e2f389bb2e77259ce739d899b0a3cb25319f6a7421d03",
+      124554
+    ],
+    "en/13.webp": [
+      "c58e64823011194a3bedfd9012b2ea3d9902369fac24ba0b9ba6f045297ba6c0",
+      129636
+    ],
+    "index.json": [
+      "c69f9ee378c1285c4683aa061214465eacabe9249d54062c9bdcbc86465381c0",
+      19878
+    ]
+  }
+}

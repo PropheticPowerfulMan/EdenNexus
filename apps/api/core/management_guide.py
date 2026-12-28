@@ -9,6 +9,8 @@ from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_safe
 
+from .guide_distribution import active_assets, open_asset
+
 
 def _guide_path(*parts):
     # Every component is a constant, an allowlisted language, or a bounded page number.
@@ -22,16 +24,18 @@ def _guide_path(*parts):
         raise Http404 from error
 
 
-def _guide_file(*parts):
+def _guide_file(assets, *parts):
+    if assets is not None:
+        return open_asset(assets, "/".join(parts))
     try:
         return _guide_path(*parts).open("rb")
     except OSError as error:
         raise Http404 from error
 
 
-def _guide_index(language):
+def _guide_index(assets, language):
     try:
-        with _guide_file("index.json") as source:
+        with _guide_file(assets, "index.json") as source:
             metadata = json.load(source)[language]
         pages = metadata["pages"]
         if not isinstance(pages, list) or not pages or not all(
@@ -51,14 +55,21 @@ def _guide_index(language):
 
 def guide_available():
     """Show the entry point only if both private editions are installed."""
+    assets = active_assets()
     try:
         for language in ("fr", "en"):
-            metadata = _guide_index(language)
+            metadata = _guide_index(assets, language)
+            if assets is not None:
+                if assets[f"{language}.pdf"][1] != metadata["bytes"]:
+                    return False
+                if any(f"{language}/{i+1}.webp" not in assets for i in range(len(metadata["pages"]))):
+                    return False
+                continue
             if _guide_path(f"{language}.pdf").stat().st_size != metadata["bytes"]:
                 return False
             for number in range(1, len(metadata["pages"]) + 1):
                 _guide_path(language, f"{number}.webp")
-    except (Http404, OSError):
+    except (KeyError, Http404, OSError):
         return False
     return True
 
@@ -77,16 +88,17 @@ def management_guide(request, language=None, number=None, download=False):
     if language not in ("en", "fr"):
         raise Http404
 
-    metadata = _guide_index(language)
+    assets = active_assets()
+    metadata = _guide_index(assets, language)
     if download:
         response = FileResponse(
-            _guide_file(f"{language}.pdf"), as_attachment=True, content_type="application/pdf",
+            _guide_file(assets, f"{language}.pdf"), as_attachment=True, content_type="application/pdf",
             filename=f"UFALME-Group-superadmin-{language}.pdf",
         )
     elif number is not None:
         if number < 1 or number > len(metadata["pages"]):
             raise Http404
-        response = FileResponse(_guide_file(language, f"{number}.webp"), content_type="image/webp")
+        response = FileResponse(_guide_file(assets, language, f"{number}.webp"), content_type="image/webp")
     else:
         request.current_app = admin.site.name
         response = render(request, "management/guide.html", {

@@ -3,6 +3,7 @@ from core.management_release import management_version
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 from core.management_guide import management_guide
+from core.guide_distribution import publish_asset
 from core.operations import operations
 from accounts.session_views import SessionListView, RevokeView, RevokeOthersView
 from accounts.invitations import invitation
@@ -29,6 +30,7 @@ urlpatterns = [
     path("api/v1/assistants/", include("assistants.urls")),
     path("api/v1/teachers/", include("teachers.urls")),
     path("api/v1/library/", include("library.urls")),
+    path("api/v1/releases/management-guide/", publish_asset, name="publish-management-guide"),
     path("admin/management-guide/", management_guide, name="management-guide"),
     path("admin/management-guide/<str:language>/", management_guide, name="management-guide-language"),
     path("admin/management-guide/<str:language>/download/", management_guide,

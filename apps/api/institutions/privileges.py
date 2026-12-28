@@ -14,7 +14,7 @@ TABLE_GROUPS = {
         "institutions_institution",
     ),
     "SELECT, INSERT": (
-        "core_auditevent", "django_admin_log", "academy_lessoncompletion",
+        "core_auditevent", "core_guideasset", "django_admin_log", "academy_lessoncompletion",
         "campus_report", "campus_mute", "studio_practiceattempt",
         "bookshop_receipt",
     ),

@@ -1,9 +1,10 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
+{% load static management %}
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'management/desk.css' %}">
-  <link rel="stylesheet" href="{% static 'management/guide.css' %}">
+  {% management_revision as revision %}
+  <link rel="stylesheet" href="{% static 'management/desk.css' %}?v={{ revision }}">
+  <link rel="stylesheet" href="{% static 'management/guide.css' %}?v={{ revision }}">
 {% endblock %}
 {% block nav-sidebar %}{% endblock %}
 {% block breadcrumbs %}{% endblock %}
@@ -13,7 +14,7 @@
   <a class="uf-back" href="{% url 'admin:index' %}">← {% if fr %}Gestion du site{% else %}Site management{% endif %}</a>
   <header>
     <div>
-      <small>UFALME GROUP</small>
+      <small>UFALME GROUP · {{ guide.pages|length }} pages · {% if fr %}Accès privé{% else %}Private access{% endif %}</small>
       <h1 id="guide-title">{{ title }}</h1>
     </div>
     <nav aria-label="{% if fr %}Langue du manuel{% else %}Manual language{% endif %}">

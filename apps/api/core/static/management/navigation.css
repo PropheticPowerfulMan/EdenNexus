@@ -1,0 +1,121 @@
+/* Shared shell for authenticated management pages. */
+:root {
+  --uf-rail-width:250px;
+  --uf-bar-height:74px;
+  --uf-card:#faf7ee;
+  --uf-text:#123d30;
+  --uf-sub:#51655c;
+  --uf-border:#d6dcd2;
+  --uf-gold:#eac579;
+  --uf-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  scroll-padding-top:calc(var(--uf-bar-height) + 18px);
+}
+html[data-theme=dark] {
+  --uf-card:#10251e;
+  --uf-text:#f7f3e8;
+  --uf-sub:#b5c9c1;
+  --uf-border:#2a493d;
+}
+html.uf-rail {--uf-rail-width:78px}
+body #container {min-width:0;box-sizing:border-box;padding-inline-start:var(--uf-rail-width)}
+#container > #main, #main > #content-start {min-width:0}
+#uf-sidebar, #uf-sidebar *, #header.uf-bar, #header.uf-bar * {box-sizing:border-box}
+#uf-sidebar {
+  display:flex; flex-direction:column; position:fixed; z-index:1040;
+  top:0;bottom:0;left:0; width:var(--uf-rail-width);
+  background:#0a201a; color:#f5f1e8; font:500 14px/1.3 var(--uf-font);
+  border-right:1px solid #234639;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)
+}
+#uf-sidebar button,#header.uf-bar button {cursor:pointer}
+#uf-sidebar a,#uf-sidebar button {
+  text-decoration:none; background:none;color:#d6e1db; border:none; display:flex;
+  align-items:center; gap:13px; text-align:left; margin:0; padding:0 13px;
+  font:inherit;min-height:42px;border-radius:11px;
+}
+#uf-sidebar svg, #header.uf-bar svg {flex:none;width:19px;height:19px}
+#uf-sidebar .uf-brand-row {display:flex;justify-content:space-between;align-items:center;min-height:var(--uf-bar-height);padding:0 9px;border-bottom:1px solid #29443a}
+#uf-sidebar a.uf-brand {color:#fff6df; font:22px/1 Georgia,serif;letter-spacing:.035em}
+#uf-sidebar a.uf-brand small {display:block;color:var(--uf-gold);font:600 10px/1.2 var(--uf-font);letter-spacing:.37em;margin-top:5px}
+#uf-sidebar nav {flex:1;min-height:0;overflow:auto;padding:0 14px 18px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#627b6f #0a201a}
+#uf-sidebar .uf-nav-group {display:grid;gap:3px}
+#uf-sidebar .uf-nav-group p {color:#a4bcb2;text-transform:uppercase;letter-spacing:.16em;font:600 10px/1.35 var(--uf-font);margin:24px 12px 8px}
+#uf-sidebar nav a svg {color:#aac7b9}
+#uf-sidebar :is(nav a,button):hover {background:#183a2e;color:#fff}
+#uf-sidebar nav a[aria-current=page] {background:#1b4536;color:#f8e3b3;box-shadow:inset 3px 0 var(--uf-gold);font-weight:600}
+#uf-sidebar nav a[aria-current=page] svg {color:var(--uf-gold)}
+#uf-sidebar .uf-version {border-top:1px solid #29443a;padding:12px 14px}
+#uf-sidebar .uf-version button {width:100%;min-height:49px;color:#f4dab0}
+#uf-sidebar .uf-version small {display:block;font:12px var(--uf-font);color:#adc2b9;margin-top:3px;letter-spacing:.025em}
+#uf-sidebar [hidden], #uf-sidebar #uf-close,.uf-scrim[hidden],#uf-status[hidden] {display:none}
+#uf-sidebar :focus-visible,.uf-bar :focus-visible,.uf-desk :focus-visible {outline:3px solid #d5a654;outline-offset:2px}
+#uf-sidebar .uf-version button[aria-busy=true] svg{color:white}
+.uf-rail #uf-sidebar :is(a span,button span,.uf-nav-group p) {display:none}
+.uf-rail #uf-sidebar :is(a,button) {justify-content:center;padding:0;width:100%}
+.uf-rail #uf-sidebar .uf-nav-group {margin-top:14px}
+.uf-rail #uf-sidebar .uf-nav-group + .uf-nav-group {padding-top:13px;border-top:1px solid #29443a}
+.uf-rail [data-uf-menu] svg {transform:scaleX(-1)}
+#header.uf-bar {
+  position:sticky;top:0;z-index:1010;overflow:visible;display:flex;flex-flow:row nowrap;
+  gap:15px;align-items:center;justify-content:flex-start;
+  padding:env(safe-area-inset-top) clamp(16px,2.7vw,38px) 0;
+  min-height:calc(var(--uf-bar-height) + env(safe-area-inset-top));
+  background:var(--uf-card);border-bottom:1px solid var(--uf-border);
+  color:var(--uf-text);font:600 14px/1.3 var(--uf-font);
+}
+#header.uf-bar a,#header.uf-bar button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px; min-width:42px; color:inherit; font:inherit;
+  text-transform:none;letter-spacing:normal;text-decoration:none;margin:0;
+  background:transparent;border:0;padding:0;border-radius:12px;
+}
+#header.uf-bar [data-uf-menu],#header.uf-bar .uf-switch {border:1px solid var(--uf-border);background:var(--body-bg)}
+#header.uf-bar .uf-heading {font:600 15px var(--uf-font);white-space:nowrap}
+#header.uf-bar #user-tools {
+  margin:0 0 0 auto;display:flex;align-items:center;gap:12px;min-width:0;
+  color:inherit;white-space:nowrap;font:500 14px var(--uf-font);text-transform:none
+}
+#header.uf-bar #logout-form {display:flex;margin:0}
+#header.uf-bar .uf-switch {border-radius:50%;width:42px;height:42px}
+html[data-theme=dark] #header.uf-bar .uf-switch {color:#eac579}
+#header.uf-bar .uf-site {padding:0 10px}
+#header.uf-bar .uf-profile {padding:0 5px}
+#header.uf-bar .uf-profile b {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#123d30;color:#f6d490;border:1px solid #c9a45c;font:600 16px var(--uf-font)}
+#header.uf-bar :is(a,button):hover {background:var(--darkened-bg);box-shadow:inset 0 0 0 1px #c9a45c}
+#uf-status {position:fixed;z-index:1060;bottom:22px;left:50%;transform:translateX(-50%);background:#123d30;color:#fff9ec;border:1px solid #c9a45c;box-shadow:0 8px 38px #0003;padding:14px 24px;border-radius:15px;max-width:calc(100vw - 36px);width:max-content;box-sizing:border-box;font:500 14px/1.5 var(--uf-font)}
+#uf-update {background:var(--uf-card);color:var(--uf-text);width:min(395px,calc(100vw - 40px));box-sizing:border-box;padding:30px;border:1px solid #c9a45c;border-radius:22px}
+#uf-update::backdrop {background:#04150fd4}
+#uf-update h2 {padding:0;background:transparent;color:inherit;font:normal 26px Georgia,serif;margin:14px 0;text-transform:none}
+#uf-update p {font:16px/1.5 var(--uf-font);color:var(--uf-sub)}
+#uf-update button {width:100%;min-height:46px;border-radius:12px;background:#eac579;color:#0b1915;font-weight:600;border:0;cursor:pointer}
+@media (max-width:1100px){
+ :root:not(.uf-rail){--uf-rail-width:224px}
+ #uf-sidebar nav{padding-inline:10px}
+ #uf-sidebar .uf-nav-group a{font-size:13px;gap:10px}
+}
+@media (max-width:840px) {
+ :root{--uf-bar-height:64px}
+ body #container{padding:0}
+ #uf-sidebar{width:min(302px,89vw);visibility:hidden;transform:translateX(-102%)}
+ .uf-drawer #uf-sidebar {visibility:visible;transform:translateX(0)}
+ .uf-drawer,.uf-drawer body{overflow:hidden}
+ #uf-sidebar #uf-close {display:inline-flex}
+ #uf-sidebar nav a{min-height:44px}
+ .uf-scrim{display:block;position:fixed;z-index:1035;inset:0;padding:0;border:none;background:#03120db5}
+ #header.uf-bar{gap:9px;padding-inline:12px}
+ #header.uf-bar #user-tools{gap:6px}
+ #header.uf-bar .uf-profile span{display:none}
+}
+@media(max-width:580px) {
+ #header.uf-bar .uf-heading{font-size:14px}
+ #header.uf-bar .uf-site span{display:none}
+ #header.uf-bar .uf-site{padding:0}
+ #header.uf-bar #user-tools{gap:2px}
+}
+@media(max-width:374px) {#header.uf-bar .uf-heading{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #uf-sidebar a, #uf-sidebar button, #header.uf-bar a {transition:background-color .16s,color .16s,box-shadow .16s}
+ #uf-sidebar nav a:active{box-shadow:inset 0 0 0 2px #eac579}
+ @media(max-width:840px){.uf-drawer #uf-sidebar {animation:uf-in .18s ease-out}}
+ @keyframes uf-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+}

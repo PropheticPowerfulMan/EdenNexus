@@ -7,9 +7,13 @@ from django.urls import reverse
 def test_management_home_is_staff_scoped(client):
     home = reverse("admin:index")
     assert client.get(home).status_code == 302
+    version = reverse("management-version")
+    assert client.get(version).status_code == 302
     staff = get_user_model().objects.create(username="editor", email="editor@example.test", is_staff=True, locale="fr")
     client.force_login(staff)
-    assert b"uf-title" not in client.get(home).content
+    regular = client.get(home)
+    assert b"uf-title" not in regular.content and b"uf-sidebar" not in regular.content
+    assert client.get(version).status_code == 403
     staff.is_superuser = True
     staff.save(update_fields=["is_superuser"])
     response = client.get(home)
@@ -27,6 +31,21 @@ def test_management_home_is_staff_scoped(client):
     for model in ("editorial_homepage", "bookshop_edition", "participation_issue", "participation_post"):
         assert reverse(f"admin:{model}_changelist") in response.content.decode()
     assert "privatejournal" not in response.content.decode().lower()
+    revision = client.get(version)
+    assert revision.status_code == 200 and "no-store" in revision["Cache-Control"]
+    marker = revision.json()["revision"]
+    assert len(marker) == 16 and f"home.js?v={marker}" in response.content.decode()
+    assert f'navigation.css?v={marker}' in response.content.decode()
+    assert 'id="uf-sidebar"' in response.content.decode()
+    assert 'aria-controls="uf-sidebar"' in response.content.decode()
+    assert "Mises à jour" in response.content.decode()
+    assert 'id="uf-update"' in response.content.decode()
+    for model in ("academy_course", "library_resource", "heritage_historicalarticle", "academy_enrollment"):
+        url = reverse(f"admin:{model}_changelist")
+        assert url in response.content.decode()
+        target = client.get(url)
+        assert target.status_code == 200 and b'uf-sidebar' in target.content
+    assert client.post(version).status_code == 405
 
 
 @pytest.mark.django_db

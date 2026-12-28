@@ -1,0 +1,55 @@
+{% load static management %}
+{% management_revision as revision %}
+{% admin_navigation as menu %}
+<aside id="uf-sidebar" aria-label="{% if menu.fr %}Navigation de gestion{% else %}Management navigation{% endif %}">
+  <div class="uf-brand-row">
+    <a class="uf-brand" href="{% url 'admin:index' %}" aria-label="UFALME Group">
+      <img src="{% static 'management/ufalme.svg' %}" alt="" width="34" height="37">
+      <span>UFALME <small>GROUP</small></span>
+    </a>
+    <button type="button" id="uf-close" aria-label="{% if menu.fr %}Fermer le menu{% else %}Close menu{% endif %}">{% include "management/tool_icon.html" with icon="close" %}</button>
+  </div>
+  <nav aria-label="{% if menu.fr %}Administration du site{% else %}Site administration{% endif %}">
+    {% for group in menu.groups %}
+      <div class="uf-nav-group">
+        <p>{{ group.title }}</p>
+        {% for item in group.items %}
+        <a href="{{ item.url }}" title="{{ item.label }}" aria-label="{{ item.label }}"{% if item.active %} aria-current="page"{% endif %}>
+          {% include "management/tool_icon.html" with icon=item.icon %}<span>{{ item.label }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </nav>
+  <div class="uf-version">
+    <button hidden type="button" id="uf-check" data-rev="{{ revision }}" data-endpoint="{% url 'management-version' %}"
+        title="{% if menu.fr %}Vérifier les mises à jour{% else %}Check for updates{% endif %}" aria-label="{% if menu.fr %}Vérifier les mises à jour{% else %}Check for updates{% endif %}">
+      {% include "management/tool_icon.html" with icon="refresh" %}
+      <span>{% if menu.fr %}Mises à jour{% else %}Updates{% endif %}<small>Version {{ revision|slice:":8" }}</small></span>
+    </button>
+  </div>
+</aside>
+<button hidden type="button" class="uf-scrim" tabindex="-1" aria-hidden="true"></button>
+<header id="header" class="uf-bar">
+  <button type="button" data-uf-menu aria-expanded="true" aria-controls="uf-sidebar" aria-label="{% if menu.fr %}Menu de gestion{% else %}Management menu{% endif %}">{% include "management/tool_icon.html" with icon="menu" %}</button>
+  <a href="{% url 'admin:index' %}" class="uf-heading">{% if menu.fr %}Administration{% else %}Administration{% endif %}</a>
+  <div id="user-tools">
+    {% if site_url %}<a class="uf-site" href="{{ site_url }}" aria-label="{% if menu.fr %}Voir le site{% else %}View site{% endif %}">{% include "management/tool_icon.html" with icon="link" %}<span>{% if menu.fr %}Voir le site{% else %}View site{% endif %}</span></a>{% endif %}
+    {% include "admin/color_theme_toggle.html" %}
+    <a class="uf-profile" href="/sessions#photo" title="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}" aria-label="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}">
+      <b aria-hidden="true">{{ user.display_name|default:"U"|first|upper }}</b>
+      <span>{% if menu.fr %}Mon profil{% else %}My profile{% endif %}</span>
+    </a>
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button type="submit" title="{% if menu.fr %}Se déconnecter{% else %}Sign out{% endif %}" aria-label="{% if menu.fr %}Se déconnecter{% else %}Sign out{% endif %}">{% include "management/tool_icon.html" with icon="logout" %}</button>
+    </form>
+  </div>
+</header>
+<dialog id="uf-update" aria-labelledby="uf-update-title">
+  <img src="{% static 'management/ufalme.svg' %}" width="36" height="39" alt="">
+  <h2 id="uf-update-title">{% if menu.fr %}Mise à jour obligatoire{% else %}Update required{% endif %}</h2>
+  <p>{% if menu.fr %}Une nouvelle version de votre espace de gestion est disponible. Actualisez cette page pour continuer.{% else %}A new version of site management is available. Reload this page to continue.{% endif %}</p>
+  <button type="button">{% if menu.fr %}Mettre à jour{% else %}Update now{% endif %}</button>
+</dialog>
+<div id="uf-status" role="status" hidden></div>

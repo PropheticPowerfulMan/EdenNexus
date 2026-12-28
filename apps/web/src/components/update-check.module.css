@@ -1,0 +1,90 @@
+.sidebar {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  font: 500 12px/1.4 var(--sans);
+  color: #d0e4d8;
+  text-align: center;
+}
+
+.sidebar button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f5dba5;
+  background-color: #c9a45c0e;
+  border: 1px solid #c9a45c7a;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.sidebar button svg { flex: none }
+.sidebar button:is(:hover,:focus-visible) {
+  border-color: var(--gold);
+  background-color: #c9a45c1a;
+}
+.sidebar button[aria-disabled="true"] { cursor: progress }
+.sidebar [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  min-height: 17px;
+}
+.sidebar [role="status"] svg { flex: none }
+.sidebar > span:last-child {
+  color: #c4d2cb;
+  font: 11px/1.4 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 761px) {
+  :global(html[data-sidebar="compact"]) .sidebar {
+    width: 52px;
+    margin: 10px auto 0;
+    gap: 3px;
+  }
+  :global(html[data-sidebar="compact"]) .sidebar button { width: 44px }
+  :global(html[data-sidebar="compact"]) .sidebar button span,
+  :global(html[data-sidebar="compact"]) .sidebar > span:last-child span {
+    display: none;
+  }
+  :global(html[data-sidebar="compact"]) .sidebar > span:last-child { font-size: 10px }
+  :global(html[data-sidebar="compact"]) .sidebar [role="status"] {
+    font-size: 10px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  :global(html[data-sidebar="compact"]) .sidebar [role="status"] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(html[data-sidebar="compact"]) .sidebar:is(:hover,:focus-within) [role="status"] span {
+    position: fixed;
+    z-index: 50;
+    inset: auto auto 12px calc(var(--rail-width) + 8px);
+    width: max-content;
+    max-width: 230px;
+    height: auto;
+    padding: 10px 14px;
+    background: #123d30;
+    color: #fff9eb;
+    border-radius: 10px;
+    box-shadow: 0 3px 14px #0b19152b;
+    clip-path: none;
+    font-size: 12px;
+  }
+  :global(html[data-sidebar="compact"]) .sidebar:is(:hover,:focus-within) [role="status"] span::before {
+    display: block;
+    content: attr(data-label);
+    font-weight: 600;
+    color: #f5dba5;
+  }
+}

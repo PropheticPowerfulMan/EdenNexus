@@ -39,6 +39,20 @@ function releaseVersion(): string {
       }
     }
   }
+  // A dashboard-only release must also reach returning PWA users. This
+  // mirrors the build-stage allowlist without tracing admin files into Next.
+  if (!pages) {
+    for (const [directory, pattern] of [
+      ["../api/templates/admin", /\.html$/],
+      ["../api/core/templates/management", /\.html$/],
+      ["../api/core/static/management", /\.(css|js|svg)$/],
+    ] as const) {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isFile() && pattern.test(entry.name) && !entry.name.startsWith("."))
+          files.push(directory + "/" + entry.name);
+      }
+    }
+  }
   for (const file of files.sort()) {
     const contents = readFileSync(file);
     hash.update(JSON.stringify([file, contents.length])).update(contents);
@@ -95,6 +109,10 @@ const nextConfig: NextConfig = {
         },
         async headers() {
           return [
+            {
+              source: "/:file(app-version\\.json|sw\\.js)",
+              headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
+            },
             {
               source: "/:path*",
               headers: [

@@ -8,6 +8,11 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/ packages/
 RUN npm ci
 COPY apps/web/ apps/web/
+# Include only management interface source in the build fingerprint. The
+# runtime stage receives the compiled web app, never these Django inputs.
+COPY apps/api/templates/admin/*.html apps/api/templates/admin/
+COPY apps/api/core/templates/management/*.html apps/api/core/templates/management/
+COPY apps/api/core/static/management/*.css apps/api/core/static/management/*.js apps/api/core/static/management/*.svg apps/api/core/static/management/
 RUN npm run build --workspace apps/web
 
 FROM node:24-alpine AS runtime

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from core.management_release import management_version
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 from core.management_guide import management_guide
@@ -35,6 +36,7 @@ urlpatterns = [
     path("admin/management-guide/<str:language>/page/<int:number>.webp",
          management_guide, name="management-guide-page"),
     path("admin/operations/", operations, name="management-operations"),
+    path("admin/management-version/", admin.site.admin_view(management_version), name="management-version"),
     path("admin/", admin.site.urls),
     path("api/v1/health/", HealthView.as_view()),
     path("api/v1/auth/csrf/", CSRFView.as_view()),

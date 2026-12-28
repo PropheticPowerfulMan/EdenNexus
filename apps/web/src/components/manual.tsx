@@ -12,7 +12,6 @@ import {
   FileText,
   ExternalLink,
   Moon,
-  RefreshCw,
   Sun,
   ZoomIn,
   ZoomOut,
@@ -23,6 +22,7 @@ import { isPages } from "@/lib/base-path";
 import { manualAsset } from "@/lib/manual-asset";
 import { currentVersion } from "@/lib/release";
 import type { Locale } from "@/lib/api";
+import { UpdateCheck } from "./update-check";
 import { InstallApp } from "./install-app";
 import { ManualPaper } from "./manual-paper";
 import { FullscreenButton, ManualWindow } from "./manual-window";
@@ -42,54 +42,6 @@ const pdf = (language: Locale) =>
   manualAsset("eden-nexus-" + language + ".pdf");
 const filename = (language: Locale) =>
   "UFALME-Group-" + (isPages ? "public-" : "") + language + ".pdf";
-
-function UpdateCheck({ locale }: { locale: Locale }) {
-  const fr = locale === "fr";
-  const [status, setStatus] = useState("idle");
-  useEffect(() => {
-    function result(event: Event) {
-      setStatus((event as CustomEvent<string>).detail);
-    }
-    window.addEventListener("eden:release-result", result);
-    return () => window.removeEventListener("eden:release-result", result);
-  }, []);
-  if (!currentVersion) return null;
-  return (
-    <div className={styles.check}>
-      <button
-        type="button"
-        disabled={status === "checking"}
-        onClick={() => {
-          setStatus("checking");
-          window.dispatchEvent(new Event("eden:check-release"));
-        }}
-      >
-        <RefreshCw size={15} aria-hidden="true" />
-        {fr ? "Vérifier les mises à jour" : "Check for updates"}
-      </button>
-      <span role="status" aria-live="polite">
-        {status === "checking"
-          ? fr
-            ? "Vérification…"
-            : "Checking…"
-          : status === "current"
-            ? fr
-              ? "Application à jour"
-              : "App is up to date"
-            : status === "unavailable"
-              ? fr
-                ? "Vérification impossible. Réessayez en ligne."
-                : "Could not check. Try again online."
-              : status === "required"
-                ? fr
-                  ? "Mise à jour obligatoire"
-                  : "Update required"
-                : null}
-      </span>
-      <span>Version {currentVersion.slice(0, 8)}</span>
-    </div>
-  );
-}
 
 export function ManualPage({ locale }: { locale: Locale }) {
   const tr = (en: string, fr: string) => (locale === "fr" ? fr : en);
@@ -216,7 +168,7 @@ export function ManualPage({ locale }: { locale: Locale }) {
           <BookOpen size={16} aria-hidden="true" />
           {tr("View the 8 menu sections", "Voir les 8 rubriques du menu")}
         </button>
-        <UpdateCheck locale={locale} />
+        <UpdateCheck locale={locale} className={styles.check} />
       </div>
       <nav
         className="guide-navigation"

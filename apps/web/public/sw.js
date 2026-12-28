@@ -91,7 +91,9 @@ async function publicChunk(request, url) {
 }
 
 function navigate(request, url) {
-  if (!staticPages) return fetch(request);
+  // Revalidate the network document on every connected navigation, including
+  // app launches. Keep the original URL, credentials and offline fallback.
+  if (!staticPages) return fetch(request, { cache: "no-cache" });
   // A CDN can still serve the preceding document at the canonical path,
   // even after the one-time confirmation URL loaded the new release.
   // Partition only public directory HTML by build, keeping history intact.

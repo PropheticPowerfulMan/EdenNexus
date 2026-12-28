@@ -2,6 +2,7 @@
 import { countries, longDate, labelOf } from "@/lib/calendar";
 import { Avatar } from "./profile-photo";
 import { DesktopMenuToggle, DisplayControls, HeaderTheme } from "./display-controls";
+import { UpdateCheck } from "./update-check";
 import { ScrollIndicator } from "./scroll-indicator";
 import { InstallApp, InstallShortcut, useInstallPrompt } from "./install-app";
 import {
@@ -348,12 +349,18 @@ function Workspace() {
     const collapseDrawer = () => {
       if (desktop.matches) setMobile(false);
     };
+    // Only the mandatory prompt may own focus while an update is required.
+    function releaseResult(event: Event) {
+      if ((event as CustomEvent<string>).detail === "required") setMobile(false);
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.addEventListener("eden:release-result", releaseResult);
     desktop.addEventListener("change", collapseDrawer);
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      window.removeEventListener("eden:release-result", releaseResult);
       desktop.removeEventListener("change", collapseDrawer);
       document.removeEventListener("keydown", onKey);
     };
@@ -582,9 +589,8 @@ function Workspace() {
             )}
           </div>
           <DisplayControls locale={locale} />
-          <div className="sidebar-signature">
-            {tr("FAITH · KNOWLEDGE · CREATIVITY", "FOI · SAVOIR · CRÉATIVITÉ")}
-          </div>
+          {/* The manual already includes the same visible control. */}
+          {pathname !== "/manual" && <UpdateCheck locale={locale} />}
         </div>
       </aside>
       <div className="main-shell" inert={mobile}>

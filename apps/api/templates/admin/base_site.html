@@ -1,11 +1,23 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
+{% load static management %}
 {% block dark-mode-vars %}
+{% management_revision as revision %}
 <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
-<link rel="stylesheet" href="{% static 'management/theme.css' %}">
-<script src="{% static 'management/theme.js' %}"></script>
+<link rel="stylesheet" href="{% static 'management/theme.css' %}?v={{ revision }}">
+<script src="{% static 'management/theme.js' %}?v={{ revision }}"></script>
 {% endblock %}
 {% block extrahead %}
 {{ block.super }}
-<script defer src="{% static 'management/password.js' %}"></script>
+{% management_revision as revision %}
+<script defer src="{% static 'management/password.js' %}?v={{ revision }}"></script>
+{% if user.is_active and user.is_staff and user.is_superuser and not is_popup %}
+<link rel="stylesheet" href="{% static 'management/navigation.css' %}?v={{ revision }}">
+<script defer src="{% static 'management/navigation.js' %}?v={{ revision }}"></script>
+{% endif %}
 {% endblock %}
+{% block header %}
+{% if user.is_active and user.is_staff and user.is_superuser %}
+  {% include 'management/navigation.html' %}
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block nav-sidebar %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}

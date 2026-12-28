@@ -9,19 +9,20 @@
 {% endblock %}
 {% block content_title %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}
 {% block extrahead %}<meta charset="utf-8">{{ block.super }}
-{% if user.is_superuser %}<script defer src="{% static 'management/home.js' %}"></script>{% endif %}{% endblock %}
+{% if user.is_superuser %}{% management_revision as revision %}<script defer src="{% static 'management/home.js' %}?v={{ revision }}"></script>{% endif %}{% endblock %}
 {% block extrastyle %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'management/desk.css' %}">
-{% if user.is_superuser %}<link rel="stylesheet" href="{% static 'management/home.css' %}">{% endif %}
+{% management_revision as revision %}
+<link rel="stylesheet" href="{% static 'management/desk.css' %}?v={{ revision }}">
+{% if user.is_superuser %}<link rel="stylesheet" href="{% static 'management/home.css' %}?v={{ revision }}">{% endif %}
 {% endblock %}
 {% block content %}
 {% if user.is_superuser %}
 {% management_data as desk %}
 <section class="uf-desk" aria-labelledby="uf-title">
   <div class="uf-welcome">
-    <img src="{% static 'management/ufalme.svg' %}" alt="" width="51" height="56">
-    <div><small>UFALME GROUP</small><h1 id="uf-title">{% if desk.fr %}Gestion du site{% else %}Site management{% endif %}</h1></div>
+    <div class="uf-crest" aria-hidden="true"><img src="{% static 'management/ufalme.svg' %}" alt="" width="46" height="51"></div>
+    <div><small>UFALME GROUP &nbsp; / &nbsp; {% if desk.fr %}DIRECTION{% else %}MANAGEMENT{% endif %}</small><h1 id="uf-title">{% if desk.fr %}Gestion du site{% else %}Site management{% endif %}</h1></div>
     <nav class="uf-welcome-actions" aria-label="{% if desk.fr %}Aide et accès au site{% else %}Help and site access{% endif %}">
       {% if desk.has_guide and user.is_active and user.is_staff and user.is_superuser %}
         <a class="uf-manual-button" href="{% url 'management-guide' %}">
@@ -31,7 +32,7 @@
           {% if desk.fr %}Manuel du superadministrateur{% else %}Superadministrator manual{% endif %}
         </a>
       {% endif %}
-      {% if site_url %}<a href="{{ site_url }}">{% if desk.fr %}Voir le site{% else %}View site{% endif %} ↗</a>{% endif %}
+
     </nav>
   </div>
   <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
@@ -40,12 +41,13 @@
     {% if not desk.preview %}<a href="/sessions#photo">{% if desk.fr %}Ma photo{% else %}My photo{% endif %}</a>{% endif %}
     <a href="#uf-books-title">{% if desk.fr %}Mes livres{% else %}My books{% endif %}</a>
     {% if not desk.preview %}<a href="#security">{% if desk.fr %}Sécurité et VPS{% else %}Security and VPS{% endif %}</a>{% endif %}
+    <a href="#workspace">{% if desk.fr %}Rechercher un outil{% else %}Find a tool{% endif %}</a>
     <a href="#all-tools">{% if desk.fr %}Tous les outils{% else %}All tools{% endif %}</a>
     <a href="#activity">{% if desk.fr %}Historique{% else %}History{% endif %}</a>
   </nav>
   <div class="uf-cards">
     {% for metric in desk.metrics %}
-    <a href="{{ metric.url }}"><strong>{{ metric.value }}</strong><span>{{ metric.title }}</span></a>
+    <a href="{{ metric.url }}"><span class="uf-metric-symbol">{% include "management/tool_icon.html" with icon=metric.icon %}</span><strong>{{ metric.value }}</strong><span>{{ metric.title }}</span></a>
     {% endfor %}
   </div>
   <div class="work-head"><h2 id="workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
@@ -100,6 +102,8 @@
           </li>
         {% endfor %}
       </ul>
+    {% elif desk.book_mode %}
+      <p class="uf-books-empty">{% if desk.fr %}Aucune édition pour le moment. Ajoutez un PDF pour préparer votre premier brouillon.{% else %}No editions yet. Add a PDF to prepare your first draft.{% endif %}</p>
     {% endif %}
   </section>
   <p class="fine">{% if desk.fr %}Les compteurs de la librairie concernent le mode configuré. Vérifiez la langue et relisez les contenus avant publication.{% else %}Bookshop counts reflect the configured mode. Check languages and review content before publishing.{% endif %}</p>

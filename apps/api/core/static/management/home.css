@@ -111,3 +111,19 @@ html[data-theme=dark] .uf-home .uf-desk .uf-metric-symbol svg{color:#eac579}
 .uf-home .uf-desk .uf-links a{gap:6px 12px}
 }
 @media(max-width:525px){.uf-home .uf-links{grid-template-columns:minmax(0,1fr);gap:9px}.uf-home .uf-links .tool-symbol{grid-row:1/3}.uf-home .uf-links strong{grid-column:2}.uf-home .uf-links a{grid-template-columns:40px 1fr;gap:5px 14px}.uf-links .go{bottom:calc(50% - 14px)}}
+
+.uf-home .uf-search-actions {display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 405px;max-width:465px}
+.uf-home .uf-search-actions .find-tool {flex:1;min-width:0;width:auto}
+.uf-home .uf-search-actions svg {flex:none}
+.uf-home #uf-install,.uf-home #uf-install-help button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:23px;background:#eac579;color:#10251e;border:1px solid #c9a45c;padding:0 15px;font:650 14px var(--uf-font);cursor:pointer}
+.uf-home #uf-install:hover {background:#f5d798}
+#uf-install-help {box-sizing:border-box;width:min(420px,calc(100vw - 36px));border-radius:20px;background:var(--uf-card);border:1px solid #c9a45c;padding:26px;color:var(--uf-text)}
+#uf-install-help::backdrop {background:#04150fcf}
+.uf-home #uf-install-help h2 {color:var(--uf-text);font:26px/1.2 Georgia,serif;margin:0;background:none}
+.uf-home #uf-install-help p {font:15px/1.6 var(--uf-font);color:var(--uf-sub);margin:18px 0}
+@media(max-width:520px) {
+  .uf-home .uf-search-actions {gap:6px}
+  .uf-home .uf-search-actions .find-tool {padding-inline:10px;gap:6px}
+  .uf-home .find-tool input {text-overflow:ellipsis}
+  .uf-home #uf-install {font-size:13px;padding:0 10px;gap:5px}
+}

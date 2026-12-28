@@ -35,9 +35,15 @@
   <a href="{% url 'admin:index' %}" class="uf-heading">{% if menu.fr %}Administration{% else %}Administration{% endif %}</a>
   <div id="user-tools">
     {% if site_url %}<a class="uf-site" href="{{ site_url }}" aria-label="{% if menu.fr %}Voir le site{% else %}View site{% endif %}">{% include "management/tool_icon.html" with icon="link" %}<span>{% if menu.fr %}Voir le site{% else %}View site{% endif %}</span></a>{% endif %}
+    <form id="uf-locale" method="post" action="{% url 'management-language' %}" aria-label="{% if menu.fr %}Langue de gestion{% else %}Management language{% endif %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="fr" lang="fr" aria-label="Français" aria-pressed="{{ menu.fr|yesno:'true,false' }}"{% if menu.fr %} disabled{% endif %}>FR</button>
+      <button type="submit" name="language" value="en" lang="en" aria-label="English" aria-pressed="{{ menu.fr|yesno:'false,true' }}"{% if not menu.fr %} disabled{% endif %}>EN</button>
+    </form>
     {% include "admin/color_theme_toggle.html" %}
-    <a class="uf-profile" href="/sessions#photo" title="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}" aria-label="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}">
-      <b aria-hidden="true">{{ user.display_name|default:"U"|first|upper }}</b>
+    <a class="uf-profile" href="{% url 'management-profile' %}" title="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}" aria-label="{% if menu.fr %}Mon profil{% else %}My profile{% endif %}">
+      <b aria-hidden="true">{{ user.display_name|default:user.username|first|upper }}{% if menu.has_photo %}<img src="{% url 'profile-photo' %}" width="36" height="36" alt="" data-self-photo>{% endif %}</b>
       <span>{% if menu.fr %}Mon profil{% else %}My profile{% endif %}</span>
     </a>
     <form id="logout-form" method="post" action="{% url 'admin:logout' %}">

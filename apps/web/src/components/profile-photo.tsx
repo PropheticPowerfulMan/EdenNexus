@@ -10,7 +10,9 @@ type Tr = (en: string, fr: string) => string;
 export function Avatar({ name, path = "/auth/photo/" }: { name: string; path?: string }) {
   const { data: photo } = useQuery({
     queryKey: ["photo", path],
-    gcTime: 0,
+    // Keep only the personal avatar in memory across route remounts. The
+    // session cleanup removes all photo queries on logout or revocation.
+    gcTime: path === "/auth/photo/" ? 60_000 : 0,
     retry: false,
     queryFn: async ({ signal }) => {
       const response = await fetch("/api/v1" + path, {

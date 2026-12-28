@@ -30,7 +30,9 @@ class SecurityHeadersMiddleware:
         response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response["Cross-Origin-Resource-Policy"] = "same-origin"
         response["X-Content-Type-Options"] = "nosniff"
-        response["Referrer-Policy"] = "no-referrer"
+        # Native admin form POSTs need their same-origin Origin header for
+        # Django CSRF validation. Never send admin URLs to another origin.
+        response["Referrer-Policy"] = "same-origin" if request.path.startswith("/admin/") else "no-referrer"
         if request.path.startswith("/api/"):
             response["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         else:

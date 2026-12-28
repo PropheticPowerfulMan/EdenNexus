@@ -43,3 +43,47 @@
   reveal();
   filter();
 })();
+
+// Capture only this document's native PWA prompt. No installation or tracking
+// data is written to browser storage or sent to the server.
+(() => {
+  const launch = document.querySelector("#uf-install");
+  if (!launch) return;
+  const sheet = document.querySelector("#uf-install-help");
+  const fr = document.documentElement.lang.startsWith("fr");
+  let prompt;
+  let installed = navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches;
+  function update() {
+    launch.querySelector("span").textContent = installed ? (fr ? "Installée" : "Installed") : (fr ? "Installer" : "Install");
+    launch.title = installed ? (fr ? "UFALME Group est installée" : "UFALME Group is installed") : (fr ? "Installer UFALME Group" : "Install UFALME Group");
+    launch.setAttribute("aria-label", launch.title);
+  }
+  update();
+  window.addEventListener("beforeinstallprompt", event => {
+    if (!installed && typeof event.prompt === "function") {
+      event.preventDefault();
+      prompt = event;
+    }
+  });
+  window.addEventListener("appinstalled", () => { installed = true; prompt = undefined; update(); sheet.close(); });
+  launch.addEventListener("click", async () => {
+    if (prompt && !installed) {
+      const request = prompt;
+      prompt = undefined;
+      launch.disabled = true;
+      try {
+        const result = await request.prompt() || await request.userChoice;
+        if (result?.outcome === "accepted") return;
+      } catch { /* The manual steps remain available. */ }
+      finally { launch.disabled = false; }
+    }
+    const safari = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+    sheet.querySelector("h2").textContent = launch.title;
+    sheet.querySelector("p").textContent = installed
+      ? (fr ? "Vous utilisez déjà l’application UFALME Group." : "You are already using the UFALME Group app.")
+      : safari
+        ? (fr ? "Sur iPhone ou iPad, ouvrez Partager puis Sur l’écran d’accueil. Sur Mac, choisissez Fichier puis Ajouter au Dock." : "On iPhone or iPad, choose Share then Add to Home Screen. On Mac, choose File then Add to Dock.")
+        : (fr ? "Dans le menu de votre navigateur, choisissez Installer l’application ou Ajouter à l’écran d’accueil. Si l’option est absente, vérifiez si UFALME Group est déjà installée." : "In your browser menu choose Install app or Add to home screen. If unavailable, check whether UFALME Group is already installed.");
+    sheet.showModal();
+  });
+})();

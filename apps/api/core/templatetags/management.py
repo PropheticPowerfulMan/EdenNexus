@@ -4,6 +4,7 @@ from core.management_release import management_revision
 from django.urls import reverse
 
 from accounts.registration import invitation_mode
+from accounts.models import Portrait
 from bookshop.models import Edition, Order
 from bookshop.provider import catalogue_modes, mode as book_mode
 from core.management_guide import guide_available
@@ -107,6 +108,7 @@ def admin_navigation(context):
     ])
     return {
         "fr": fr,
+        "has_photo": Portrait.objects.filter(owner=user).exists(),
         "groups": [
             {"title": tr("Workspace", "Espace de travail"), "items": overview},
             {"title": tr("Community", "Communauté"), "items": community},

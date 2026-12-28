@@ -8,7 +8,7 @@
 {% else %}{{ block.super }}{% endif %}
 {% endblock %}
 {% block content_title %}{% if not user.is_superuser %}{{ block.super }}{% endif %}{% endblock %}
-{% block extrahead %}<meta charset="utf-8">{{ block.super }}
+{% block extrahead %}<meta charset="utf-8">{% if user.is_superuser %}<link rel="manifest" href="/manifest.webmanifest">{% endif %}{{ block.super }}
 {% if user.is_superuser %}{% management_revision as revision %}<script defer src="{% static 'management/home.js' %}?v={{ revision }}"></script>{% endif %}{% endblock %}
 {% block extrastyle %}
 {{ block.super }}
@@ -38,7 +38,7 @@
   <nav class="desk-tabs" aria-label="{% if desk.fr %}Accès rapide{% else %}Quick access{% endif %}">
     {% if desk.book_mode %}<a class="new-book" target="_self" href="{% url 'admin:bookshop_edition_add' %}"><span aria-hidden="true">＋</span>{% if desk.fr %}Ajouter un livre PDF{% else %}Add a PDF book{% endif %}</a>{% endif %}
     {% if desk.invitations %}<a href="{% url 'management-invitation' %}">{% if desk.fr %}Inviter un membre{% else %}Invite a member{% endif %}</a>{% endif %}
-    {% if not desk.preview %}<a href="/sessions#photo">{% if desk.fr %}Ma photo{% else %}My photo{% endif %}</a>{% endif %}
+    {% if not desk.preview %}<a href="{% url 'management-profile' %}#portrait">{% if desk.fr %}Ma photo{% else %}My photo{% endif %}</a>{% endif %}
     <a href="#uf-books-title">{% if desk.fr %}Mes livres{% else %}My books{% endif %}</a>
     {% if not desk.preview %}<a href="#security">{% if desk.fr %}Sécurité et VPS{% else %}Security and VPS{% endif %}</a>{% endif %}
     <a href="#workspace">{% if desk.fr %}Rechercher un outil{% else %}Find a tool{% endif %}</a>
@@ -51,8 +51,18 @@
     {% endfor %}
   </div>
   <div class="work-head"><h2 id="workspace">{% if desk.fr %}Espace de travail{% else %}Workspace{% endif %}</h2>
-    <label hidden class="find-tool"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <div class="uf-search-actions"><label hidden class="find-tool"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input type="search" id="find-tool" placeholder="{% if desk.fr %}Rechercher dans cet espace{% else %}Search workspace{% endif %}" aria-label="{% if desk.fr %}Rechercher dans cet espace{% else %}Search workspace{% endif %}" aria-controls="work-links"></label>
+      <button type="button" id="uf-install" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <span>{% if desk.fr %}Installer{% else %}Install{% endif %}</span>
+      </button>
+    </div>
+    <dialog id="uf-install-help" aria-labelledby="uf-install-title">
+      <h2 id="uf-install-title">{% if desk.fr %}Installer UFALME Group{% else %}Install UFALME Group{% endif %}</h2>
+      <p></p>
+      <form method="dialog"><button>{% if desk.fr %}Fermer{% else %}Close{% endif %}</button></form>
+    </dialog>
   </div>
   <p hidden id="no-tool" role="status">{% if desk.fr %}Aucun outil trouvé. Effacez la recherche ou consultez tous les outils.{% else %}No match. Clear the search or browse all tools.{% endif %}</p>
   <div class="uf-links" id="work-links">

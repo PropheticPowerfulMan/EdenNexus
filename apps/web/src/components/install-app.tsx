@@ -136,33 +136,31 @@ export function InstallShortcut({ locale }: { locale: Locale }) {
   const [showHelp, setShowHelp] = useState(false);
   const fr = locale === "fr";
   const title = fr ? "Installer UFALME Group" : "Install UFALME Group";
-  if (state === "installed") return null;
-  if (state === "requested") return (
-    <span className={styles.accepted} role="status">
-      <CheckCircle2 size={19} aria-hidden />
-      <span className="sr-only">{fr ? "Installation acceptée" : "Installation accepted"}</span>
-    </span>
-  );
+  const complete = state === "installed" || state === "requested";
+  const heading = complete ? (fr ? "Installation de UFALME Group" : "UFALME Group installation") : title;
   const native = state === "ready" || state === "waiting";
   return (
     <>
       <button className={styles.shortcut} data-install-app="" type="button"
-        title={title} aria-label={title} disabled={state === "waiting"}
+        title={heading} aria-label={heading} disabled={state === "waiting"}
         aria-haspopup={native ? undefined : "dialog"}
         onClick={() => {
           if (deferred) void promptOnce(deferred);
           setShowHelp(true);
         }}>
-        <Download size={18} aria-hidden />
-        <span>{fr ? "Installer" : "Install"}</span>
+        {complete ? <CheckCircle2 size={18} aria-hidden /> : <Download size={18} aria-hidden />}
+        <span>{state === "installed" ? (fr ? "Installée" : "Installed") : state === "requested" ? (fr ? "Acceptée" : "Accepted") : (fr ? "Installer" : "Install")}</span>
       </button>
       {showHelp && !native && (
-        <Dialog open onOpenChange={setShowHelp} title={title}
-          description={fr ? "Ajoutez l’application à votre appareil." : "Add the app to your device."}>
+        <Dialog open onOpenChange={setShowHelp} title={heading}
+          description={complete ? (state === "installed"
+            ? (fr ? "Vous utilisez déjà l’application UFALME Group." : "You are already using the UFALME Group app.")
+            : (fr ? "Votre demande d’installation est acceptée." : "Your installation request was accepted."))
+            : (fr ? "Ajoutez l’application à votre appareil." : "Add the app to your device.")}>
           <div className={styles.install}>
             {state === "error" && <p role="status">{fr ? "Installation automatique indisponible." : "The install prompt is unavailable."}</p>}
             {state === "dismissed" && <p role="status">{fr ? "Installation annulée." : "Installation dismissed."}</p>}
-            <p>{installationSteps(locale)}</p>
+            {!complete && <p>{installationSteps(locale)}</p>}
           </div>
         </Dialog>
       )}

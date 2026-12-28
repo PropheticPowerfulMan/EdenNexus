@@ -1,5 +1,6 @@
 import { displayBootstrap } from "@/lib/display-bootstrap";
 import { publicPath } from "@/lib/base-path";
+import { WorkspaceQueries } from "@/components/workspace-queries";
 import { MandatoryUpdate } from "@/components/mandatory-update";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -44,7 +45,7 @@ export default function RootLayout({
         <link rel="stylesheet" href={publicPath("/scrollbars.css?v=6")} />
       </head>
       <body>
-        {children}
+        <WorkspaceQueries>{children}</WorkspaceQueries>
         <MandatoryUpdate />
       </body>
     </html>

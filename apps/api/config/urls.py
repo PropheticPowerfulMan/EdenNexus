@@ -1,8 +1,10 @@
 from django.contrib import admin
 from core.management_release import management_version
+from core.management_profile import my_profile
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 from core.management_guide import management_guide
+from core.management_language import management_language
 from core.guide_distribution import publish_asset
 from core.operations import operations
 from accounts.session_views import SessionListView, RevokeView, RevokeOthersView
@@ -16,6 +18,7 @@ from core.views import (HealthView, CourseListView, CourseDetailView, EnrollView
 urlpatterns = [
     path("api/v1/auth/photo/", ProfilePhoto.as_view(), name="profile-photo"),
     path("api/v1/campus/<uuid:pk>/photo/", ProfilePhoto.as_view(), name="campus-photo"),
+    path("admin/my-profile/", my_profile, name="management-profile"),
     path("admin/invitations/", invitation, name="management-invitation"),
     path("api/v1/editorial/", include("editorial.urls")),
     path("api/v1/participation/", include("participation.urls")),
@@ -38,6 +41,7 @@ urlpatterns = [
     path("admin/management-guide/<str:language>/page/<int:number>.webp",
          management_guide, name="management-guide-page"),
     path("admin/operations/", operations, name="management-operations"),
+    path("admin/management-language/", admin.site.admin_view(management_language), name="management-language"),
     path("admin/management-version/", admin.site.admin_view(management_version), name="management-version"),
     path("admin/", admin.site.urls),
     path("api/v1/health/", HealthView.as_view()),

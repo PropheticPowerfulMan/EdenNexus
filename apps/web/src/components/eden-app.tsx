@@ -22,8 +22,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import {
-  QueryClient,
-  QueryClientProvider,
   useQuery,
   useQueryClient,
   useInfiniteQuery,
@@ -182,19 +180,7 @@ type Learning = {
 };
 type Journal = { id: string; title: string; body: string; created_at: string };
 export function EdenApp() {
-  const [client] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: { retry: 1, staleTime: 30000, refetchOnWindowFocus: false },
-        },
-      }),
-  );
-  return (
-    <QueryClientProvider client={client}>
-      <Workspace />
-    </QueryClientProvider>
-  );
+  return <Workspace />;
 }
 // Routes share this module, but each Next page mounts a new Workspace.
 let activeLocale: Locale = "en";
@@ -217,6 +203,10 @@ function Workspace() {
   const tr: Tr = (en, fr) => (locale === "fr" ? fr : en);
   const me = useQuery({
     queryKey: ["me"],
+    // Keep the last confirmed identity while the next route revalidates it.
+    // An explicit logout or a 401/403 still clears it immediately.
+    gcTime: 60_000,
+    refetchOnMount: "always",
     enabled: !isPages,
     queryFn: ({ signal }) => api<User>("/auth/me/", { signal }),
     refetchInterval: (query) => (query.state.data ? 60_000 : false),
@@ -1413,6 +1403,8 @@ function AuthDialog({
         return;
       }
       signalSessionChange();
+      await qc.cancelQueries({ queryKey: ["me"] });
+      qc.removeQueries({ queryKey: ["photo"] });
       qc.setQueryData(["me"], signedIn);
       void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       reset();

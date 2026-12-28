@@ -5,6 +5,22 @@
   const menu = document.getElementById("uf-sidebar");
   if (!menu || !toggle) return;
   const fr = root.lang.startsWith("fr");
+  const switcher = document.getElementById("uf-locale");
+  const changed = el => {
+    if (el.disabled) return false;
+    if (el.type === "file") return el.files.length > 0;
+    if (el.matches("input[type=checkbox],input[type=radio]")) return el.checked !== el.defaultChecked;
+    if (el.matches("select")) return [...el.options].some(o => o.defaultSelected) && [...el.options].some(o => o.selected !== o.defaultSelected);
+    return el.value !== el.defaultValue;
+  };
+  switcher.addEventListener("submit", event => {
+    if ([...document.querySelectorAll("#content form input:not([type=hidden],[type=submit],[type=button]),#content form textarea,#content form select")].some(changed) &&
+        !confirm(fr ? "Changer de langue effacera les modifications non enregistrées. Continuer ?" : "Changing language will discard unsaved edits. Continue?")) event.preventDefault();
+  });
+  document.querySelectorAll("img[data-self-photo]").forEach(image => {
+    if (image.complete && !image.naturalWidth) image.remove();
+    else image.addEventListener("error", () => image.remove());
+  });
   const mobile = matchMedia("(max-width: 840px)");
   const close = document.getElementById("uf-close");
   const scrim = document.querySelector(".uf-scrim");

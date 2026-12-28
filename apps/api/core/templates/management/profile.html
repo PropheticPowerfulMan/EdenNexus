@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+{% load static management %}
+{% block extrastyle %}
+  {{ block.super }}{% management_revision as rev %}
+  <link rel="stylesheet" href="{% static 'management/profile.css' %}?v={{ rev }}">
+  <script defer src="{% static 'management/profile.js' %}?v={{ rev }}"></script>
+{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<section class="manager-profile" aria-labelledby="profile-title">
+  <a class="return-home" href="{% url 'admin:index' %}">← {% if fr %}Gestion du site{% else %}Site management{% endif %}</a>
+  <div class="profile-cover">
+    <div><small>UFALME GROUP</small><h1 id="profile-title">{{ title }}</h1></div>
+    <span>{% if fr %}Superadministrateur{% else %}Superadministrator{% endif %}</span>
+  </div>
+  <div class="profile-layout">
+    <div class="profile-panel" id="portrait">
+      <h2>{% if fr %}Ma photo{% else %}My photo{% endif %}</h2>
+      <div class="profile-portrait" aria-hidden="true">{{ name|first|upper }}
+        {% if has_photo %}<img width="130" height="130" alt="" src="{% url 'profile-photo' %}" data-self-photo>{% endif %}
+      </div>
+      <form id="uf-photo-form" enctype="multipart/form-data" method="post" action="{% url 'profile-photo' %}">
+        {% csrf_token %}
+        <label for="uf-photo">{% if fr %}Choisir une photo{% else %}Choose a photo{% endif %}</label>
+        <input type="file" id="uf-photo" name="photo" required accept="image/jpeg,image/png,image/webp" aria-describedby="uf-photo-details">
+        <p id="uf-photo-details">{% if fr %}JPEG, PNG ou WebP · 4 Mio et 12 mégapixels maximum. La même photo apparaît sur le site et dans la gestion.{% else %}JPEG, PNG or WebP · Up to 4 MiB and 12 megapixels. The same photo appears on the website and in site management.{% endif %}</p>
+        <div class="profile-actions">
+          <button type="submit">{% if fr %}Enregistrer la photo{% else %}Save photo{% endif %}</button>
+          <button type="button" name="remove" {% if not has_photo %}hidden{% endif %}>{% if fr %}Supprimer{% else %}Remove{% endif %}</button>
+        </div>
+        <p id="uf-photo-status" role="status"></p>
+      </form>
+    </div>
+    <div class="profile-panel">
+      <h2>{% if fr %}Informations du compte{% else %}Account details{% endif %}</h2>
+      <form method="post" id="uf-name-form">
+        {% csrf_token %}
+        <label for="uf-name">{% if fr %}Nom affiché{% else %}Display name{% endif %}</label>
+        <input id="uf-name" name="display_name" type="text" value="{{ form.display_name.value|default_if_none:'' }}" maxlength="80" required autocomplete="name">
+        {% if form.errors %}<p role="alert">{% if fr %}Indiquez un nom de 1 à 80 caractères.{% else %}Enter a name of 1 to 80 characters.{% endif %}</p>{% endif %}
+        <button type="submit">{% if fr %}Enregistrer le nom{% else %}Save name{% endif %}</button>
+      </form>
+      <dl>
+        <dt>{% if fr %}Adresse électronique{% else %}Email address{% endif %}</dt><dd>{{ user.email }}</dd>
+        <dt>{% if fr %}Langue de gestion{% else %}Management language{% endif %}</dt><dd>{% if fr %}Français{% else %}English{% endif %}</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+{% endblock %}

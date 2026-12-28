@@ -719,3 +719,42 @@ main [data-uf-fields=forum] [role=group] button {border-radius:22px;padding-inli
 .catalogue-more{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0}
 .prose a.reading-url {color:inherit;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .prose a.reading-url:hover {text-decoration-color:var(--gold)}
+
+/* Keep the install action in the same row as collection search. */
+@media screen and (max-width:1350px) {
+  .topbar .breadcrumb {display:none}
+  .topbar .topbar-actions {gap:10px}
+  .topbar .topbar-title {min-width:0}
+  .topbar .page-label {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media screen and (max-width:1180px) {
+  .topbar .account-name {display:none}
+  .topbar .topbar-actions {gap:7px}
+}
+@media screen and (max-width:1050px) {
+  .main-shell .topbar {--install-width:100px}
+  .main-shell .topbar .global-search {right:calc(max(var(--bar-pad), var(--eden-right)) + var(--install-width) + 8px)}
+  .topbar .global-search + [data-install-app] {
+    position:absolute;bottom:11px;right:max(var(--bar-pad),var(--eden-right));
+    width:var(--install-width);height:44px;min-width:0;padding:0 6px;
+    font-size:13px;gap:5px;border-radius:13px;
+  }
+}
+@media screen and (max-width:520px) {
+  .topbar .topbar-actions {gap:4px}
+  .topbar:not(:has(.global-search)) [data-install-app] {min-width:0;padding-inline:9px}
+  .topbar:not(:has(.global-search)) [data-install-app] svg {display:none}
+}
+@media screen and (max-width:440px) {
+  .main-shell .topbar {--install-width:91px}
+  .main-shell .topbar .global-search {padding-inline:10px;gap:6px}
+  .topbar .global-search input {width:0;flex:1;min-width:0}
+  .topbar .global-search kbd {display:none}
+  .topbar:not(:has(.global-search)) .page-label {display:none}
+  .topbar:not(:has(.global-search)) {gap:3px}
+}
+@media screen and (max-width:350px) {
+  .main-shell .topbar:not(:has(.global-search)) {--bar-pad:8px}
+  .topbar .topbar-actions {gap:2px}
+  .topbar .language-button svg {display:none}
+}

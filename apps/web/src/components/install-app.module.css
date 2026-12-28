@@ -51,7 +51,7 @@
   line-height: 1.65;
 }
 
-.shortcut, .accepted {
+.shortcut {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -71,15 +71,16 @@
 .shortcut:hover {background: #e8c889}
 .shortcut:focus-visible {outline: 2px solid var(--text); outline-offset: 3px}
 .shortcut:disabled {cursor:progress}
-.accepted {width:42px;color:var(--text)}
-@media (max-width: 1250px) {
-  .shortcut {width:42px;padding:0}
-  .shortcut span {display:none}
+.shortcut {
+  min-width:100px;
+  cursor:pointer;
 }
-@media (max-width: 520px) {
-  .shortcut, .accepted {width:36px;height:36px}
+@media (max-width:1250px) {
+  .shortcut {min-width:93px;padding-inline:10px;gap:5px;font-size:12px}
 }
-@media (min-width: 386px) and (max-width: 440px), (min-width: 600px) and (max-width: 760px) and (min-height: 521px) {
-  .shortcut {width:auto;padding-inline:10px;font-size:12px}
-  .shortcut span {display:inline}
+@media (max-width:520px) {
+  .shortcut {height:38px;padding-inline:9px}
+}
+@media (max-width:420px) {
+  .shortcut {min-width:0;padding-inline:8px}
 }

@@ -17,7 +17,7 @@ html[data-theme=dark] {
   --uf-border:#2a493d;
 }
 html.uf-rail {--uf-rail-width:78px}
-body #container {min-width:0;box-sizing:border-box;padding-inline-start:var(--uf-rail-width)}
+body #container {min-width:0;min-height:100dvh;height:auto;box-sizing:border-box;padding-inline-start:var(--uf-rail-width)}
 #container > #main, #main > #content-start {min-width:0}
 #uf-sidebar, #uf-sidebar *, #header.uf-bar, #header.uf-bar * {box-sizing:border-box}
 #uf-sidebar {

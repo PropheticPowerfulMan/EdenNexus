@@ -1,6 +1,7 @@
 from hashlib import sha256
 import json
 from time import time
+from types import SimpleNamespace
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -17,7 +18,10 @@ from core.models import AuditEvent, GuideAsset
 def test_private_guide_release(settings, monkeypatch, tmp_path):
     settings.BASE_DIR = tmp_path
     settings.ALLOWED_HOSTS = ["ufalmegroup.com", "testserver"]
-    settings.DEVELOPMENT = False
+    # Exercise the publisher's production gate without changing the database
+    # role expected by tenant middleware for the entire test process.
+    environment = SimpleNamespace(DEVELOPMENT=False)
+    monkeypatch.setattr(channel, "settings", environment)
     payloads = {}
     index = {}
     for lang in ("fr", "en"):
@@ -62,7 +66,7 @@ def test_private_guide_release(settings, monkeypatch, tmp_path):
     assert GuideAsset.objects.count() == len(payloads)
     assert AuditEvent.objects.filter(action="management.guide.install").count() == len(payloads)
     assert guide_available()
-    settings.DEVELOPMENT = True
+    environment.DEVELOPMENT = True
     assert send().status_code == 404
     route = "/admin/management-guide/"
     assert client.get(route + "fr/download/", secure=True).status_code == 302
